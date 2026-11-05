@@ -1,6 +1,7 @@
 // Every Table Night game: folder, room-code letter, player range, rough length and type tags.
 // Used by the home page (filters, "Join a game" by code) and by "Play again, same group".
 export const GAMES = [
+  { path: "powergrid", letter: "P", name: "Power Grid", min: 2, max: 6, mins: 120, tags: ["strategy"] },
   { path: "wizard", letter: "W", name: "Wizard", min: 3, max: 8, mins: 45, tags: ["cards", "tricks"] },
   { path: "lodestone", letter: "S", name: "Splendor", min: 2, max: 6, mins: 30, tags: ["cards", "strategy"] },
   { path: "marvels", letter: "M", name: "Seven Marvels", min: 3, max: 7, mins: 30, tags: ["cards", "strategy"] },
@@ -12,7 +13,9 @@ export const GAMES = [
   { path: "nimmt", letter: "6", name: "6 Nimmt!", min: 2, max: 10, mins: 20, tags: ["cards", "party", "quick"] },
   { path: "coup", letter: "U", name: "Coup", min: 2, max: 10, mins: 15, tags: ["cards", "party", "bluff", "quick"] },
   { path: "bluff", letter: "B", name: "Bluff", min: 3, max: 8, mins: 20, tags: ["cards", "party", "bluff"] },
+  { path: "show", letter: "L", name: "Show", min: 2, max: 8, mins: 25, tags: ["cards", "party"] },
   { path: "spyfall", letter: "Y", name: "Spyfall", min: 3, max: 10, mins: 15, tags: ["party", "roles", "bluff", "quick"] },
+  { path: "shardfront", letter: "H", name: "Shardfront", min: 2, max: 6, mins: 45, tags: ["strategy"] },
   { path: "catan", letter: "C", name: "Catan", min: 3, max: 6, mins: 60, tags: ["strategy"] },
   { path: "codenames", letter: "D", name: "Codenames", min: 4, max: 12, mins: 20, tags: ["party", "words", "teams"] },
   { path: "kingscup", letter: "C", name: "Kings Cup", min: 3, max: 12, mins: 30, tags: ["drinking", "party"] },

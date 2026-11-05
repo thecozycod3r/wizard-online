@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#08140f">
+<title>Show · Table Night</title>
+<meta name="description" content="Show — 5-card least count for 2–8 players on your phones. Start a table, share the link, call Show on the lowest hand.">
+<meta property="og:title" content="Show — join my game">
+<meta property="og:description" content="Five cards, lowest total wins. Tap the link and enter your name.">
+<meta property="og:image" content="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="../shared/kit.css?v=1">
+<style>
+/* Layout: stock, open pile and the Joker chip on the felt; players with score + a small fanned hand; your cards and choices in the dock. */
+:root{--bg:#07120d;--bg2:#10241b;--panel:rgba(14,36,26,.84);--line:rgba(255,255,255,.13);--ink:#f5f0e2;--dim:#b9c4b4;--gold:#e3b04b;--gold-2:#f6d58a;
+  --display:"Playfair Display",Georgia,serif;--body:"Bricolage Grotesque",system-ui,sans-serif;--num:"Bricolage Grotesque",system-ui,sans-serif;color-scheme:dark;
+  --bgimg:url("/show/art/show-hero@2x.webp?v=1");--dockbg:rgba(6,18,12,.94)}
+.title{font-weight:900;letter-spacing:-.01em}
+.btn{background:linear-gradient(180deg,#f6d58a,#c98e2c);color:#2a1604}
+button,.btn,.hc{touch-action:manipulation}
+.btn.show{background:linear-gradient(180deg,#ff6a7f,#c21d4a);color:#fff;letter-spacing:.03em;box-shadow:0 4px 0 #7a0f2c}
+.btn.show.armed{animation:armed .5s ease-in-out infinite alternate;box-shadow:0 4px 0 #7a0f2c,0 0 26px rgba(255,61,110,.6)}
+@keyframes armed{to{box-shadow:0 4px 0 #7a0f2c,0 0 38px rgba(255,61,110,.95);filter:brightness(1.15)}}
+.panel{background:rgba(10,30,21,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sheet{background:var(--bg2)} .toast{background:var(--bg2)}
+.deal{margin:8px 0 0;font-size:14px;color:var(--dim)} .deal b{color:var(--gold-2)}
+.row>input.tgt,input.tgt{flex:none;width:96px;font:inherit;font-weight:800;font-size:16px;text-align:center;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:8px 6px}
+input.tgt:disabled{opacity:.5}
+.fx-banner{background:rgba(6,18,12,.94);border-color:rgba(227,176,75,.35)}
+.fx-banner .t{font-family:var(--display);font-weight:900}
+.fx-banner.good{border-color:#2fb67a;box-shadow:0 0 50px rgba(47,182,122,.45),0 30px 80px rgba(0,0,0,.7)}
+.fx-banner.bad{border-color:#ff4d6e;box-shadow:0 0 50px rgba(255,77,110,.45),0 30px 80px rgba(0,0,0,.7)}
+.fx-banner.turnfx{border-color:var(--gold);box-shadow:0 0 50px rgba(227,176,75,.5),0 30px 80px rgba(0,0,0,.7)}
+/* the felt */
+.table-mid{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 4px 14px}
+.felt{padding-bottom:22px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(14px,5vw,34px);--cw:clamp(62px,19vw,92px)}
+.felt .lbl{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;color:var(--dim)}
+.stack{position:relative;width:var(--cw);aspect-ratio:2/3}
+.stack .pcard{position:absolute;inset:0;transform:translate(calc(var(--i) * -2px),calc(var(--i) * -2px))}
+.stack .cnt{position:absolute;right:-8px;top:-8px;z-index:3;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:0 8px;font-weight:800;font-size:13px}
+.openpile{position:relative;width:calc(var(--cw) * 1.15);aspect-ratio:2/3;--cw2:calc(var(--cw) * 1.15)}
+.openpile .pcard{position:absolute;inset:0;width:100%}
+.openpile .under{transform:rotate(calc(var(--i) * 9deg - 9deg)) translateY(4px);opacity:.55}
+.openpile .top{transform:translateX(calc(var(--j) * 22px)) rotate(calc(var(--j) * 6deg))}
+.openpile.ring::after{content:"";position:absolute;inset:-14px;border-radius:18px;border:3px solid var(--gold-2);animation:ring .8s ease-out both;pointer-events:none}
+@keyframes ring{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.35)}}
+.jok{display:flex;flex-direction:column;align-items:center;gap:4px;--cw:clamp(36px,10vw,48px);padding:6px 8px;border-radius:12px;background:rgba(227,176,75,.12);border:1px solid rgba(227,176,75,.45)}
+.jok span{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.jok small{font-weight:800;font-size:10px;letter-spacing:.2em;color:var(--gold-2)} .jok b{font-size:12px;white-space:nowrap}
+.claim{display:flex;flex-direction:column;align-items:center;text-align:center}
+.claim small{font-weight:800;font-size:11px;letter-spacing:.22em;color:var(--dim)}
+.claim b{font-family:var(--display);font-weight:900;font-size:clamp(28px,8vw,40px);line-height:1.05;color:var(--gold-2);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.claim b.sm{font-size:clamp(20px,5.5vw,28px)}
+.claim .cap{font-size:12px;font-weight:700;color:var(--dim);margin-top:2px}
+/* round end: everyone's hand */
+.revealall{width:100%;max-width:560px;display:flex;flex-direction:column;gap:6px}
+.rvh{display:none}
+.rv{display:grid;grid-template-columns:minmax(70px,1fr) auto auto;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.rv.good{border-color:#2fb67a} .rv.bad{border-color:#ff4d6e}
+.rv .who{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0} .rv .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv .cards{display:flex;--cw:clamp(26px,7.4vw,36px)} .rv .cards .pcard+.pcard{margin-left:-6px}
+.rv .pcard.zero{box-shadow:0 0 0 2px #2fb67a;border-radius:6px}
+.rv .nums{display:flex;gap:8px;align-items:baseline;font-weight:800}
+.rv .tot{font-size:18px} .rv .dl{font-size:13px;color:#7fe3b0} .rv .dl.plus{color:#ff8fa3} .rv .sc{font-size:13px;color:var(--dim);min-width:2.4em;text-align:right}
+.pcard.flip{animation:flipin .5s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes flipin{from{transform:rotateY(90deg)}to{transform:none}}
+/* players */
+.chips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.chip .av{position:relative}
+.chip .av .dot{position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border:2px solid var(--bg2)}
+.chip.gone{opacity:.55}
+.chip .val small{font-size:11px;color:var(--dim);font-weight:700}
+.mini{display:inline-flex;height:16px;padding-left:6px;margin-top:2px}
+.mini i{display:block;width:11px;height:16px;margin-left:-5px;border-radius:2px;background:linear-gradient(135deg,#1f6b48,#0a2a1c);border:1px solid #e3b04b;transform:rotate(calc(var(--k) * 9deg));transform-origin:50% 120%}
+/* dock */
+.tbar{position:absolute;left:14px;right:14px;top:4px;height:4px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2fb67a,#e3b04b);transition:width .25s linear}
+.tbar i.low{background:#ff4d6e} .tbar.tick{animation:tick 1s steps(1) infinite}
+@keyframes tick{50%{opacity:.35}}
+.handn{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap} .handn b{color:var(--gold-2);font-size:16px}
+.actions{align-items:center;flex-wrap:wrap}
+.actions .btn{flex:1 1 auto;min-height:48px}
+.actions .btn .mc{font-weight:900}
+.hand{display:flex;justify-content:center;gap:clamp(4px,1.6vw,10px);padding:14px 4px 6px;--cw:clamp(56px,16.5vw,86px)}
+.hc{all:unset;cursor:pointer;flex:none;border-radius:9px;transition:transform .18s;position:relative}
+.hc[disabled]{cursor:default}
+.hc.on{transform:translateY(-14px)} .hc.on .pcard{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(227,176,75,.6);border-radius:8px}
+.hc.zero::after{content:"0";position:absolute;top:-8px;right:-6px;background:#2fb67a;color:#04140c;font-weight:900;font-size:12px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.hist .h{background:var(--bg2);border-radius:12px;padding:8px 12px;display:flex;flex-direction:row;align-items:center;gap:10px} .hist .pl{width:18px;color:var(--gold-2)}
+.fan .c .pcard,.fx-welcome .wl-fan .c .pcard,.fx-welcome .wl-fan>.pcard{--cw:100%}
+.pcard.back{background:linear-gradient(135deg,#1f6b48,#07120d)}
+/* opening a new game: sealed packs drop, open and riffle into the stock */
+.packfx{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:24px}
+.packfx .pk{position:relative;width:86px;height:128px;transform:translateX(calc(var(--i) * 60px));animation:pkdrop .9s cubic-bezier(.3,1.5,.5,1) both}
+.packfx .seal{position:absolute;inset:0;z-index:9;border-radius:10px;background:linear-gradient(160deg,#1f6b48,#0a2a1c);border:2px solid #e3b04b;box-shadow:0 20px 40px rgba(0,0,0,.6);transition:transform .5s,opacity .5s}
+.packfx .seal::after{content:"";position:absolute;left:0;right:0;top:44%;height:16px;background:#c21d4a}
+.packfx .pf{position:absolute;inset:0;--cw:86px;transition:transform .55s cubic-bezier(.2,1.2,.4,1),opacity .4s}
+.packfx.open .seal{transform:translateY(-60px) rotate(-18deg);opacity:0}
+.packfx.open .pf{transform:rotate(calc(var(--k) * 12deg)) translateY(calc(var(--k) * var(--k) * 2px - 12px));transform-origin:50% 140%}
+.packfx.riffle .pf{animation:riffle .35s ease-in-out 2 alternate;animation-delay:calc((var(--k) + 3) * 40ms)}
+.packfx.gone .pk{transition:transform .45s ease-in,opacity .45s;transform:translateY(-80px) scale(.6);opacity:0}
+@keyframes pkdrop{from{transform:translateX(calc(var(--i) * 60px)) translateY(-70vh) rotate(-25deg)}to{transform:translateX(calc(var(--i) * 60px))}}
+@keyframes riffle{to{transform:rotate(0) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){ .hc{transition:none} .pcard.flip,.btn.show.armed,.tbar.tick{animation:none} }
+</style>
+<script type="module">import { CSS } from "../drinks/cards.js"; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
