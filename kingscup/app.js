@@ -3,7 +3,6 @@ import * as E from "./engine.js";
 import { startTable, esc } from "../shared/kit.js";
 import { cardHtml, rankOf, RANK_TXT, cardName } from "../drinks/cards.js";
 import { RULES } from "./rules.js";
-import { quip } from "../shared/quips.js";
 
 const ROLE_ICON = { thumb: "👍", question: "❓" };
 const T = startTable({
@@ -61,24 +60,16 @@ function onAct(a, el, ctx) {
   if (a === "done") { ctx.room.act({ type: "done", ...(el.dataset.target ? { target: el.dataset.target } : {}) }); return true; }
   return undefined;
 }
-const Q = {
-  cup: ["{name}, the cup has chosen you.", "Bottoms up, your majesty.", "Every pour led to this moment, {name}.", "Thought you'd dodge it, huh? The cup always wins."],
-  king: ["Pour carefully. It's all coming back to someone.", "The cup grows. So does the fear.", "Somebody's future is looking very wet."],
-  pick: ["{target}, you have been personally selected.", "Nothing personal, {target}. Okay, a bit personal.", "{name} chose violence.", "{target}, take it up with {name}."],
-  self: ["{name} picked themselves? Respect.", "Self-sabotage, {name}? Bold."],
-  mate: ["Friendship is drinking together forever.", "{name} and {target}: bonded by liver damage.", "A match made in the bottom of a glass."],
-};
 function effect(last, v, prev, ctx) {
   if (last.kind === "draw") {
     const r = rankOf(last.card), who = esc(ctx.nameOf(last.pid));
-    if (last.cup) { ctx.showFx(`<div class="big">${cardHtml(last.card)}</div><div class="t">The 4th King!</div><div class="l">${who} ${last.pid === ctx.S.me ? "drink" : "drinks"} the King's Cup 🍺</div>${quip(Q.cup, last.n, { name: who })}`, 3600, "boom"); ctx.burst(); return; }
-    ctx.showFx(`<div class="big">${cardHtml(last.card, "flip")}</div><div class="t">${esc(last.rule.name)}</div><div class="l">${who} drew ${esc(cardName(last.card))}${r === 13 ? ` · King ${last.kings} of 4 — pour some in` : ""}</div>${r === 13 ? quip(Q.king, last.n) : ""}`, r === 13 ? 2500 : 2000, r === 13 ? "king" : "");
+    if (last.cup) { ctx.showFx(`<div class="big">${cardHtml(last.card)}</div><div class="t">The 4th King!</div><div class="l">${who} ${last.pid === ctx.S.me ? "drink" : "drinks"} the King's Cup 🍺</div>`, 3200, "boom"); ctx.burst(); return; }
+    ctx.showFx(`<div class="big">${cardHtml(last.card, "flip")}</div><div class="t">${esc(last.rule.name)}</div><div class="l">${who} drew ${esc(cardName(last.card))}${r === 13 ? ` · King ${last.kings} of 4 — pour some in` : ""}</div>`, 2000, r === 13 ? "king" : "");
     if (r === 13) ctx.flash(".cup", "pour", 300);
   }
   if (last.kind === "done" && last.target) {
     const t = esc(ctx.nameOf(last.target)), who = esc(ctx.nameOf(last.pid));
-    const qv = { name: who, target: t }, q = quip(last.what === "mate" ? Q.mate : last.target === last.pid ? Q.self : Q.pick, last.n, qv);
-    ctx.showFx(last.what === "mate" ? `<div class="t">Mates! 🤝</div><div class="l">${who} + ${t} — drink together for the rest of the game</div>${q}` : `<div class="t">${t} ${last.target === ctx.S.me ? "drink" : "drinks"}!</div><div class="l">${who} picked ${last.target === ctx.S.me ? "you" : "them"}</div>${q}`, 2300);
+    ctx.showFx(last.what === "mate" ? `<div class="t">Mates! 🤝</div><div class="l">${who} + ${t} — drink together for the rest of the game</div>` : `<div class="t">${t} ${last.target === ctx.S.me ? "drink" : "drinks"}!</div><div class="l">${who} picked ${last.target === ctx.S.me ? "you" : "them"}</div>`, 1800);
   }
 }
 function scores(ctx) {

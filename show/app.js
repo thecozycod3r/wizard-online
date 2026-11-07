@@ -4,7 +4,6 @@ import * as E from "./engine.js";
 import { startTable, esc } from "../shared/kit.js";
 import { faceSvg, RANK_NAME, RANK_TXT } from "../drinks/cards.js";
 import { RULES } from "./rules.js";
-import { quip } from "../shared/quips.js";
 
 const V_ART = "?v=1";
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -171,11 +170,6 @@ function packs(count) {
   setTimeout(() => box.remove(), 2500 * SLOW);
   return 2200 * SLOW;
 }
-const Q = {
-  show: ["{name} called it and nailed it.", "Low hand, high ego. Earned it.", "Read the table like a book, {name}.", "Cold. Calculated. Correct."],
-  wrong: ["Confidence: 10. Cards: not so much.", "{name} called Show with that? Brave.", "Thought you were going to win, huh?", "That's {pen} points of character development, {name}."],
-  out: ["{name} has been voted off the table.", "Pack it up, {name}.", "{name} is now a spectator. Snacks are in the kitchen."],
-};
 function effect(last, v, prev, ctx) {
   const who = p => esc(ctx.nameOf(p));
   if (last.kind === "deal" && last.first && document.querySelector(".fx-welcome:not(.out)") && !(effect.waited > 25)) {
@@ -214,12 +208,12 @@ function effect(last, v, prev, ctx) {
   if (last.kind === "show") {
     const r = v.result;
     if (last.valid) {
-      ctx.showFx(`<div class="t">Show!</div><div class="l">${who(last.caller)} ${last.caller === ctx.S.me ? "have" : "has"} the lowest hand · ${r?.low ?? ""}</div>${quip(Q.show, last.n, { name: who(last.caller) })}`, 2400 * SLOW, "good");
+      ctx.showFx(`<div class="t">Show!</div><div class="l">${who(last.caller)} ${last.caller === ctx.S.me ? "have" : "has"} the lowest hand · ${r?.low ?? ""}</div>`, 2000 * SLOW, "good");
       setTimeout(() => ctx.burst(), 300);
     } else {
-      ctx.showFx(`<div class="t">Wrong Show!</div><div class="l">${who(last.caller)} take${last.caller === ctx.S.me ? "" : "s"} +${E.WRONG_SHOW}</div>${quip(Q.wrong, last.n, { name: who(last.caller), pen: E.WRONG_SHOW })}`, 2400 * SLOW, "bad boom");
+      ctx.showFx(`<div class="t">Wrong Show!</div><div class="l">${who(last.caller)} take${last.caller === ctx.S.me ? "" : "s"} +${E.WRONG_SHOW}</div>`, 2000 * SLOW, "bad boom");
     }
-    for (const p of last.knocked || []) ctx.showFx(`<div class="t">${who(p)} ${p === ctx.S.me ? "are" : "is"} out</div><div class="l">Reached ${v.target} points</div>${quip(Q.out, `${last.n}:${p}`, { name: who(p) })}`, 1900, "bad");
+    for (const p of last.knocked || []) ctx.showFx(`<div class="t">${who(p)} ${p === ctx.S.me ? "are" : "is"} out</div><div class="l">Reached ${v.target} points</div>`, 1500, "bad");
   }
 }
 // scores count up once per round

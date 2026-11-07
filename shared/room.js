@@ -21,8 +21,6 @@
 import { openBus, newCode, normCode } from "./net.js";
 import { debugShow } from "./debug.js";
 import { idleBar } from "./idle.js";
-import { createBanter } from "./banter.js";
-import { GAMES } from "./games.js";
 
 const LS = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -32,7 +30,6 @@ const IDLE_MS = 60000;
 const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 
 export function createRoom(cfg) {
-  const banter = createBanter(GAMES.find(g => g.letter === cfg.letter)?.path);
   const { prefix, engine, defaults = {}, minPlayers = 2, maxPlayers = 6, hostOnly = [], timers = () => null, onUpdate = () => {}, toast = () => {} } = cfg;
   const Q = new URLSearchParams(location.search);
   const arrive = { name: Q.get("n"), create: normCode(Q.get("new")) };
@@ -234,7 +231,6 @@ export function createRoom(cfg) {
       if (st.G) { S.view = engine.viewFor(st.G, S.me); S.mode = "game"; }
       else { S.view = null; S.mode = "lobby"; }
       onUpdate(prev);
-      banter(S.view, prev);
     } catch (e) { debugShow("apply: " + (e.stack || e)); throw e; }
   }
 
