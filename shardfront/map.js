@@ -12,7 +12,7 @@ function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Ma
 const key = (c, r) => r * COLS + c, col = k => k % COLS, row = k => (k / COLS) | 0;
 const inb = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS;
 export const center = k => [SZ * SQ3 * (col(k) + 0.5 * (row(k) & 1)), SZ * 1.5 * row(k)];
-const corner = (x, y, i) => { const a = Math.PI / 180 * (60 * i - 30); return [x + SZ * Math.cos(a), y + SZ * Math.sin(a)]; };
+export const corner = (x, y, i) => { const a = Math.PI / 180 * (60 * i - 30); return [x + SZ * Math.cos(a), y + SZ * Math.sin(a)]; };
 function nb(k) { const c = col(k), r = row(k); return DIRS[r & 1].map(([dc, dr]) => (inb(c + dc, r + dr) ? key(c + dc, r + dr) : -1)); }
 
 const cache = new Map();
@@ -121,5 +121,5 @@ export function geometry(m) {
     });
   }
   const pad = 16;
-  return { tpath, outline, base, thin, thick, coast, w: maxx - minx + 2 * pad, h: maxy - miny + 2 * pad, vb: `${f1(minx - pad)} ${f1(miny - pad)} ${f1(maxx - minx + 2 * pad)} ${f1(maxy - miny + 2 * pad)}` };
+  return { tpath, outline, base, thin, thick, coast, x0: minx - pad, y0: miny - pad, w: maxx - minx + 2 * pad, h: maxy - miny + 2 * pad, vb: `${f1(minx - pad)} ${f1(miny - pad)} ${f1(maxx - minx + 2 * pad)} ${f1(maxy - miny + 2 * pad)}` };
 }

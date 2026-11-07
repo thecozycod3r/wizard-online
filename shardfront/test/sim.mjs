@@ -1,6 +1,7 @@
+// Regression coverage for version-1 saved rooms. Classic rules: classic.mjs.
 // Bot-vs-bot Shardfront games at every table size: armies only change through battles and placements, refused moves change
 // nothing, every capture is a real neighbour, every game ends with one winner.
-import * as E from "../engine.js";
+import * as E from "../legacy-engine.js";
 import { genMap, NTERR } from "../map.js";
 const N = +(process.argv[2] || 200);
 let games = 0, steps = 0, junkOk = 0, removed = 0, autos = 0, most = 0;
@@ -16,9 +17,9 @@ for (let s = 0; s < 300; s++) {
 }
 for (let n = E.MIN_PLAYERS; n <= E.MAX_PLAYERS; n++) for (let g = 0; g < N / 5; g++) {
   const goal = g % 3 === 0 ? "most" : "all";
-  const G = E.newGame(Array.from({ length: n }, (_, i) => ({ id: "p" + i, name: "P" + i })), { goal });
-  const total0 = G.armies.reduce((a, b) => a + b, 0);
-  if (total0 !== E.START[n] * n) throw new Error(`start armies ${total0}`);
+  const G = E.newGame(Array.from({ length: n }, (_, i) => ({ id: "p" + i, name: "P" + i })), { goal, map: g % 2 ? "isles" : "earth" });
+  const total0 = G.armies.reduce((a, b) => a + b, 0), mapId = G.mapId;
+  if (total0 !== E.startArmies(mapId, n) * n) throw new Error(`start armies ${total0}`);
   let t = 0;
   while (G.phase !== "gameOver") {
     const pid = E.waitingOn(G)[0], other = G.players.find(p => p.id !== pid).id;
