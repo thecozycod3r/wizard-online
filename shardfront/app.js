@@ -3,6 +3,7 @@ import * as E from "./engine.js";
 import { boardOf, terrainURL } from "./terrain.js";
 import { startTable, esc } from "../shared/kit.js";
 import { RULES } from "./rules.js";
+import { quip } from "../shared/quips.js";
 
 const V_ART = "?v=1";
 const NEUTRAL = "#7d858c";
@@ -242,10 +243,18 @@ document.addEventListener("input", e => {
 
 // ---------------------------------------------------------------- effects
 const pvR = (ctx, t) => ctx.rectOf(`#pv${t} circle`);
+const Q = {
+  trade: ["{name} cashed in. Somebody call the bank.", "That's not a reinforcement, that's an invasion.", "{name} has entered villain mode.", "Hope you all enjoyed your borders."],
+  underdog: ["Outnumbered, outgunned, unbothered.", "One army and a dream. It worked.", "Three dice and still lost? Embarrassing.", "{def} said not today.", "Thought you were going to take that, huh?"],
+  sixes: ["Double sixes and still lost. The dice hate you, {att}.", "Rolled perfect, lost anyway. Classic."],
+  wiped: ["{out} has left the chat.", "Pack it up, {out}. Thanks for playing.", "{out} is now a history lesson.", "Bye {out}. We barely knew your borders."],
+  region: ["Landlord era begins.", "{name} just bought the whole neighbourhood.", "Rent is due, everyone.", "{name} is collecting interest now."],
+  broken: ["{def}'s +{bonus} just got cancelled.", "So long, {region} bonus.", "{att} kicked down {def}'s front door."],
+};
 function effect(last, v, prev, ctx) {
   const who = p => esc(ctx.nameOf(p)), { map } = boardOf(v);
   if (last.kind === "place") { ctx.flash(`#pv${last.t}`, "pop", 30); ctx.tag(pvR(ctx, last.t), `+${last.k}`, "good", 60); }
-  if (last.kind === "trade") ctx.showFx(`<div class="t">+${last.v} armies</div><div class="l">${who(last.pid)} traded a set of cards</div>`, 1500, "good");
+  if (last.kind === "trade") ctx.showFx(`<div class="t">+${last.v} armies</div><div class="l">${who(last.pid)} traded a set of cards</div>${last.v >= 12 ? quip(Q.trade, last.n, { name: who(last.pid) }) : ""}`, last.v >= 12 ? 2200 : 1500, "good");
   if (last.kind === "battle") {
     ctx.flash("#tray", "pop", 20);
     if (last.lost) ctx.tag(pvR(ctx, last.from), `−${last.lost}`, "bad", 120);
@@ -254,11 +263,17 @@ function effect(last, v, prev, ctx) {
       ctx.tag(pvR(ctx, last.to), "Taken!", "good", 200); ctx.flash(`#pv${last.to}`, "pop", 220);
       if (last.pid === ctx.S.me) ctx.burst(undefined, (pvR(ctx, last.to)?.left ?? innerWidth / 2) + 10, pvR(ctx, last.to)?.top ?? innerHeight / 3, 40);
     }
-    if (last.wiped) ctx.showFx(`<div class="t">${who(last.wiped)} ${last.wiped === ctx.S.me ? "are" : "is"} out</div><div class="l">${who(last.pid)} took ${esc(map.terr[last.to].name)}, their last province</div>`, 2200, last.wiped === ctx.S.me ? "bad boom" : "boom");
+    const def = last.def >= 0 ? who(v.players[last.def].id) : "Neutral", att = who(last.pid);
+    if (last.wiped) ctx.showFx(`<div class="t">${who(last.wiped)} ${last.wiped === ctx.S.me ? "are" : "is"} out</div><div class="l">${who(last.pid)} took ${esc(map.terr[last.to].name)}, their last province</div>${quip(Q.wiped, last.n, { out: who(last.wiped) })}`, 2600, last.wiped === ctx.S.me ? "bad boom" : "boom");
     else if (last.won) {
       const g = map.regions[map.terr[last.to].region];
-      if (g.terrs.every(t => v.owner[t] === v.owner[last.to])) ctx.showFx(`<div class="t">${esc(g.name)} held</div><div class="l">${who(last.pid)} ${last.pid === ctx.S.me ? "hold" : "holds"} the whole region · +${g.bonus} a turn</div>`, 1700, "good");
-    }
+      const was = prev && last.def >= 0 && g.terrs.every(t => prev.owner[t] === last.def);
+      if (g.terrs.every(t => v.owner[t] === v.owner[last.to])) ctx.showFx(`<div class="t">${esc(g.name)} held</div><div class="l">${who(last.pid)} ${last.pid === ctx.S.me ? "hold" : "holds"} the whole region · +${g.bonus} a turn</div>${quip(Q.region, last.n, { name: who(last.pid) })}`, 2300, "good");
+      else if (was) ctx.showFx(`<div class="t">${esc(g.name)} broken</div><div class="l">${def} no longer holds the whole region</div>${quip(Q.broken, last.n, { def, att, bonus: g.bonus, region: esc(g.name) })}`, 2200, "bad");
+    } else if (!last.killed && last.lost >= 1 && last.A?.length === 3 && last.D?.length === 1 && v.armies[last.to] === 1)
+      ctx.showFx(`<div class="t">Held!</div><div class="l">${def} beat three dice with a single army</div>${quip(Q.underdog, last.n, { def, att })}`, 2000, "good");
+    else if (!last.killed && last.lost === 2 && last.A?.[0] === 6 && last.A?.[1] === 6)
+      ctx.showFx(`<div class="t">Ouch</div><div class="l">${att} rolled two sixes and lost both</div>${quip(Q.sixes, last.n, { att })}`, 2000, "bad");
   }
   if (last.kind === "fortify") { ctx.fly(`<span class="flytok"></span>`, pvR(ctx, last.from), pvR(ctx, last.to), { w: 26 }); ctx.tag(pvR(ctx, last.to), `+${last.k}`, "", 520); }
   if (last.kind === "move") ctx.fly(`<span class="flytok"></span>`, pvR(ctx, last.from), pvR(ctx, last.to), { w: 26 });
@@ -276,7 +291,7 @@ function scores(ctx) {
 }
 function podium(ctx) {
   const v = ctx.V(), r = v.result;
-  return `<p style="margin-top:0">🏆 <b>${esc(ctx.nameOf(v.winner))}</b> ${v.winner === ctx.S.me ? "rule" : "rules"} the continent after ${v.round} round${v.round === 1 ? "" : "s"}.</p>
+  return `<p style="margin-top:0">🏆 <b>${esc(ctx.nameOf(v.winner))}</b> ${v.winner === ctx.S.me ? "rule" : "rules"} the world after ${v.round} round${v.round === 1 ? "" : "s"}.</p>
     <div class="hist">${r.rows.map((row, i) => `<div class="h"><b class="pl">${i + 1}</b><span class="av" style="background:${ctx.SEAT[v.players.findIndex(p => p.id === row.pid)]}">${esc(ctx.plainName(row.pid)[0])}</span><b style="flex:1">${esc(ctx.nameOf(row.pid))}${row.status !== "in" ? ` <span class="muted" style="font-size:13px">${row.status === "out" ? "knocked out" : "left"}</span>` : ""}</b><b style="font-size:16px">${row.provinces} prov</b></div>`).join("")}</div>`;
 }
 function tickBar() {

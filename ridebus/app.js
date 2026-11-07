@@ -3,6 +3,7 @@ import * as E from "./engine.js";
 import { startTable, esc } from "../shared/kit.js";
 import { cardHtml, rankOf, RANK_NAME, SUIT_GLYPH, SUIT_NAME, cardName } from "../drinks/cards.js";
 import { RULES } from "./rules.js";
+import { quip } from "../shared/quips.js";
 
 const OPT_LABEL = { red: "🟥 Red", black: "⬛ Black", higher: "⬆ Higher", lower: "⬇ Lower", inside: "↔ Inside", outside: "⇹ Outside", S: "♠ Spades", H: "♥ Hearts", D: "♦ Diamonds", C: "♣ Clubs" };
 const pick = { card: null };
@@ -69,17 +70,22 @@ function onAct(a, el, ctx) {
   if (a === "pass") { pick.card = null; ctx.room.act({ type: "pass" }); return true; }
   return undefined;
 }
+const Q = {
+  wrong: ["Thought you had that one, huh?", "The cards have spoken, {name}. Drink.", "Confidently incorrect.", "{name} trusted their gut. Their gut lied."],
+  bus: ["Next stop: regret.", "Fasten your seatbelt, {name}.", "{name}, your chariot awaits.", "All aboard the shame train."],
+  off: ["{name} escaped. Nobody knows how.", "Freedom tastes like whatever you were drinking.", "The bus will miss you, {name}."],
+};
 function effect(last, v, prev, ctx) {
   const who = p => esc(ctx.nameOf(p)), chip = p => ctx.rectOf(`.chip[data-pid="${p}"]`);
   if (last.kind === "guess") {
-    ctx.showFx(`<div class="big">${cardHtml(last.card, "flip")}</div><div class="t">${last.win ? "Right!" : "Wrong!"}</div><div class="l">${who(last.pid)} said ${OPT_LABEL[last.g].replace(/^\S+ /, "")} · ${esc(cardName(last.card))}${last.win ? "" : ` · drink ${last.drinks}`}</div>`, 1700, last.win ? "good" : "bad");
+    ctx.showFx(`<div class="big">${cardHtml(last.card, "flip")}</div><div class="t">${last.win ? "Right!" : "Wrong!"}</div><div class="l">${who(last.pid)} said ${OPT_LABEL[last.g].replace(/^\S+ /, "")} · ${esc(cardName(last.card))}${last.win ? "" : ` · drink ${last.drinks}`}</div>${!last.win && last.q >= 2 ? quip(Q.wrong, last.n, { name: who(last.pid) }) : ""}`, !last.win && last.q >= 2 ? 2100 : 1700, last.win ? "good" : "bad");
   }
   if (last.kind === "give" || last.kind === "match") setTimeout(() => ctx.tag(chip(last.target), `+${last.drinks} 🍺`, "bad"), 200);
   if (last.toPyramid) ctx.showFx(`<div class="t">The pyramid</div><div class="l">Hold a matching card and you hand out the row's drinks</div>`, 2000);
   if (last.kind === "flip") ctx.flash(`.pyr [data-i="${last.i}"]`, "flip");
-  if (last.toBus) ctx.showFx(`<div class="t">🚌 ${who(last.rider)} ${last.rider === ctx.S.me ? "ride" : "rides"} the bus!</div><div class="l">${last.most} cards left — four right in a row to get off</div>`, 2600, "boom");
+  if (last.toBus) ctx.showFx(`<div class="t">🚌 ${who(last.rider)} ${last.rider === ctx.S.me ? "ride" : "rides"} the bus!</div><div class="l">${last.most} cards left — four right in a row to get off</div>${quip(Q.bus, last.n, { name: who(last.rider) })}`, 3000, "boom");
   if (last.kind === "ride") {
-    if (last.off) ctx.showFx(`<div class="t">Off the bus! 🎉</div><div class="l">${who(last.pid)} made it</div>`, 2400);
+    if (last.off) ctx.showFx(`<div class="t">Off the bus! 🎉</div><div class="l">${who(last.pid)} made it</div>${quip(Q.off, last.n, { name: who(last.pid) })}`, 2800);
     else if (!last.win) { ctx.tag(chip(last.pid), "Drink! Back to start", "bad"); ctx.shake(); }
   }
 }

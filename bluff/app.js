@@ -3,6 +3,7 @@ import * as E from "./engine.js";
 import { startTable, esc } from "../shared/kit.js";
 import { faceSvg, rankOf, RANK_NAME, RANK_TXT } from "../drinks/cards.js";
 import { RULES } from "./rules.js";
+import { quip } from "../shared/quips.js";
 
 const V_ART = "?v=1";
 const base = id => id.split(".")[0];   // extra decks' copies are "7H.2", "7H.3"; they look the same
@@ -97,22 +98,29 @@ function onAct(a, el, ctx) {
   if (a === "call") { pick.sel = []; ctx.room.act({ type: "call" }); return true; }
   return undefined;
 }
+const Q = {
+  caught: ["Bold strategy. Didn't work.", "{liar}, the poker face needs work.", "Thought you'd get away with that, huh?", "Lies have short legs, {liar}.", "{caller} saw right through you."],
+  caughtBig: ["{count} cards of pure fiction.", "That wasn't a bluff, {liar}, that was a novel.", "Go big or go home. {liar} goes home with {count} cards."],
+  wrong: ["{caller} accused an honest player. Shame.", "Trust issues just cost {caller} {count} cards.", "{liar} was telling the truth. Awkward.", "Paranoia is expensive, {caller}."],
+  last: ["Sweating yet, everyone?", "Somebody call it. Or don't. No pressure.", "{name} is one shrug away from winning."],
+  clear: ["Nobody wanted that smoke.", "Cowards, the lot of you.", "Silence. Respect."],
+};
 function effect(last, v, prev, ctx) {
   const who = p => esc(ctx.nameOf(p)), chip = p => ctx.rectOf(`.chip[data-pid="${p}"]`), pileR = () => ctx.rectOf("#pile");
   if (last.kind === "play") {
     for (let i = 0; i < last.count; i++) ctx.fly(back(), chip(last.pid), pileR(), { w: 34, h: 51, delay: i * 90, rot: (i - 1) * 9 });
     setTimeout(() => ctx.tag(chip(last.pid), `${last.count} × ${RANK_TXT(last.rank)}`, ""), 120);
     if (last.lead) ctx.tag(ctx.rectOf(".claim"), plural(last.rank), "good", 200);
-    if (!last.left) ctx.showFx(`<div class="t">Last cards down!</div><div class="l">${who(last.pid)} ${last.pid === ctx.S.me ? "have" : "has"} nothing left — call it or let it stand</div>`, 1800);
+    if (!last.left) ctx.showFx(`<div class="t">Last cards down!</div><div class="l">${who(last.pid)} ${last.pid === ctx.S.me ? "have" : "has"} nothing left — call it or let it stand</div>${quip(Q.last, last.n, { name: who(last.pid) })}`, 2200);
   }
   if (last.kind === "pass") ctx.tag(chip(last.pid), "Pass", "");
-  if (last.clear) ctx.showFx(`<div class="t">Everyone passed</div><div class="l">${last.clear.count} cards cleared away · ${who(last.clear.by)} start${last.clear.by === ctx.S.me ? "" : "s"} a new round</div>`, 1700);
+  if (last.clear) ctx.showFx(`<div class="t">Everyone passed</div><div class="l">${last.clear.count} cards cleared away · ${who(last.clear.by)} start${last.clear.by === ctx.S.me ? "" : "s"} a new round</div>${last.clear.count >= 6 ? quip(Q.clear, last.n) : ""}`, last.clear.count >= 6 ? 2100 : 1700);
   if (last.kind === "call") {
     const cards = last.cards.map((c, i) => face(c, `flip ${rankOf(c) === last.rank ? "true" : "lie"}`, `style="animation-delay:${i * .12}s"`)).join("");
     const head = last.lie ? "Caught bluffing!" : "No bluff!";
     const line = last.lie ? `${who(last.liar)} lied about ${plural(last.rank)} · takes ${last.count} card${last.count === 1 ? "" : "s"}` : `${who(last.liar)} told the truth · ${who(last.pid)} take${last.pid === ctx.S.me ? "" : "s"} ${last.count} card${last.count === 1 ? "" : "s"}`;
-    ctx.showFx(`<div class="reveal">${cards}</div><div class="t">${who(last.pid)}: “Bluff!”</div><div class="t sm">${head}</div><div class="l">${line}</div>`, 2600, last.lie ? "good" : "bad");
-    setTimeout(() => { ctx.tag(chip(last.taker), `+${last.count} 🂠`, "bad"); if (last.taker === ctx.S.me) ctx.shake(); }, 2500);
+    ctx.showFx(`<div class="reveal">${cards}</div><div class="t">${who(last.pid)}: “Bluff!”</div><div class="t sm">${head}</div><div class="l">${line}</div>${quip(last.lie ? (last.count >= 4 ? Q.caughtBig : Q.caught) : Q.wrong, last.n, { liar: who(last.liar), caller: who(last.pid), count: last.count })}`, 3000, last.lie ? "good" : "bad");
+    setTimeout(() => { ctx.tag(chip(last.taker), `+${last.count} 🂠`, "bad"); if (last.taker === ctx.S.me) ctx.shake(); }, 2900);
   }
 }
 function scores(ctx) {
