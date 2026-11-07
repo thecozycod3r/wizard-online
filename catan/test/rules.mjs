@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../engine.js';
 const players=n=>Array.from({length:n},(_,i)=>({id:'p'+i,name:'Player '+i}));
-function game({n=4,sea=true,raiders=true,...s}={}){const G=E.newGame(players(n),{seed:41,sea,raiders,...s});G.phase='act';G.returnPhase='act';G.turn=0;G.turnNo=10;return G;}
+function game({n=4,sea=true,raiders=true,...s}={}){const G=E.newGame(players(n),{seed:41,sea,raiders,allowBoth:true,...s});G.phase='act';G.returnPhase='act';G.turn=0;G.turnNo=10;return G;}
 function grant(G,p,c){for(const[r,n]of Object.entries(c)){assert.ok(G.bank[r]>=n);G.bank[r]-=n;G.hands[p][r]+=n;}}
 function building(G,p,v,kind='settlement',extra={}){const b={pid:p,v,kind,wall:false,...extra};G.builds.push(b);return b;}
 function knight(G,p,v,level=1,active=true){const k={id:++G.n,pid:p,v,level,active,activated:0,promoted:-1};G.knights.push(k);return k;}
@@ -19,7 +19,7 @@ function invariant(G){for(const r of E.GOODS){const expected=E.RES.includes(r)?G
 
 test('official map sizes, supplies, targets and snake setup across all modes',()=>{
  for(const n of [3,4,5,6])for(const sea of [false,true])for(const raiders of [false,true]){
-  const G=E.newGame(players(n),{seed:19,sea,raiders});assert.equal(G.target,sea?raiders?16:14:raiders?13:10);
+  const G=E.newGame(players(n),{seed:19,sea,raiders,allowBoth:true});assert.equal(G.target,sea?raiders?16:14:raiders?13:10);
   assert.equal(G.players.reduce((n,p)=>n+Object.values(G.hands[p.id]).reduce((a,b)=>a+b,0),0),0);
   assert.equal(Object.values(G.tiles).filter(t=>t.land).length,sea?n===3?22:n===4?28:40:n>4?30:19);
   if(sea)assert.equal(Object.keys(G.tiles).length,n===3?35:n===4?42:56);
@@ -171,4 +171,13 @@ test('supplied PDF page 4: reserved destroyed city can be rebuilt with no free c
   else{assert.ok(E.availableActions(G,'p0').some(x=>x.action.type==='build'&&x.action.kind==='city'&&x.action.v===ruined.v));atomic(G,'p0',{type:'build',kind:'city',v:vs[0]});E.act(G,'p0',{type:'build',kind:'city',v:ruined.v});}
   assert.equal(G.builds.find(b=>b.v===ruined.v).kind,'city');assert.equal(E.supply(G,'p0','city'),0);invariant(G);
  }
+});
+test('a table runs one expansion at a time',()=>{
+ const G=E.newGame(players(4),{seed:3,sea:1,raiders:1});assert.equal(G.raiders,true);assert.equal(G.sea,false);assert.equal(G.target,13);
+ const B=E.newGame(players(4),{seed:3});assert.equal(B.raiders,false);assert.equal(B.sea,false);assert.equal(B.target,10);
+});
+test('a roll reports what each player was paid, and why nobody was',()=>{
+ const G=game({raiders:false}),k=isolatedTile(G);building(G,'p0',E.cornersOf(k)[0],'city');forceRoll(G,6);finish(G);
+ assert.deepEqual(G.lastRoll.paid,{p0:{wood:2}});assert.equal(G.lastRoll.pending,false);assert.ok(G.lastRoll.tiles.includes(k));
+ assert.equal(E.viewFor(G,'p1').lastRoll.total,6);
 });

@@ -34,7 +34,7 @@ export const pause=()=>null;
 export function newGame(players,settings={}){
  assert(players.length>=3&&players.length<=6,'Official CATAN supports 3–6 players (5–6 uses the extension).');
  assert(new Set(players.map(p=>p.id)).size===players.length&&players.every(p=>typeof p.id==='string'&&p.id),'Each player needs a unique id.');
- const G={v:4,game:'catan',gameId:Math.random().toString(36).slice(2),seq:0,n:0,rng:(settings.seed??Date.now())>>>0,sea:!!(settings.sea??1),raiders:!!(settings.raiders??1),players:players.map(({id,name})=>({id,name})),tiles:{},ports:[],builds:[],trails:[],ships:[],knights:[],hands:{},dev:{},progress:{},improvements:{},publicVP:{},defenders:{},playedKnights:{},islands:{},bank:empty(),awards:{route:null,army:null},routeLengths:{},metropolis:{science:null,trade:null,politics:null},merchant:null,robber:null,pirate:null,barbarian:0,attacked:false,turn:0,paired:false,round:1,turnNo:0,phase:'setup',setupStep:0,setupOrder:[],queue:[],qid:0,returnPhase:'act',dice:null,event:null,played:false,movedShip:false,tradeRates:[],harbor:null,result:null,last:null};
+ const G={v:4,game:'catan',gameId:Math.random().toString(36).slice(2),seq:0,n:0,rng:(settings.seed??Date.now())>>>0,raiders:!!settings.raiders,sea:!!settings.sea&&(!settings.raiders||!!settings.allowBoth),players:players.map(({id,name})=>({id,name})),tiles:{},ports:[],builds:[],trails:[],ships:[],knights:[],hands:{},dev:{},progress:{},improvements:{},publicVP:{},defenders:{},playedKnights:{},islands:{},bank:empty(),awards:{route:null,army:null},routeLengths:{},metropolis:{science:null,trade:null,politics:null},merchant:null,robber:null,pirate:null,barbarian:0,attacked:false,turn:0,paired:false,round:1,turnNo:0,phase:'setup',setupStep:0,setupOrder:[],queue:[],qid:0,returnPhase:'act',dice:null,event:null,played:false,movedShip:false,tradeRates:[],harbor:null,result:null,last:null};
  G.target=targetFor(G); const large=players.length>4;
  for(const r of RES)G.bank[r]=large?24:19;for(const r of COMMODITIES)G.bank[r]=G.raiders?(large?18:12):0;
  for(const p of players){G.hands[p.id]=empty();G.dev[p.id]=[];G.progress[p.id]=[];G.improvements[p.id]={science:0,trade:0,politics:0};G.publicVP[p.id]=0;G.defenders[p.id]=0;G.playedKnights[p.id]=0;G.islands[p.id]=[];}
@@ -90,7 +90,7 @@ function awards(G){
  G.awards[type]=max<min?null:leaders.includes(G.awards[type])?G.awards[type]:leaders.length===1?leaders[0]:null;
  }
 }
-function win(G){if(G.phase==='setup'||G.phase==='gameOver')return;const p=cur(G);if(points(G,p)>=G.target){G.phase='gameOver';G.queue=[];G.result={winners:[p],rows:G.players.map(x=>({pid:x.id,points:points(G,x.id)})).sort((a,b)=>b.points-a.points)};}}
+function win(G){if(G.phase==='setup'||G.phase==='gameOver')return;const p=cur(G);if(points(G,p)>=G.target){G.phase='gameOver';G.queue=[];G.result={winners:[p],rows:G.players.map(x=>({pid:x.id,points:points(G,x.id)})).sort((a,b)=>b.points-a.points||(b.pid===p)-(a.pid===p))};}}
 function reachable(G,p,start,allowEnemyEnd=false){const seen=new Set([start]),todo=[start];while(todo.length){const v=todo.shift();if(v!==start&&enemy(G,p,v))continue;for(const r of routes(G))if(r.pid===p&&touches(r,v)){const u=ends(r).find(x=>x!==v);if(!seen.has(u)&&(!enemy(G,p,u)||allowEnemyEnd)){seen.add(u);todo.push(u);}}}seen.delete(start);return [...seen];}
 export function knightDestinations(G,k){return reachable(G,k.pid,k.v,true).filter(v=>!piece(G,v)||(G.knights.some(o=>o.v===v&&o.pid!==k.pid&&o.level<k.level)));}
 function connectedAnchors(G,p,rr,start,skip){const seen=new Set([start]),todo=[start],anchors=new Set();while(todo.length){const v=todo.pop();if(G.builds.some(b=>b.pid===p&&b.v===v)||G.knights.some(k=>k.pid===p&&k.v===v))anchors.add(v);for(const r of rr)if(r!==skip&&touches(r,v)){const u=ends(r).find(x=>x!==v);if(!seen.has(u)){seen.add(u);todo.push(u);}}}return{seen,anchors};}
@@ -138,16 +138,18 @@ function barbarians(G){const strength=G.builds.filter(b=>b.kind==='city').length
  else{const vulnerable=G.players.filter(p=>own(G,p.id).some(b=>b.kind==='city'&&!b.metro));const min=Math.min(...vulnerable.map(p=>defence[p.id]));for(const p of vulnerable)if(defence[p.id]===min)task(G,'pillage',p.id);}
  for(const k of G.knights)k.active=false;G.barbarian=0;G.attacked=true;if(G.robber===null)G.robber=G.robberStart;
 }
-function roll(G,chosen=null){G.dice=chosen||[1+ri(G,6),1+ri(G,6)];G.last.dice=[...G.dice];G.returnPhase='act';
+function roll(G,chosen=null){G.dice=chosen||[1+ri(G,6),1+ri(G,6)];G.last.dice=[...G.dice];G.returnPhase='act';G.lastRoll={id:++G.n,pid:cur(G),dice:[...G.dice],total:sum(G.dice),pending:true,tiles:[],paid:{},short:[],blocked:[],gold:{}};
  if(G.raiders){G.event=['barbarian','barbarian','barbarian','science','trade','politics'][ri(G,6)];G.last.event=G.event;if(G.event==='barbarian'){if(++G.barbarian===7)barbarians(G);}else for(const p of ordered(G))if(G.improvements[p][G.event]>0&&G.dice[0]<=G.improvements[p][G.event]+1)drawProgress(G,p,G.event);}
  task(G,'_production',cur(G));drain(G);
 }
 function produce(G){const total=sum(G.dice),p=cur(G);G.last.prod=[];
+ const report=G.lastRoll||(G.lastRoll={id:++G.n,pid:p,dice:[...G.dice],total,tiles:[],paid:{},short:[],blocked:[],gold:{}});report.pending=false;
  if(total===7){for(const id of ordered(G)){const count=sum(G.hands[id]),limit=7+2*own(G,id).filter(b=>b.wall).length;if(count>limit)task(G,'discard',id,{count:Math.floor(count/2)});}if(!G.raiders||G.attacked)task(G,'robber',p);return;}
  const due=Object.fromEntries(GOODS.map(r=>[r,{}])),gold={};
+ report.tiles=Object.keys(G.tiles).filter(k=>G.tiles[k].land&&G.tiles[k].mark===total&&k!==G.robber);report.blocked=G.tiles[G.robber]?.mark===total?[G.robber]:[];
  for(const b of G.builds)for(const k of vHexes(b.v)){const t=G.tiles[k];if(!t?.land||t.mark!==total||k===G.robber)continue;const r=TERRAIN[t.terrain];if(!r)continue;const n=b.kind==='city'?2:1;if(r==='gold'){gold[b.pid]=(gold[b.pid]||0)+n;continue;}const gain={[r]:n};if(G.raiders&&b.kind==='city'&&['wood','wool','ore'].includes(r)){gain[r]=1;gain[{wood:'paper',wool:'cloth',ore:'coin'}[r]]=1;}for(const [res,num]of Object.entries(gain))due[res][b.pid]=(due[res][b.pid]||0)+num;G.last.prod.push({tile:k,pid:b.pid,gain});}
- const got=new Set();for(const r of GOODS){const entries=Object.entries(due[r]);if(sum(due[r])>G.bank[r]&&entries.length>1)continue;for(const[id,n]of entries)if(take(G,id,r,n))got.add(id);}
- for(const id of ordered(G))if(gold[id]){task(G,'resource',id,{count:gold[id],reason:'Gold fields'});got.add(id);}
+ const got=new Set();for(const r of GOODS){const entries=Object.entries(due[r]);if(sum(due[r])>G.bank[r]&&entries.length>1){report.short.push(r);continue;}for(const[id,n]of entries){const k=take(G,id,r,n);if(k){got.add(id);(report.paid[id]??={})[r]=k;}if(k<n&&!report.short.includes(r))report.short.push(r);}}
+ for(const id of ordered(G))if(gold[id]){task(G,'resource',id,{count:gold[id],reason:'Gold fields'});got.add(id);report.gold[id]=gold[id];}
  if(G.raiders)for(const id of ordered(G))if(G.improvements[id].science>=3&&!got.has(id))task(G,'resource',id,{count:1,reason:'Aqueduct'});
 }
 function robberVictims(G,type,at,p){return [...new Set((type==='pirate'?G.ships.filter(s=>s.a===at||s.b===at):G.builds.filter(b=>vHexes(b.v).includes(at))).map(x=>x.pid))].filter(id=>id!==p&&sum(G.hands[id])>0);}
@@ -164,10 +166,12 @@ function cardAvailable(G,p,id){const c=G.raiders?G.progress[p].find(c=>c.id===id
  if(!G.raiders)return c.card!=='vp'&&c.at!==G.turnNo&&!G.played&&(G.phase==='act'||G.phase==='roll');
  return c.card==='alchemy'?G.phase==='roll':G.phase==='act';
 }
-function startCard(G,p,id){assert(cardAvailable(G,p,id),'That card cannot be played now.');const hand=G.raiders?G.progress[p]:G.dev[p],i=hand.findIndex(c=>c.id===id),c=hand[i],card=c.card;
- const other=G.players.filter(x=>x.id!==p);
+function cardHasUse(G,p,card){const other=G.players.filter(x=>x.id!==p);
  const needTarget={yearOfPlenty:()=>RES.some(r=>G.bank[r]>0),guildDues:()=>other.some(x=>points(G,x.id,false)>points(G,p,false)&&sum(G.hands[x.id])>0),espionage:()=>other.some(x=>G.progress[x.id].length),treason:()=>G.knights.some(k=>k.pid!==p),intrigue:()=>G.knights.some(k=>k.pid!==p&&routes(G).some(r=>r.pid===p&&touches(r,k.v))),merchant:()=>own(G,p).some(b=>vHexes(b.v).some(k=>RES.includes(TERRAIN[G.tiles[k]?.terrain]))),engineering:()=>supply(G,p,'wall')>0&&legal(G,p,'wall').length,medicine:()=>hasCityPiece(G,p)&&legal(G,p,'city').length&&canPay(G.hands[p],{ore:2,wheat:1}),encouragement:()=>G.knights.some(k=>k.pid===p&&!k.active),taxation:()=>G.attacked,invention:()=>Object.values(G.tiles).filter(t=>t.land&&t.mark&&![2,6,8,12].includes(t.mark)).length>=2,smithing:()=>promotable(G,p).length,crane:()=>Object.keys(TRACKS).some(track=>canImprove(G,p,track,1)),roadBuilding:()=>['road',...(G.sea?['ship']:[])].some(k=>supply(G,p,k)>0&&legal(G,p,k).length),diplomacy:()=>routes(G).some(r=>openRoute(G,r)),irrigation:()=>own(G,p).some(b=>vHexes(b.v).some(k=>TERRAIN[G.tiles[k]?.terrain]==='wheat')),mining:()=>own(G,p).some(b=>vHexes(b.v).some(k=>TERRAIN[G.tiles[k]?.terrain]==='ore'))};
- if(needTarget[card])assert(needTarget[card](),'There is no legal use for that card.');
+ return needTarget[card]?!!needTarget[card]():true;
+}
+function startCard(G,p,id){assert(cardAvailable(G,p,id),'That card cannot be played now.');const hand=G.raiders?G.progress[p]:G.dev[p],i=hand.findIndex(c=>c.id===id),c=hand[i],card=c.card;
+ assert(cardHasUse(G,p,card),'There is no legal use for that card.');const other=G.players.filter(x=>x.id!==p);
  hand.splice(i,1);if(G.raiders)G.progressDecks[PROGRESS[card].track].push(card);else G.played=true;
  G.returnPhase=G.phase;G.last.card=card;
  switch(card){
@@ -337,8 +341,8 @@ export function viewFor(G,p){
  if(G.v!==4)return{legacy:true,gameId:G.gameId,phase:'legacy',players:G.players,result:null};
  const names=G.players.map(x=>({...x,points:points(G,x.id,x.id===p||G.phase==='gameOver'),renown:points(G,x.id,x.id===p||G.phase==='gameOver'),cards:sum(G.hands[x.id]),development:G.dev[x.id].length,progress:G.progress[x.id].length,defence:G.knights.filter(k=>k.pid===x.id&&k.active).reduce((n,k)=>n+k.level,0)}));
  const t=G.queue[0],hand=p&&G.hands[p]?{...G.hands[p]}:null;
- return structuredClone({v:G.v,gameId:G.gameId,seq:G.seq,sea:G.sea,raiders:G.raiders,target:G.target,players:names,me:G.players.findIndex(x=>x.id===p),cur:cur(G),waiting:waitingOn(G),phase:G.phase,turn:G.turn,turnNo:G.turnNo,round:G.round,paired:G.paired,setupStep:G.setupStep,setupLen:G.setupOrder.length,R:G.R,season:0,tiles:G.tiles,ports:G.ports,builds:G.builds,trails:G.trails,ships:G.ships,knights:G.knights,robber:G.robber,pirate:G.pirate,barbarian:G.barbarian,attacked:G.attacked,merchant:G.merchant,improvements:G.improvements,metropolis:G.metropolis,awards:G.awards,routeLengths:G.routeLengths,publicVP:G.publicVP,defenders:G.defenders,bank:G.bank,hand,offer:G.offer||null,dice:G.dice,event:G.event,deck:G.devDeck.length,costs:COST,played:G.played,movedShip:G.movedShip,tradeRates:G.tradeRates,harbor:G.harbor,
- cards:hand?(G.raiders?G.progress[p]:G.dev[p]).map(c=>({... (G.raiders?PROGRESS[c.card]:DEVELOPMENT[c.card]),...c,playable:cardAvailable(G,p,c.id)&&cur(G)===p&&!G.queue.length})):[],
+ return structuredClone({v:G.v,gameId:G.gameId,seq:G.seq,sea:G.sea,raiders:G.raiders,target:G.target,players:names,me:G.players.findIndex(x=>x.id===p),cur:cur(G),waiting:waitingOn(G),phase:G.phase,turn:G.turn,turnNo:G.turnNo,round:G.round,paired:G.paired,setupStep:G.setupStep,setupLen:G.setupOrder.length,R:G.R,season:0,tiles:G.tiles,ports:G.ports,builds:G.builds,trails:G.trails,ships:G.ships,knights:G.knights,robber:G.robber,pirate:G.pirate,barbarian:G.barbarian,attacked:G.attacked,merchant:G.merchant,improvements:G.improvements,metropolis:G.metropolis,awards:G.awards,routeLengths:G.routeLengths,publicVP:G.publicVP,defenders:G.defenders,bank:G.bank,hand,offer:G.offer||null,dice:G.dice,lastRoll:G.lastRoll||null,event:G.event,deck:G.devDeck.length,costs:COST,played:G.played,movedShip:G.movedShip,tradeRates:G.tradeRates,harbor:G.harbor,
+ cards:hand?(G.raiders?G.progress[p]:G.dev[p]).map(c=>({... (G.raiders?PROGRESS[c.card]:DEVELOPMENT[c.card]),...c,playable:cardAvailable(G,p,c.id)&&cur(G)===p&&!G.queue.length&&cardHasUse(G,p,c.card)})):[],
  setup:hand&&G.phase==='setup'&&cur(G)===p?legal(G,p,'setup'):[],actions:hand?availableActions(G,p):[],
  task:t?{id:t.id,kind:t.kind,pid:t.pid,title:TASK_TITLES[t.kind],count:t.count,reason:t.reason,options:t.pid===p?taskOptions(G,t):[]}:null,
  last:G.last,result:G.result});

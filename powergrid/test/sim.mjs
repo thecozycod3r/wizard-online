@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as E from '../engine.js';
 import {MAPS} from '../maps.js';
 let count=0,longest=0;
-for(const map of ['usa','germany'])for(let n=2;n<=6;n++)for(let seed=0;seed<8;seed++){
+for(const map of ['usa','germany','india'])for(let n=2;n<=6;n++)for(let seed=0;seed<8;seed++){
  const G=E.newGame(Array.from({length:n},(_,i)=>({id:`p${i}`,name:`Player ${i}`})),{map});let moves=0;
  while(G.phase!=='gameOver'&&moves<6000){
   const pid=E.waitingOn(G)[0],a=E.smartAction(G,pid);try{E.act(G,pid,a);}catch(e){console.error(map,n,G.round,G.phase,pid,a);throw e;}
@@ -14,4 +14,4 @@ for(const map of ['usa','germany'])for(let n=2;n<=6;n++)for(let seed=0;seed<8;se
  }
  assert.equal(G.phase,'gameOver',`${map}/${n} stalled round ${G.round}`);assert(G.winners.length);longest=Math.max(longest,G.round);count++;
 }
-console.log(`${count} full games passed on both maps, 2–6 players; longest ${longest} rounds.`);
+console.log(`${count} full games passed on all three maps, 2–6 players; longest ${longest} rounds.`);

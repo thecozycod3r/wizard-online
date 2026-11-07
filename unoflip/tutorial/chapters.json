@@ -1,0 +1,31 @@
+{
+ "game": "unoflip",
+ "title": "UNO Flip",
+ "duration": 162.1,
+ "chapters": [
+  {
+   "t": 22.31,
+   "title": "The table"
+  },
+  {
+   "t": 52.23,
+   "title": "1 · Your turn"
+  },
+  {
+   "t": 61.59,
+   "title": "2 · Playing on"
+  },
+  {
+   "t": 79.04,
+   "title": "3 · The Flip"
+  },
+  {
+   "t": 100.0,
+   "title": "4 · Stacking"
+  },
+  {
+   "t": 130.7,
+   "title": "5 · UNO and winning"
+  }
+ ]
+}

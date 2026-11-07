@@ -2,7 +2,7 @@
 import * as E from "./engine.js";
 import { againButton, initAgain } from "../shared/again.js";
 import { createRoom } from "../shared/room.js";
-import { alerts, soundRow, inAppHint } from "../shared/alert.js";
+import { alerts, inAppHint } from "../shared/alert.js";
 import { hscroll } from "../shared/hscroll.js";
 import { preload } from "../shared/preload.js";
 import { cardHtml, cardSvg, backHtml, HEX } from "./cards.js";
@@ -224,6 +224,8 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
   }
 
   const rulesBtn = (cls = "ghost small") => `<button class="btn ${cls}" data-act="rules">Rules</button>`;
+  const slug = variant === "flip" ? "unoflip" : "nomercy";
+  const tutBtn = (cls = "ghost small") => `<a class="btn ${cls}" href="../tutorial/?g=${slug}" target="_blank" rel="noopener">▶ Tutorial</a>`;
   const heroFan = () => {
     const faces = variant === "flip" ? [{ c: "y", k: "d1" }, { c: "w", k: "w" }, { c: "t", k: "flip" }] : [{ c: "r", k: "d2" }, { c: "w", k: "wd10" }, { c: "b", k: "7" }];
     return `<div class="fan">${faces.map((f, i) => `<div class="c" style="--r:${(i - 1) * 12}deg;--y:${Math.abs(i - 1) * 10}px;--d:${i * .1}s">${cardSvg(f)}</div>`).join("")}</div>`;
@@ -235,7 +237,7 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
       <form class="panel" data-form="create"><label for="nm" class="eyebrow">Your name</label>
         <div class="row"><input id="nm" type="text" maxlength="18" autocomplete="nickname" placeholder="e.g. Dhruv" value="${esc(room.lastName())}" required><button class="btn" type="submit">Start a game</button></div>
         <div class="err">${esc(S.error)}</div></form>
-      <div class="row" style="justify-content:center">${rulesBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
+      <div class="row" style="justify-content:center">${rulesBtn()}${tutBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
   }
   function viewJoin() {
     const busy = S.mode === "connecting";
@@ -279,7 +281,6 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
           : `<p class="muted" style="margin:0;font-size:14px">Official No Mercy: stack any Draw card of the <b>same or higher</b> value · 7 swaps hands · 0 passes every hand on · 25 cards and you're out.</p>`}
         <div class="row" style="justify-content:space-between"><span>Turn timer</span>${seg("timer", [[20, "20 s"], [30, "30 s"], [60, "1 min"]], L.settings.timer || 30)}</div>
         <p class="muted" style="margin:0;font-size:14px">If someone runs out of time, the game plays for them.</p></section>
-      ${soundRow()}
       <div class="row" style="justify-content:center">${host ? `<button class="btn" data-act="start" ${n < V.min ? "disabled" : ""}>Start game</button>` : `<span class="muted">Waiting for the host to start…</span>`}${rulesBtn()}</div>
       <div class="err" style="text-align:center">${esc(S.error || S.status)}</div></div>`;
   }
@@ -365,7 +366,7 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
   function viewOverlay() {
     const v = Vw();
     if (ui.overlay === "leave" && v) return sheet("Leave the game?", `<div class="sheetbody"><p style="margin-top:0">A bot will play your seat for the rest of this game, so everyone else can finish. Changed your mind? Open the same link and tap <b>This is me</b> to take your seat back.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="leave">Leave the game</button><button class="btn ghost" data-act="close">Stay</button></div></div>`);
-    if (ui.overlay === "rules") return sheet("Rules", rulesTabs() + `<div class="sheetbody guide">${soundRow()}${cfg.rules[ui.tab] || cfg.rules.basics}</div>`);
+    if (ui.overlay === "rules") return sheet("Rules", `<a class="tutlink" href="../tutorial/?g=${slug}" target="_blank" rel="noopener">▶ Watch the video tutorial</a>` + rulesTabs() + `<div class="sheetbody guide">${cfg.rules[ui.tab] || cfg.rules.basics}</div>`);
     if (ui.overlay === "scores" && v) return sheet("Players", `<div class="sheetbody">${scores()}</div>`);
     if (ui.overlay === "color" && v && ui.pick != null) return sheet("Pick a colour", `<div class="sheetbody"><div class="pickcard">${cardSvg(v.hand.find(c => c.id === ui.pick)?.face || v.topFace)}</div>${colorRow("pickcolor")}</div>`);
     if (ui.overlay === "target" && v && ui.pick != null) return sheet("Swap hands with…", `<div class="sheetbody"><div class="targets">${v.players.filter(p => p.id !== S.me && !p.out).map(p => `<button class="btn ghost tbtn" data-act="picktarget" data-pid="${p.id}">${esc(p.name)} <small>${p.count} card${p.count === 1 ? "" : "s"}</small></button>`).join("")}</div></div>`);
@@ -405,7 +406,6 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
     if (!el) return;
     const a = el.dataset.act, v = Vw();
     switch (a) {
-      case "sound": alerts.toggle(); break;
       case "rules": ui.overlay = "rules"; break;
       case "scores": ui.overlay = "scores"; break;
       case "over": ui.overlay = "over"; break;
@@ -488,5 +488,5 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
     render();
   })();
 
-  window.__uno = { S, room, ui, E };
+  window.__uno = { S, room, ui, E, V: () => S.view };
 }

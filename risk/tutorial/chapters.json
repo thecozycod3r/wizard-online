@@ -1,0 +1,31 @@
+{
+ "game": "risk",
+ "title": "Risk",
+ "duration": 250.0,
+ "chapters": [
+  {
+   "t": 32.43,
+   "title": "The board"
+  },
+  {
+   "t": 57.83,
+   "title": "1 · Reinforce"
+  },
+  {
+   "t": 74.16,
+   "title": "2 · Attack"
+  },
+  {
+   "t": 128.01,
+   "title": "3 · Fortify"
+  },
+  {
+   "t": 141.49,
+   "title": "Supply crates"
+  },
+  {
+   "t": 159.17,
+   "title": "Playing on"
+  }
+ ]
+}

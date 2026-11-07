@@ -5,7 +5,7 @@ const centre = k => { const [q, r] = E.unkey(k); return [Math.sqrt(3) * (q + r /
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, `${a} != ${b}`);
 let boards = 0;
 for (const n of [3, 4, 5, 6]) for (const sea of [false, true]) for (const raiders of [false, true]) {
-  const G = E.newGame(Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` })), { seed: 42, sea, raiders });
+  const G = E.newGame(Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `P${i}` })), { seed: 42, sea, raiders, allowBoth: true });
   const land = Object.keys(G.tiles).filter(k => G.tiles[k].land);
   const vertices = new Set(land.flatMap(E.cornersOf));
   if (n <= 4 && !sea) assert.equal(vertices.size, 54);

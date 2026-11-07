@@ -6,7 +6,7 @@ for(const viewport of [{width:1200,height:850},{width:390,height:844}]){
  const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'?lite');await page.waitForFunction(()=>window.__tide?.E);
  await page.evaluate(()=>{
-  const T=__tide,E=T.E,W=__tideW;window.qaGame=E.newGame(['a','b','c'].map(id=>({id,name:'Player '+id})),{seed:19,sea:true,raiders:true});
+  const T=__tide,E=T.E,W=__tideW;window.qaGame=E.newGame(['a','b','c'].map(id=>({id,name:'Player '+id})),{seed:19,sea:true,raiders:true,allowBoth:true});
   window.qaRender=()=>{const G=window.qaGame,prev=T.S.view;const p=E.waitingOn(G)[0]||G.players[0].id;T.S.me=p;T.S.mode='game';T.S.lobby={players:G.players,settings:{sea:1,raiders:1}};T.S.view=E.viewFor(G,p);T.cfg.onView(T.S.view,prev);T.render();W.controls.target.set(0,-0.4,-1.5);W.camera.position.set(0,innerWidth<600?28:18,innerWidth<600?15:9);W.controls.update();W.renderOnce();};
   T.room.act=a=>{try{E.act(qaGame,T.S.me,a);window.qaLast=a;qaRender();}catch(e){window.qaError=e.message;throw e;}};qaRender();
  });

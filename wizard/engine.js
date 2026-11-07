@@ -442,6 +442,13 @@ function dealerBlocked(G, pid) {
   return x >= 0 && x <= G.round ? x : null;
 }
 
+// The player to move has exactly one legal card: the table plays it for them (speeds up big tables and last tricks).
+export function forcedPlay(G) {
+  if (G.phase !== "play") return null;
+  const pid = pidAt(G, G.turn), legal = legalCards(G, pid);
+  return legal.length === 1 ? { pid, id: legal[0] } : null;
+}
+
 // ---------- turn timer support ----------
 
 // The clock restarts whenever this key changes. The Juggler pass is one shared clock for everyone.

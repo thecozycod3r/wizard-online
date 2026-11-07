@@ -186,3 +186,5 @@ body::before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:non
 @media (prefers-reduced-motion:reduce){.fan .c,.pop,.glow{animation:none!important}}
 
 /* no visible scrollbars anywhere (scrolling still works) */ *{scrollbar-width:none} *::-webkit-scrollbar{display:none;width:0;height:0}
+
+.tutlink{display:block;margin:0 16px 8px;padding:9px 12px;border-radius:10px;background:rgba(242,193,78,.12);border:1px solid rgba(242,193,78,.35);color:var(--gold-2,#f6d58a);font-weight:800;text-decoration:none;font-size:14px}

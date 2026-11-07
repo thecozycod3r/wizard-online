@@ -1,0 +1,39 @@
+{
+ "game": "codenames",
+ "title": "Codenames",
+ "duration": 173.6,
+ "chapters": [
+  {
+   "t": 15.5,
+   "title": "Teams"
+  },
+  {
+   "t": 34.78,
+   "title": "The key"
+  },
+  {
+   "t": 53.86,
+   "title": "Giving a clue"
+  },
+  {
+   "t": 72.19,
+   "title": "Guessing"
+  },
+  {
+   "t": 94.52,
+   "title": "Blue's turn"
+  },
+  {
+   "t": 99.55,
+   "title": "A wrong guess"
+  },
+  {
+   "t": 119.63,
+   "title": "The assassin"
+  },
+  {
+   "t": 124.28,
+   "title": "Playing on"
+  }
+ ]
+}

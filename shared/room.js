@@ -14,17 +14,25 @@
 // Leaving: in the lobby the seat is removed; mid-game a bot takes the seat (plays smartAction about once a second — or
 // engine.botAction(G, pid, bots) when a game needs to know which other seats are bots) so the
 // game can finish. The player can take the seat back from any device with "This is me".
+// Removing: the device running the table can remove a player only once they've been disconnected for a full minute
+// (room.idleSeats / room.removeIdle; shared/idle.js draws the prompt). A bot takes the seat, as if they had left. A game can
+// instead take them off the table itself with engine.removeSeat(G, pid), and say who qualifies with engine.canRemove(G, pid).
 
 import { openBus, newCode, normCode } from "./net.js";
 import { debugShow } from "./debug.js";
+import { idleBar } from "./idle.js";
+import { createBanter } from "./banter.js";
+import { GAMES } from "./games.js";
 
 const LS = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage off */ } },
 };
+const IDLE_MS = 60000;
 const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 
 export function createRoom(cfg) {
+  const banter = createBanter(GAMES.find(g => g.letter === cfg.letter)?.path);
   const { prefix, engine, defaults = {}, minPlayers = 2, maxPlayers = 6, hostOnly = [], timers = () => null, onUpdate = () => {}, toast = () => {} } = cfg;
   const Q = new URLSearchParams(location.search);
   const arrive = { name: Q.get("n"), create: normCode(Q.get("new")) };
@@ -54,6 +62,16 @@ export function createRoom(cfg) {
   const meKey = () => `${prefix}me-${S.code}`, stKey = () => `${prefix}state-${S.code}`;
   const isOnline = pid => (pid === S.me ? S.net : onlineSet.has(pid));
   const seat = (st, pid) => st.players.findIndex(p => p.id === pid);
+  // Who has been disconnected, and since when. Every device keeps count, so a device that takes the table over knows too.
+  // A device that can't see the table right now (its own signal is down, or it woke in the last 10 s) knows nothing, so it starts over.
+  const offlineSince = new Map();
+  function trackIdle(now, blind) {
+    if (blind || !S.net || !last?.G || (wokeAt && now - wokeAt < 10000)) return offlineSince.clear();   // just woke: presence is stale for a moment
+    for (const p of last.players) {
+      if (p.id === S.me || isOnline(p.id)) offlineSince.delete(p.id);
+      else if (!offlineSince.has(p.id)) offlineSince.set(p.id, now);
+    }
+  }
 
   // ------------------------------------------------ running the table
   const snap = () => ({ code: H.code, epoch: H.epoch, n: H.n, hostPid: H.me, players: H.players, settings: H.settings, G: H.G,
@@ -86,11 +104,14 @@ export function createRoom(cfg) {
   // Seats whose player left are played by a bot, at a human-ish pace.
   function botTick() {
     if (!H?.G || !H.bots?.length || H.G.phase === "gameOver") return;
-    for (const pid of engine.waitingOn(H.G).filter(p => H.bots.includes(p))) {
+    // engine.botMovers(G, bots): bots that may act although nobody is waited on (e.g. Spyfall's free questioning)
+    const free = engine.botMovers ? engine.botMovers(H.G, H.bots) : [];
+    for (const pid of [...new Set([...engine.waitingOn(H.G), ...free])].filter(p => H.bots.includes(p))) {
       let a = null;
       try { a = engine.botAction ? engine.botAction(H.G, pid, H.bots) : (engine.smartAction || engine.autoAction)(H.G, pid); } catch { a = null; }
       if (a) { applyAct(pid, a, true, true); return; }
     }
+    if (free.length) { clearTimeout(botTimer); botTimer = setTimeout(botTick, 1500); }   // a free mover is pacing itself: look again soon
   }
   function broadcast(bump = true) {
     if (!H) return;
@@ -107,14 +128,14 @@ export function createRoom(cfg) {
     const t = H?.G ? timers(H.G) : null;
     if (!t) return;
     const seq = H.G.seq;
-    timer = setTimeout(() => { if (H?.G && H.G.seq === seq) applyAct(H.me, t.action, true, true); }, t.ms);
+    timer = setTimeout(() => { if (H?.G && H.G.seq === seq) applyAct(t.pid || H.me, t.action, true, true); }, t.ms);
   }
-  function leaveSeat(pid) {
+  function leaveSeat(pid, msg) {
     const p = H.players.find(p => p.id === pid); if (!p) return;
     if (!H.G) { H.players = H.players.filter(x => x.id !== pid); broadcast(); return; }
     p.token = "left-" + rid();
     H.bots = [...new Set([...(H.bots || []), pid])];
-    H.note = { n: H.n + 1, msg: `${p.name} left the game. A bot is playing their seat.` };
+    H.note = { n: H.n + 1, msg: msg || `${p.name} left the game. A bot is playing their seat.` };
     broadcast();
   }
   function applyAct(pid, a, quiet, internal) {
@@ -204,7 +225,7 @@ export function createRoom(cfg) {
     if (!mine) {
       S.view = null;
       if (S.left) { S.mode = "left"; return onUpdate(prev); }
-      if (st.G) { S.mode = "claim"; S.error = wasSeated ? "You're now playing on another device. Pick your seat to move back here." : ""; }
+      if (st.G) { S.mode = "claim"; S.error = st.bots?.includes(ME?.pid) ? "You were disconnected, so the host removed you and a bot took your seat. Tap This is me to take it back." : wasSeated ? "You're now playing on another device. Pick your seat to move back here." : ""; }
       else if (wasSeated) { S.mode = "join"; S.error = "The host removed you from the table."; }
       else S.mode = "connecting";
       return onUpdate(prev);
@@ -213,6 +234,7 @@ export function createRoom(cfg) {
       if (st.G) { S.view = engine.viewFor(st.G, S.me); S.mode = "game"; }
       else { S.view = null; S.mode = "lobby"; }
       onUpdate(prev);
+      banter(S.view, prev);
     } catch (e) { debugShow("apply: " + (e.stack || e)); throw e; }
   }
 
@@ -238,6 +260,7 @@ export function createRoom(cfg) {
     const gap = now - tickAt; tickAt = now;          // (counted before connecting too, so time spent typing a name isn't "sleep")
     if (!BUS) return;
     if (gap > 4000) woke(gap);   // timers were frozen: the page slept without a visibility event
+    trackIdle(now, gap > 4000);
     if (H && holding()) return;          // just woke while running the table: wait to hear whether someone took over
     if (H && rearm) {                    // nobody took over: carry on running the table, with a little grace on the turn clock
       rearm = false;
@@ -308,6 +331,21 @@ export function createRoom(cfg) {
     },
     settings(patch) { if (H && !H.G) { Object.assign(H.settings, patch); broadcast(); } },
     kick(pid) { if (H && !H.G) { H.players = H.players.filter(p => p.id !== pid); broadcast(); } },
+    // players the device running the table may remove now: disconnected for a full minute, and not already gone
+    idleSeats() {
+      if (!H?.G || H.G.phase === "gameOver") return [];
+      const now = Date.now();
+      return H.players.filter(p => p.id !== H.me && !H.bots?.includes(p.id) && now - (offlineSince.get(p.id) ?? now) >= IDLE_MS && (!engine.canRemove || engine.canRemove(H.G, p.id))).map(p => ({ id: p.id, name: p.name }));
+    },
+    removeIdle(pid) {
+      const p = api.idleSeats().find(x => x.id === pid); if (!p) return false;
+      offlineSince.delete(pid);
+      if (!engine.removeSeat) { leaveSeat(pid, `${p.name} was disconnected and has been removed. A bot is playing their seat.`); return true; }
+      try { engine.removeSeat(H.G, pid); } catch (e) { toast(e.message); return false; }
+      H.note = { n: H.n + 1, msg: `${p.name} was disconnected and has been removed.` };
+      schedule(); broadcast();
+      return true;
+    },
     playFor(pid) { if (!H?.G) return; const a = engine.autoAction(H.G, pid); if (a) applyAct(pid, a, false, true); },
     backToLobby() { if (H) { H.G = null; H.bots = []; broadcast(); } },
     // host only: take everyone at this table to a new table of another game (path = its folder, letter = its code letter)
@@ -342,6 +380,8 @@ export function createRoom(cfg) {
       return c ? { ...c, left: Math.max(0, c.left) } : null;
     },
   };
+  idleBar(api);
+  window.__tnRoom = api;
   // arriving from "play again": a guest joins with the name they had; the host opens the new table
   if (arrive.name) {
     LS.set("g4f-name", arrive.name);

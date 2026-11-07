@@ -83,7 +83,7 @@ function game(ctx) {
     return `<div class="tp ${anim ? "in" : ""} ${won}" style="--i:${i}${anim && age > 30 ? `;animation-delay:-${age}ms` : ""}">${cardHtml(t.id, "", "", t.as)}<span>${esc(ctx.nameOf(t.pid))}</span></div>`; }).join("");
   return `<div id="table">${ctx.topBar(`<span class="rnd"><small>ROUND</small>${v.round}/${v.totalRounds}</span>${v.lead ? `<span class="leadsuit" style="--c:${SUIT_COL[v.lead]}">${E.SUIT_NAME[v.lead]} led</span>` : ""}`)}
     <div class="scroll"><div class="chips">${chips}</div>
-    <div class="trick">${trick || `<span class="muted">${v.phase === "bid" ? `Round ${v.round}: ${v.round} card${v.round === 1 ? "" : "s"} each — bid how many tricks you'll take` : `${esc(ctx.nameOf(v.turn))} leads`}</span>`}</div></div>
+    <div class="trick">${trick || `<span class="muted">${v.phase === "bid" ? `Round ${v.round}: ${v.round} card${v.round === 1 ? "" : "s"} each — bid how many tricks you'll take` : v.turn === S.me ? "You lead — play any card" : `${esc(ctx.nameOf(v.turn))} leads`}</span>`}</div></div>
     ${dock(v, ctx)}</div>`;
 }
 function dock(v, ctx) {

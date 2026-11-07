@@ -1,0 +1,31 @@
+{
+ "game": "spyfall",
+ "title": "Spyfall",
+ "duration": 179.7,
+ "chapters": [
+  {
+   "t": 18.03,
+   "title": "Your secret card"
+  },
+  {
+   "t": 53.53,
+   "title": "Asking questions"
+  },
+  {
+   "t": 89.8,
+   "title": "The spy's guess"
+  },
+  {
+   "t": 108.06,
+   "title": "Round over"
+  },
+  {
+   "t": 112.3,
+   "title": "Round 2"
+  },
+  {
+   "t": 159.9,
+   "title": "When time runs out"
+  }
+ ]
+}

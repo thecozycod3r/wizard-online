@@ -3,7 +3,7 @@ import { againButton, initAgain } from "../shared/again.js";
 import { DATA } from "./data.js";
 import { createRoom } from "../shared/room.js";
 import { preload } from "../shared/preload.js";
-import { alerts, soundRow, inAppHint } from "../shared/alert.js";
+import { alerts, inAppHint } from "../shared/alert.js";
 import { hscroll } from "../shared/hscroll.js";
 import { RULES, setupTable, powerText } from "./rules.js";
 
@@ -307,6 +307,7 @@ function render() {
 }
 
 const rulesBtn = (cls = "ghost small") => `<button class="btn ${cls}" data-act="rules">Rules</button>`;
+const tutBtn = (cls = "ghost small") => `<a class="btn ${cls}" href="../tutorial/?g=marvels" target="_blank" rel="noopener">▶ Tutorial</a>`;
 const fan = ids => `<div class="fan">${ids.map((id, i) => `<img src="art/${id}.webp?v=2" alt="" style="transform:rotate(${(i - (ids.length - 1) / 2) * 9}deg) translateY(${Math.abs(i - (ids.length - 1) / 2) * 8}px)">`).join("")}</div>`;
 
 function viewLanding() {
@@ -316,7 +317,7 @@ function viewLanding() {
     <form class="panel" data-form="create"><label for="nm" class="eyebrow">Your name</label>
       <div class="row"><input id="nm" type="text" maxlength="18" autocomplete="nickname" placeholder="e.g. Dhruv" value="${esc(room.lastName())}" required><button class="btn" type="submit">Start a game</button></div>
       <div class="err">${esc(S.error)}</div></form>
-    <div class="row" style="justify-content:center">${rulesBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
+    <div class="row" style="justify-content:center">${rulesBtn()}${tutBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
 }
 
 function viewJoin() {
@@ -362,7 +363,6 @@ function viewLobby() {
       <div class="row" style="justify-content:space-between"><span>Marvel side</span><span class="seg">${[["A", "A · simpler"], ["B", "B"], ["random", "Random"]].map(([v, l]) => `<button aria-pressed="${side === v}" ${host ? `data-act="side" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</span></div>
       <div class="row" style="justify-content:space-between"><span>Turn timer</span><span class="seg">${[[30, "30 s"], [60, "1 min"], [120, "2 min"]].map(([v, l]) => `<button aria-pressed="${(L.settings.timer || 60) === v}" ${host ? `data-act="timer" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</span></div>
       <p class="muted" style="margin:0;font-size:14px">When time runs out, the game picks the best card it can find for whoever hasn't chosen.</p></section>
-    ${soundRow()}
     <div class="row" style="justify-content:center">${host ? `<button class="btn" data-act="start" ${n < 3 ? "disabled" : ""}>Start game</button>` : `<span class="muted">Waiting for the host to start…</span>`}${rulesBtn()}</div>
     <div class="err" style="text-align:center">${esc(S.error || S.status)}</div></div>`;
 }
@@ -457,7 +457,7 @@ function viewOverlay() {
   const v = V();
   let h = "";
   if (ui.overlay === "leave" && v) h = sheet("Leave the game?", `<div class="sheetbody"><p style="margin-top:0">A bot will play your seat for the rest of this game, so everyone else can finish. Your score stays on the board. Changed your mind? Open the same link and tap <b>This is me</b> to take your seat back.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="leave">Leave the game</button><button class="btn ghost" data-act="close">Stay</button></div></div>`);
-  else if (ui.overlay === "rules") h = sheet("Rules", rulesTabs() + `<div class="sheetbody guide">${soundRow()}${rulesBody()}</div>`);
+  else if (ui.overlay === "rules") h = sheet("Rules", `<a class="tutlink" href="../tutorial/?g=marvels" target="_blank" rel="noopener">▶ Watch the video tutorial</a>` + rulesTabs() + `<div class="sheetbody guide">${rulesBody()}</div>`);
   else if (ui.overlay === "card" && v) h = sheet(cardOf(ui.card).name, `<div class="sheetbody">${cardDetail()}</div>`);
   else if (ui.overlay === "info" && v) h = sheet(cardOf(ui.card).name, `<div class="sheetbody">${cardInfo(ui.card)}</div>`);
   else if (ui.overlay === "player" && v) h = sheet(ui.player === S.me ? "Your city" : `${nameOf(ui.player)}'s city`, `<div class="sheetbody">${playerDetail()}</div>`);
@@ -561,7 +561,6 @@ $app.addEventListener("click", e => {
   if (!el) return;
   const a = el.dataset.act;
   switch (a) {
-    case "sound": alerts.toggle(); break;
     case "rules": ui.overlay = "rules"; break;
     case "scores": ui.overlay = "scores"; break;
     case "leave-ask": ui.overlay = "leave"; break;
@@ -700,4 +699,4 @@ document.addEventListener("visibilitychange", () => document.visibilityState ===
 })();
 
 addEventListener("resize", () => S.mode === "game" && render());   // turning the phone changes the dock height
-window.__mar = { S, room, ui, E };
+window.__mar = { S, room, ui, E, V };

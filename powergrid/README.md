@@ -53,4 +53,4 @@ Game design: Friedemann Friese, 2F-Spiele; English edition Rio Grande Games.
 
 ## Publication
 
-Not published during implementation: the existing `.vercel/project.json` link could not be retrieved, and Vercel returned `Not authorized` for the current account. Restore the intended account's project access before deploying. The checkout contains unrelated work in other games and shared runtime files; review deployment contents before publishing them together.
+Published to the existing Table Night Vercel project on 2026-11-06: https://table-night-games.vercel.app/powergrid/ . Deployment dpl_2YFjmazcPDEmZa2jhPMtJzxErvDf. Release was built from the previous live deployment plus Power Grid and its two hub registrations, preserving unrelated local work. Multiplayer synchronization and failover were rechecked against the staged live runtime before release.

@@ -1,0 +1,35 @@
+{
+ "game": "skullking",
+ "title": "Skull King",
+ "duration": 179.5,
+ "chapters": [
+  {
+   "t": 26.54,
+   "title": "The table"
+  },
+  {
+   "t": 46.79,
+   "title": "1 · Bid"
+  },
+  {
+   "t": 70.68,
+   "title": "2 · Play"
+  },
+  {
+   "t": 90.04,
+   "title": "3 · Score"
+  },
+  {
+   "t": 104.34,
+   "title": "Round 2"
+  },
+  {
+   "t": 134.38,
+   "title": "Playing on"
+  },
+  {
+   "t": 167.01,
+   "title": "Game over"
+  }
+ ]
+}

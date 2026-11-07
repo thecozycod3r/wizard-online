@@ -1,7 +1,7 @@
 import * as E from "./engine.js";
 import { againButton, initAgain } from "../shared/again.js";
 import { createRoom } from "../shared/room.js";
-import { alerts, soundRow, inAppHint } from "../shared/alert.js";
+import { alerts, inAppHint } from "../shared/alert.js";
 import { hscroll } from "../shared/hscroll.js";
 import { RULES } from "./rules.js";
 import { preload } from "../shared/preload.js";
@@ -261,6 +261,8 @@ function render() {
 }
 
 const rulesBtn = (cls = "ghost small") => `<button class="btn ${cls}" data-act="rules">Rules</button>`;
+// the recorded lesson, played by the shared player page
+const tutBtn = (cls = "ghost small") => `<a class="btn ${cls}" href="../tutorial/?g=incan" target="_blank" rel="noopener">▶ Tutorial</a>`;
 const fan = arts => `<div class="fan">${arts.map((a, i) => `<div class="c" style="transform:rotate(${(i - (arts.length - 1) / 2) * 10}deg) translateY(${Math.abs(i - (arts.length - 1) / 2) * 8}px)">${a}</div>`).join("")}</div>`;
 
 function viewLanding() {
@@ -270,7 +272,7 @@ function viewLanding() {
     <form class="panel" data-form="create"><label for="nm" class="eyebrow">Your name</label>
       <div class="row"><input id="nm" type="text" maxlength="18" autocomplete="nickname" placeholder="e.g. Dhruv" value="${esc(room.lastName())}" required><button class="btn" type="submit">Start a game</button></div>
       <div class="err">${esc(S.error)}</div></form>
-    <div class="row" style="justify-content:center">${rulesBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
+    <div class="row" style="justify-content:center">${rulesBtn()}${tutBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
 }
 function viewJoin() {
   const busy = S.mode === "connecting";
@@ -311,7 +313,6 @@ function viewLobby() {
       <dl class="setup"><dt>Temples</dt><dd>5</dd><dt>Treasure cards</dt><dd>15 (1 to 17 gems)</dd><dt>Hazards</dt><dd>3 each of spiders, snakes, mummies, fire, rockfall</dd><dt>Artifacts</dt><dd>One more each temple · 5 or 10 points</dd></dl>
       <div class="row" style="justify-content:space-between"><span>Turn timer</span><span class="seg">${[[20, "20 s"], [30, "30 s"], [60, "1 min"]].map(([v, l]) => `<button aria-pressed="${(L.settings.timer || 30) === v}" ${host ? `data-act="timer" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</span></div>
       <p class="muted" style="margin:0;font-size:14px">If someone runs out of time, the game decides for them, weighing the danger against what they'd lose.</p></section>
-    ${soundRow()}
     <div class="row" style="justify-content:center">${host ? `<button class="btn" data-act="start" ${n < 3 ? "disabled" : ""}>Start game</button>` : `<span class="muted">Waiting for the host to start…</span>`}${rulesBtn()}</div>
     <div class="err" style="text-align:center">${esc(S.error || S.status)}</div></div>`;
 }
@@ -380,7 +381,7 @@ const sheet = (title, body, foot = "") => `<div class="overlay" data-act="closeb
 function viewOverlay() {
   const v = V();
   if (ui.overlay === "leave" && v) return sheet("Leave the game?", `<div class="sheetbody"><p style="margin-top:0">A bot will play your seat for the rest of this game, so everyone else can finish. Changed your mind? Open the same link and tap <b>This is me</b> to take your seat back.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="leave">Leave the game</button><button class="btn ghost" data-act="close">Stay</button></div></div>`);
-  if (ui.overlay === "rules") return sheet("Rules", rulesTabs() + `<div class="sheetbody guide">${soundRow()}${RULES[ui.tab] || RULES.basics}</div>`);
+  if (ui.overlay === "rules") return sheet("Rules", `<a class="tutlink" href="../tutorial/?g=incan" target="_blank" rel="noopener">▶ Watch the video tutorial</a>` + rulesTabs() + `<div class="sheetbody guide">${RULES[ui.tab] || RULES.basics}</div>`);
   if (ui.overlay === "scores" && v) return sheet("Explorers", `<div class="sheetbody">${scores()}</div>`);
   if (ui.overlay === "over" && v?.phase === "gameOver") return sheet("The tents are opened", `<div class="sheetbody">${podium()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
   return "";
@@ -407,7 +408,6 @@ $app.addEventListener("click", e => {
   if (!el) return;
   const a = el.dataset.act;
   switch (a) {
-    case "sound": alerts.toggle(); break;
     case "rules": ui.overlay = "rules"; break;
     case "scores": ui.overlay = "scores"; break;
     case "over": ui.overlay = "over"; break;
@@ -477,4 +477,4 @@ preload(ALL_ART.map(id => artUrl(id, devicePixelRatio > 1.5)));
   render();
 })();
 
-window.__inc = { S, room, ui, E };
+window.__inc = { S, room, ui, E, V };   // V: the shared tutorial recorder reads the view through it

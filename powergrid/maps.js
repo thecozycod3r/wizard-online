@@ -1,3 +1,4 @@
+import { INDIA } from './india.js';
 // City graph adapted from Richard Darst, board-game-networks (CC BY 4.0).
 // Corrected Germany southern region metadata and city spellings; original schematic positions.
 export const MAPS = {
@@ -1475,3 +1476,5 @@ export const MAPS = {
   }
 };
 export const REGION_COLORS = ["#b59bd2","#68b6c0","#d8c366","#d98b81","#b69b73","#86b994"];
+
+MAPS.india = INDIA;

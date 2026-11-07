@@ -1,0 +1,35 @@
+{
+ "game": "show",
+ "title": "Show",
+ "duration": 175.7,
+ "chapters": [
+  {
+   "t": 22.83,
+   "title": "The table"
+  },
+  {
+   "t": 53.41,
+   "title": "Drop, then draw"
+  },
+  {
+   "t": 76.22,
+   "title": "Matching"
+  },
+  {
+   "t": 105.22,
+   "title": "Call Show"
+  },
+  {
+   "t": 118.19,
+   "title": "Round end"
+  },
+  {
+   "t": 140.6,
+   "title": "Playing on"
+  },
+  {
+   "t": 153.8,
+   "title": "How it ends"
+  }
+ ]
+}

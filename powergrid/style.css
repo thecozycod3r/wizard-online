@@ -20,3 +20,48 @@ body{padding:0;background:#101f1b;font-size:14px}.btn{background:#d8c48b;color:#
 .board-area,.control-rail,.workspace{min-width:0}
 @media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr)}.control-rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.control-rail{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- geographic board (board.js) ---- */
+.map-viewport{container-type:size;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#16302a,#0a1512 75%)}
+.map-size{display:grid;place-items:center;min-width:0!important;min-height:0}
+.pgmap{position:relative;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--ar)));max-width:none;border-radius:14px;overflow:hidden;background:#13221d;box-shadow:0 26px 70px rgba(0,0,0,.6),0 0 0 1px rgba(216,196,139,.28)}
+.map-size[style*="width:1"] .pgmap,.map-size .pgmap{width:min(calc(100cqw * var(--z,1)),calc(100cqh * var(--ar) * var(--z,1)))}
+.pgart{position:absolute;inset:0;background-repeat:no-repeat}
+.pgmap .network{position:absolute;inset:0;width:100%;height:100%;min-width:0!important;min-height:0}
+.pipe path{fill:none;stroke-linecap:round}
+.pipe .case{stroke:#0b100e;stroke-width:calc(7.5px * var(--f,1));opacity:.85}
+.pipe .core{stroke:#9aa69c;stroke-width:calc(4px * var(--f,1))}
+.pipe .shine{stroke:#e9efe6;stroke-width:calc(1.1px * var(--f,1));opacity:.55}
+.pipe.off{opacity:.22}
+.pipe.hot .core{stroke:#f2b84b;stroke-width:calc(5px * var(--f,1))} .pipe.hot .shine{stroke:#fff6d4;opacity:.9}
+.pipe.hot .case{stroke:#4a2a06;stroke-width:calc(9px * var(--f,1))}
+.cost rect{fill:url(#chip);stroke:#2b2618;stroke-width:1.2}
+.cost text{text-anchor:middle;font-weight:800;font-size:calc(12px * var(--f,1));font-family: "Bricolage Grotesque",system-ui,sans-serif;fill:#2a2212}
+.cost.hot rect{fill:#f2b84b;stroke:#4a2a06} .cost.hot text{fill:#2a1704}
+.city .city-target{stroke-width:3.2;transition:stroke-width .15s}
+.city:hover:not(.inactive) .city-target,.city:focus-visible .city-target{stroke-width:5}
+.city.selected .city-target{stroke:#f2b84b;stroke-width:5}
+.city .halo{fill:none;stroke:#f2b84b;stroke-width:2.5;animation:halo 1.2s ease-in-out infinite}
+@keyframes halo{50%{stroke-opacity:.25;stroke-width:5}}
+.city.owned-city .city-target{stroke:#fff}
+.slot{stroke:rgba(0,0,0,.55);stroke-width:1} .slot.full{stroke:#0b100e;stroke-width:1.3}
+.city-name{fill:#fbf6e6;font-weight:800;font-size:calc(13.5px * var(--f,1));font-family:"Bricolage Grotesque",system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#0b120f;stroke-width:calc(4.2px * var(--f,1));stroke-linejoin:round;pointer-events:none}
+.city.inactive{opacity:.45}
+@media (prefers-reduced-motion:reduce){.city .halo{animation:none}}
+
+/* dark board column */
+.board-area{background:#0c1714;color:#e9e4d0}
+.board-head h2{color:#f4ecd2} .board-head .eyebrow{color:#d8c48b}
+.map-key{color:#a9b6a8} .map-key i{box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.market-section{background:#10201b;border-top:1px solid #29403a}
+.market-section .section-label h2{color:#f4ecd2} .market-section .section-label span{color:#a9b6a8}
+.map-tools .btn{background:#1b2f28;color:#f4ecd2;border:1px solid #2f4a40}
+
+/* short desktop screens (1366×768 etc.): the 8-up market rule above re-grew the plant art; give that height back to the map */
+@media(max-height:800px) and (min-width:901px){
+.market-section{padding:5px 14px 7px}.market-section .section-label{margin-bottom:4px}
+.plant-market .plant-art{height:26px}.plant-market .plant-head{padding:2px 5px}.plant-market .plant-head>b{font-size:17px}.plant-market .plant-bottom{padding:3px 5px}
+.board-head{padding:6px 18px 2px}.board-head .eyebrow{display:none}.board-head h2{font-size:20px}
+.map-tools .btn{min-height:30px;padding:5px 11px}.map-key{padding:3px 18px 5px}
+.player-strip{margin-bottom:7px}.pg-status{padding:8px 20px 6px}}
+.city-name.off{opacity:.45}

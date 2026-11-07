@@ -1,6 +1,6 @@
 import {COST,PROGRESS,TRACKS,targetFor} from './engine.js';
 export function rules(s={}){
- const sea=!!(s.sea??1),ck=!!(s.raiders??1),target=targetFor({sea,raiders:ck});
+ const ck=!!s.raiders,sea=!!s.sea&&!ck,target=targetFor({sea,raiders:ck});
  const basics=`<h3>Win with ${target} victory points</h3><p>Only the player taking their turn can win. Settlements score 1, cities 2, and Longest Route 2. ${ck?'A metropolis adds 2 to its city; defender tokens, public victory-point cards and control of the merchant score 1 each.':'Largest Army scores 2. Each hidden victory-point card scores 1.'}</p>
  <h3>Starting pieces</h3><p>Players place one settlement and an adjoining road in order, then reverse order for their second ${ck?'building, a city':'settlement'} and route. ${sea?'Coastal starting buildings may take an adjoining ship instead of a road. All starting buildings go on the main island.':''} Buildings stand at intersections; each neighboring intersection must be free of other buildings. Your second building gives one resource from each adjacent producing land hex. There are no extra starting cards.</p>
  <h3>Your turn</h3><p>Roll two production dice${ck?' and the event die; resolve the event die first':''}. Each matching, unblocked hex produces for every adjacent building. Settlements receive one resource. ${ck?'Cities receive two brick or wheat; forests, pastures and mountains give one resource plus one paper, cloth or coin respectively.':'Cities receive two resources.'} Then trade and build in any order. End your turn when finished.</p>

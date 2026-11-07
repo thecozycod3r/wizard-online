@@ -1,0 +1,43 @@
+{
+ "game": "wizard",
+ "title": "Wizard",
+ "duration": 185.5,
+ "chapters": [
+  {
+   "t": 18.74,
+   "title": "The table"
+  },
+  {
+   "t": 51.85,
+   "title": "1 · Bid"
+  },
+  {
+   "t": 74.31,
+   "title": "2 · Play"
+  },
+  {
+   "t": 80.71,
+   "title": "3 · Score"
+  },
+  {
+   "t": 92.89,
+   "title": "Round 2"
+  },
+  {
+   "t": 97.14,
+   "title": "Specials"
+  },
+  {
+   "t": 113.68,
+   "title": "Follow suit"
+  },
+  {
+   "t": 137.5,
+   "title": "Playing on"
+  },
+  {
+   "t": 174.25,
+   "title": "Game over"
+  }
+ ]
+}

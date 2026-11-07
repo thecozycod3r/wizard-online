@@ -1,0 +1,27 @@
+{
+ "game": "coup",
+ "title": "Coup",
+ "duration": 162.6,
+ "chapters": [
+  {
+   "t": 19.82,
+   "title": "The court"
+  },
+  {
+   "t": 42.63,
+   "title": "Your turn"
+  },
+  {
+   "t": 66.24,
+   "title": "Reacting to others"
+  },
+  {
+   "t": 84.47,
+   "title": "Losing influence"
+  },
+  {
+   "t": 101.07,
+   "title": "Playing on"
+  }
+ ]
+}

@@ -3,7 +3,7 @@ import { againButton, initAgain } from "../shared/again.js";
 import { DATA } from "./data.js";
 import { createRoom } from "../shared/room.js";
 import { preload } from "../shared/preload.js";
-import { alerts, soundRow, inAppHint } from "../shared/alert.js";
+import { alerts, inAppHint } from "../shared/alert.js";
 import { hscroll } from "../shared/hscroll.js";
 import { RULES, setupTable } from "./rules.js";
 
@@ -189,6 +189,7 @@ function render() {
 }
 
 const rulesBtn = (cls = "ghost small") => `<button class="btn ${cls}" data-act="rules">Rules</button>`;
+const tutBtn = (cls = "ghost small") => `<a class="btn ${cls}" href="../tutorial/?g=lodestone" target="_blank" rel="noopener">▶ Tutorial</a>`;
 const fan = ids => `<div class="fan">${ids.map((id, i) => `<img src="art/${id}.webp" alt="" style="transform:rotate(${(i - (ids.length - 1) / 2) * 10}deg) translateY(${Math.abs(i - (ids.length - 1) / 2) * 8}px)">`).join("")}</div>`;
 
 function viewLanding() {
@@ -198,7 +199,7 @@ function viewLanding() {
     <form class="panel" data-form="create"><label for="nm" class="eyebrow">Your name</label>
       <div class="row"><input id="nm" type="text" maxlength="18" autocomplete="nickname" placeholder="e.g. Dhruv" value="${esc(room.lastName())}" required><button class="btn" type="submit">Start a game</button></div>
       <div class="err">${esc(S.error)}</div></form>
-    <div class="row" style="justify-content:center">${rulesBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
+    <div class="row" style="justify-content:center">${rulesBtn()}${tutBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
 }
 
 function viewJoin() {
@@ -244,7 +245,6 @@ function viewLobby() {
       <dt>Face-up cards</dt><dd>${st.display[1]} / ${st.display[2]} / ${st.display[3]}</dd><dt>Decks</dt><dd>One set (90 cards) — no repeats</dd><dt>Win</dt><dd>15 points, then finish the round</dd></dl>
       <div class="row" style="justify-content:space-between"><span>Turn timer</span><span class="seg">${[[30, "30 s"], [60, "1 min"], [120, "2 min"]].map(([v, l]) => `<button aria-pressed="${(L.settings.timer || 60) === v}" ${host ? `data-act="timer" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</span></div>
       <p class="muted" style="margin:0;font-size:14px">When time runs out, the game makes the best move it can find for that player.</p></section>
-    ${soundRow()}
     <div class="row" style="justify-content:center">${host ? `<button class="btn" data-act="start" ${n < 2 ? "disabled" : ""}>Start game</button>` : `<span class="muted">Waiting for the host to start…</span>`}${rulesBtn()}</div>
     <div class="err" style="text-align:center">${esc(S.error || S.status)}</div></div>`;
 }
@@ -329,7 +329,7 @@ function viewOverlay() {
   if (forced && v.phase === "discard") h = sheet("Too many tokens", `<div class="sheetbody">${discardBody()}</div>`, "", true);
   else if (forced && v.phase === "noble") h = sheet("A noble visits", `<div class="sheetbody">${nobleChoice()}</div>`, "", true);
   else if (ui.overlay === "leave" && v) h = sheet("Leave the game?", `<div class="sheetbody"><p style="margin-top:0">A bot will play your seat for the rest of this game, so everyone else can finish. Your score stays on the board. Changed your mind? Open the same link and tap <b>This is me</b> to take your seat back.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="leave">Leave the game</button><button class="btn ghost" data-act="close">Stay</button></div></div>`);
-  else if (ui.overlay === "rules") h = sheet("Rules", rulesTabs() + `<div class="sheetbody guide">${soundRow()}${rulesBody()}</div>`);
+  else if (ui.overlay === "rules") h = sheet("Rules", `<a class="tutlink" href="../tutorial/?g=lodestone" target="_blank" rel="noopener">▶ Watch the video tutorial</a>` + rulesTabs() + `<div class="sheetbody guide">${rulesBody()}</div>`);
   else if (ui.overlay === "card" && v) h = sheet(ui.from === "deck" ? `Level ${ui.card} deck` : "Card", `<div class="sheetbody">${cardDetail()}</div>`);
   else if (ui.overlay === "player" && v) h = sheet(nameOf(ui.player) === "You" ? "Your ledger" : `${nameOf(ui.player)}'s ledger`, `<div class="sheetbody">${playerDetail()}</div>`);
   else if (ui.overlay === "noble" && v) h = sheet("Noble", `<div class="sheetbody">${nobleDetail()}</div>`);
@@ -436,6 +436,13 @@ function sizeCards() {
   const longest = desk ? Math.max(...Object.values(V()?.settings.display || { 1: 4 })) + 1 : 5;
   const cw = Math.max(52, Math.min(desk ? 118 : 96, (w - longest * 6) / (longest + 0.1), shortH ? 60 : 999));
   document.documentElement.style.setProperty("--cw", cw + "px");
+  // Desktop: shrink the cards until nobles, market, bank and action bar all fit without scrolling (a 1280×720 laptop
+  // otherwise hid the bank and the Take button below the fold).
+  const scr = document.querySelector(".scroll");
+  if (desk && !side && scr) {
+    const over = main.offsetHeight - scr.clientHeight, rows = 3 * cw * 88 / 63;
+    if (over > 0) document.documentElement.style.setProperty("--cw", Math.max(64, cw * (rows - over - 4) / rows) + "px");
+  }
   // Keep things scrolled into view clear of the pinned ledger on phones.
   const sc = document.querySelector(".scroll"), mine = document.getElementById("mine");
   if (sc && mine) sc.style.scrollPaddingBottom = (desk ? 0 : mine.offsetHeight + 10) + "px";
@@ -450,7 +457,6 @@ $app.addEventListener("click", e => {
   if (!el) return;
   const a = el.dataset.act, v = V();
   switch (a) {
-    case "sound": alerts.toggle(); break;
     case "rules": ui.overlay = "rules"; break;
     case "scores": ui.overlay = "scores"; break;
     case "leave-ask": ui.overlay = "leave"; break;
@@ -594,4 +600,4 @@ document.addEventListener("visibilitychange", () => document.visibilityState ===
   render();
 })();
 
-window.__lode = { S, room, ui, E };
+window.__lode = { S, room, ui, E, V };

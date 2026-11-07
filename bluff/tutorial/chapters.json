@@ -1,0 +1,39 @@
+{
+ "game": "bluff",
+ "title": "Bluff",
+ "duration": 267.7,
+ "chapters": [
+  {
+   "t": 25.73,
+   "title": "The table"
+  },
+  {
+   "t": 47.52,
+   "title": "Tell a lie"
+  },
+  {
+   "t": 68.25,
+   "title": "Follow the rank"
+  },
+  {
+   "t": 88.77,
+   "title": "Start a round"
+  },
+  {
+   "t": 117.78,
+   "title": "Call Bluff!"
+  },
+  {
+   "t": 174.55,
+   "title": "Passing"
+  },
+  {
+   "t": 186.97,
+   "title": "Playing on"
+  },
+  {
+   "t": 240.44,
+   "title": "Winning"
+  }
+ ]
+}

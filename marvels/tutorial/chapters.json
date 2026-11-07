@@ -1,0 +1,35 @@
+{
+ "game": "marvels",
+ "title": "Seven Marvels",
+ "duration": 218.3,
+ "chapters": [
+  {
+   "t": 21.45,
+   "title": "Your city"
+  },
+  {
+   "t": 49.34,
+   "title": "1 · Pick a card"
+  },
+  {
+   "t": 92.43,
+   "title": "2 · Pass the hand"
+  },
+  {
+   "t": 112.83,
+   "title": "3 · Marvel stage"
+  },
+  {
+   "t": 123.91,
+   "title": "End of an Age"
+  },
+  {
+   "t": 155.66,
+   "title": "Ages II and III"
+  },
+  {
+   "t": 194.21,
+   "title": "Scoring"
+  }
+ ]
+}

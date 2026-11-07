@@ -1,11 +1,93 @@
 {
   "cleanUrls": true,
-  "redirects": [{ "source": "/splendor", "destination": "/splendor/", "permanent": false }],
-  "rewrites": [{ "source": "/splendor/", "destination": "/lodestone/" }, { "source": "/splendor/:path+", "destination": "/lodestone/:path+" }],
+  "redirects": [
+    {
+      "source": "/shardfront/art/shard-icon@2x.webp",
+      "destination": "/risk/art/risk-icon@2x.webp",
+      "permanent": true
+    },
+    {
+      "source": "/shardfront/art/shard-icon.webp",
+      "destination": "/risk/art/risk-icon.webp",
+      "permanent": true
+    },
+    {
+      "source": "/shardfront/art/shard-hero@2x.webp",
+      "destination": "/risk/art/risk-hero@2x.webp",
+      "permanent": true
+    },
+    {
+      "source": "/shardfront/art/shard-hero.webp",
+      "destination": "/risk/art/risk-hero.webp",
+      "permanent": true
+    },
+    {
+      "source": "/splendor",
+      "destination": "/splendor/",
+      "permanent": false
+    },
+    {
+      "source": "/shardfront",
+      "destination": "/risk/",
+      "permanent": true
+    },
+    {
+      "source": "/shardfront/",
+      "destination": "/risk/",
+      "permanent": true
+    },
+    {
+      "source": "/shardfront/:path*",
+      "destination": "/risk/:path*",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/splendor/",
+      "destination": "/lodestone/"
+    },
+    {
+      "source": "/splendor/:path+",
+      "destination": "/lodestone/:path+"
+    }
+  ],
   "headers": [
-    { "source": "/wizard/cards/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/marvels/art/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/lodestone/art/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/(.*)\\.(js|html|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
+    {
+      "source": "/wizard/cards/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/marvels/art/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/lodestone/art/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(js|html|webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
   ]
 }

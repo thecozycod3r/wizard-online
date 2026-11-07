@@ -1,0 +1,35 @@
+{
+ "game": "powergrid",
+ "title": "Power Grid",
+ "duration": 242.5,
+ "chapters": [
+  {
+   "t": 18.61,
+   "title": "The board"
+  },
+  {
+   "t": 48.79,
+   "title": "1 · Auction"
+  },
+  {
+   "t": 98.09,
+   "title": "2 · Resources"
+  },
+  {
+   "t": 119.93,
+   "title": "3 · Building"
+  },
+  {
+   "t": 151.69,
+   "title": "4 · Bureaucracy"
+  },
+  {
+   "t": 180.35,
+   "title": "Round 2"
+  },
+  {
+   "t": 211.69,
+   "title": "Steps and the end"
+  }
+ ]
+}

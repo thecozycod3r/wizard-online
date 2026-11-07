@@ -1,0 +1,31 @@
+{
+ "game": "incan",
+ "title": "Incan Gold",
+ "duration": 166.7,
+ "chapters": [
+  {
+   "t": 22.46,
+   "title": "The temple"
+  },
+  {
+   "t": 37.01,
+   "title": "Torch or Camp"
+  },
+  {
+   "t": 83.6,
+   "title": "Head back to camp"
+  },
+  {
+   "t": 112.26,
+   "title": "The temple ends"
+  },
+  {
+   "t": 123.96,
+   "title": "Playing on"
+  },
+  {
+   "t": 146.38,
+   "title": "Winning"
+  }
+ ]
+}

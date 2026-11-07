@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0d2230">
 <title>Catan · Table Night</title>
-<meta name="description" content="Catan: settle a 3D island with friends on your phones. Official base rules with Seafarers and Cities & Knights. Trade, build cities and defend Catan. 3–6 players.">
+<meta name="description" content="Catan: settle a 3D island with friends on your phones. Play the base game, Seafarers, or Cities & Knights. Trade, build cities and defend Catan. 3–6 players.">
 <meta property="og:title" content="Catan — join my island">
 <meta property="og:description" content="Tap the link, enter your name, and settle the island.">
 <meta property="og:image" content="icon-512.png">
@@ -76,6 +76,14 @@ body[data-mode="landing"] .page,body[data-mode="join"] .page,body[data-mode="lob
 .contract .cq{display:inline-flex;align-items:center;gap:1px;font:800 11px var(--num);opacity:.55}.contract .cq.have{opacity:1}
 .contract .crw{font:800 13px var(--num);color:#7a3d06}
 #table.tide .dock{max-width:720px;width:100%;margin:0 auto;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.rollline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;padding:0 0 7px;margin-bottom:6px;border-bottom:1px solid var(--line);font:600 14px var(--num);line-height:1.25}
+.rollline .rolled{font:800 18px var(--display);color:var(--gold-2)}
+.rollline .ri,.rollline .commodity{width:19px;height:19px;vertical-align:-4px}
+.rollline .gain{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.rollline .gain.mine{color:#a8f0c8;font-weight:800}
+.rollline .note{color:var(--dim);font-size:13px}
+.res.gained{animation:gained 1.4s ease-out}@keyframes gained{0%,70%{background:rgba(120,240,170,.42);border-color:#a8f0c8;transform:scale(1.12)}100%{transform:none}}
+.payfly{position:fixed;z-index:30;pointer-events:none;background:#a8f0c8;color:#06281a;border-radius:999px;padding:4px 10px;font:800 16px var(--num);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){.res.gained{animation:none;background:rgba(120,240,170,.3)}}
 .resbar{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;padding:2px 0}
 .res{flex:none;display:flex;align-items:center;gap:4px;padding:3px 8px 3px 3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
 .res b{font:800 15px var(--num);min-width:12px;text-align:center}.res.zero{opacity:.45}
@@ -123,7 +131,7 @@ body[data-mode="landing"] .page,body[data-mode="join"] .page,body[data-mode="lob
 
 .dd b:first-child{background:#a73535;color:#fff}.resource-name{font-size:10px}.commodity{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;background:#e5d4a9;color:#3b362c;border-radius:4px;font-size:22px}
 .choice-buttons{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto;width:100%}.actions{flex-wrap:wrap}.bank-stock{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.sheetbody label{display:flex;gap:12px;align-items:center;margin:12px 0}.sheetbody select{padding:10px;border-radius:8px;background:#173449;color:var(--ink);border:1px solid var(--line);min-width:180px}.knight-row{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bc{flex-wrap:wrap}.bc span{font-size:12px}.bitem .bd{white-space:normal}.res{gap:4px}.tgrid .step .btn{padding:4px 9px;min-height:32px}
-@media(max-width:600px){.resource-name{display:none}.resbar{gap:8px}.actions>.btn{font-size:12px;padding:7px 10px}.choice-buttons{max-height:150px}.dock .status{font-size:13px}}
+@media(max-width:400px){.bar .dd{display:none}}@media(max-width:600px){.bev{display:none}[data-k=cities]{white-space:nowrap;padding:4px 8px;min-width:0}.resource-name{display:none}.resbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;overflow:visible}.resbar .res{justify-content:center;padding:3px 6px 3px 3px}.actions>.btn{font-size:12px;padding:7px 10px}.choice-buttons{max-height:150px}.dock .status{font-size:13px}}
 </style>
 </head>
 <body>

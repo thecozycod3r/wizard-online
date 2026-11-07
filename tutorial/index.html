@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090b">
+<title>How to play · Table Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<style>
+/* Layout: the lesson video large, chapters beside it on desktop (under it on phones), a play button to the game. */
+:root{--bg:#07090b;--panel:#11161a;--line:rgba(255,255,255,.12);--ink:#f4efe2;--dim:#a7b0b4;--gold:#f2c14e;--body:"Bricolage Grotesque",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)}
+body{min-height:100dvh;background:radial-gradient(ellipse at 50% -10%,#1d2a33 0,var(--bg) 60%)}
+main{max-width:1320px;margin:0 auto;padding-block:22px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header a.back{color:var(--dim);text-decoration:none;font-weight:700;font-size:14px}
+h1{margin:0;font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-.01em;flex:1;min-width:0}
+h1 small{display:block;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.play{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#f8d98a,#d9a441);color:#231a05;font-weight:800;text-decoration:none;padding:12px 20px;border-radius:12px;box-shadow:0 4px 0 #8a6a22}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.vid{border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);aspect-ratio:16/9}
+video{display:block;width:100%;height:100%}
+.chap{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px;max-height:min(70vh,640px);overflow-y:auto}
+.chap h2{margin:2px 6px 8px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.chap button{all:unset;cursor:pointer;display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline;padding:9px 10px;border-radius:10px;font-size:15px}
+.chap button:hover{background:rgba(255,255,255,.05)} .chap button.on{background:rgba(242,193,78,.14);color:#fff}
+.chap button:focus-visible{outline:2px solid var(--gold)}
+.chap time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--dim)}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)} .chap{max-height:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><a class="back" href="../">← All games</a></header>
+  <header><h1 id="h"><small>How to play</small><span id="name">Table Night</span></h1><a class="play" id="play" href="../">Play now ▸</a></header>
+  <div class="wrap"><div class="vid"><video id="v" controls playsinline preload="metadata"></video></div><nav class="chap" id="chap" aria-label="Chapters"><h2>Chapters</h2></nav></div>
+</main>
+<script type="module">
+import { GAMES } from "../shared/games.js";
+const g = new URLSearchParams(location.search).get("g") || location.hash.slice(1);
+const game = GAMES.find(x => x.path === g);
+const v = document.getElementById("v"), chap = document.getElementById("chap");
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+if (!game) { document.getElementById("name").textContent = "Pick a game"; chap.innerHTML += `<p class="empty">Open a game and tap Tutorial.</p>`; }
+else {
+  document.title = `How to play ${game.name} · Table Night`;
+  document.getElementById("name").textContent = game.name;
+  document.getElementById("play").href = `../${game.path}/`;
+  v.poster = `../${game.path}/tutorial/poster.jpg`; v.src = `../${game.path}/tutorial/tutorial.mp4`;
+  fetch(`../${game.path}/tutorial/chapters.json`).then(r => r.json()).then(d => {
+    for (const c of d.chapters) {
+      const b = document.createElement("button"); b.innerHTML = `<time>${fmt(c.t)}</time><span></span>`; b.lastChild.textContent = c.title; b.dataset.t = c.t;
+      b.onclick = () => { v.currentTime = c.t; v.play().catch(() => {}); }; chap.append(b);
+    }
+    v.addEventListener("timeupdate", () => { let on = null; for (const b of chap.querySelectorAll("button")) if (+b.dataset.t <= v.currentTime + .2) on = b; for (const b of chap.querySelectorAll("button")) b.classList.toggle("on", b === on); });
+  }).catch(() => { chap.innerHTML += `<p class="empty">This tutorial is on its way.</p>`; });
+}
+</script>
+</body>
+</html>

@@ -63,7 +63,7 @@ b.red{color:#ff9a9d} b.blue{color:#9ab9ff}
 .roster{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .rt{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:12px;border:1px solid var(--line);font-size:14px} .rt.red{background:rgba(229,72,77,.1)} .rt.blue{background:rgba(62,123,250,.1)}
 .rp{display:flex;align-items:center;gap:4px;flex-wrap:wrap} .rp.on{font-weight:800}
-@media (min-width:700px){.board{gap:8px}}
+@media (min-width:700px){.board{gap:8px;max-width:max(420px,calc((100dvh - 300px) * 1.42));margin-inline:auto}}   /* short wide screens (a 1280×720 laptop): the whole 5×5 board fits above the dock */
 </style>
 </head>
 <body>

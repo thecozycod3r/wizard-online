@@ -1,0 +1,31 @@
+{
+ "game": "nimmt",
+ "title": "6 Nimmt!",
+ "duration": 159.6,
+ "chapters": [
+  {
+   "t": 20.2,
+   "title": "The table"
+  },
+  {
+   "t": 47.22,
+   "title": "1 · Pick"
+  },
+  {
+   "t": 70.1,
+   "title": "2 · Sixth card"
+  },
+  {
+   "t": 87.61,
+   "title": "3 · Too low"
+  },
+  {
+   "t": 108.91,
+   "title": "Playing on"
+  },
+  {
+   "t": 143.15,
+   "title": "Scoring"
+  }
+ ]
+}

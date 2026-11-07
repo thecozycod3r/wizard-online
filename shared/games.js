@@ -15,8 +15,8 @@ export const GAMES = [
   { path: "bluff", letter: "B", name: "Bluff", min: 3, max: 8, mins: 20, tags: ["cards", "party", "bluff"] },
   { path: "show", letter: "L", name: "Show", min: 2, max: 8, mins: 25, tags: ["cards", "party"] },
   { path: "spyfall", letter: "Y", name: "Spyfall", min: 3, max: 10, mins: 15, tags: ["party", "roles", "bluff", "quick"] },
-  { path: "shardfront", letter: "H", name: "Shardfront", min: 2, max: 6, mins: 45, tags: ["strategy"] },
-  { path: "catan", letter: "C", name: "Catan", min: 3, max: 6, mins: 60, tags: ["strategy"] },
+  { path: "risk", letter: "H", name: "Risk", min: 2, max: 6, mins: 45, tags: ["strategy"] },
+  { path: "catan", letter: "T", name: "Catan", min: 3, max: 6, mins: 60, tags: ["strategy"] },
   { path: "codenames", letter: "D", name: "Codenames", min: 4, max: 12, mins: 20, tags: ["party", "words", "teams"] },
   { path: "kingscup", letter: "C", name: "Kings Cup", min: 3, max: 12, mins: 30, tags: ["drinking", "party"] },
   { path: "ridebus", letter: "R", name: "Ride the Bus", min: 2, max: 10, mins: 20, tags: ["drinking", "party", "quick"] },
@@ -26,7 +26,7 @@ export const TAGS = { cards: "Card games", party: "Party", tricks: "Trick-taking
 export function gameForCode(input) {
   const raw = String(input || "").trim();
   const m = raw.match(/[?&]g=([A-Za-z0-9]+)/);
-  if (m) { const path = raw.match(/\/([a-z]+)\/?\?/)?.[1]; return path && { game: GAMES.find(g => g.path === path) || null, code: m[1] }; }
+  if (m) { const path = raw.match(/\/([a-z]+)\/?\?/)?.[1]; return path && { game: GAMES.find(g => g.path === (path === "shardfront" ? "risk" : path)) || null, code: m[1] }; }
   const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (code.length !== 4) return null;
   return { game: GAMES.find(g => g.letter === code[0]) || null, code };

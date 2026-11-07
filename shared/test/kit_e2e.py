@@ -7,7 +7,7 @@ doesn't change the game falls back to the internal action and counts as a UI fai
 
     python3 <game>/test/e2e.py <base_url> <players> [max_minutes]
 """
-import json, sys, time
+import json, os, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -15,7 +15,7 @@ SLUG = Path(sys.argv[0]).resolve().parents[1].name
 BASE = sys.argv[1] if len(sys.argv) > 1 else f"http://localhost:8765/{SLUG}/"
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 4
 MAXMIN = float(sys.argv[3]) if len(sys.argv) > 3 else 15
-SH = f"/tmp/{SLUG}-"
+SH = f"/tmp/{SLUG}-" + ("desk-" if os.environ.get("DESKTOP") else "")
 J = f"window.{HOOK}"  # noqa: F821  (set by the game's e2e.py)
 
 
@@ -33,7 +33,10 @@ class P:
                 loc.scroll_into_view_if_needed(timeout=1500)
                 b = loc.bounding_box()
                 if not b: return False
-                s.page.touchscreen.tap(b["x"] + b["width"] / 2, b["y"] + min(b["height"] / 2, 28)); time.sleep(0.2); return True
+                x, y = b["x"] + b["width"] / 2, b["y"] + min(b["height"] / 2, 28)
+                if os.environ.get("DESKTOP"): s.page.mouse.click(x, y)
+                else: s.page.touchscreen.tap(x, y)
+                time.sleep(0.2); return True
             except Exception:
                 time.sleep(0.2)
         return False
@@ -67,11 +70,15 @@ def main():
     with sync_playwright() as pw:
         wk = pw.webkit.launch(); cr = pw.chromium.launch(channel="chrome")
         devs = [("iPhone 13", wk, "webkit"), ("Pixel 7", cr, "chromium"), ("iPhone SE", wk, "webkit")]
+        desk = os.environ.get("DESKTOP")   # DESKTOP=1: laptops and monitors instead of phones
         names = ["Dhruv", "Anya", "Henry", "Freya", "Omar", "Lena", "Kofi", "Maya", "Ravi", "Zoe", "Ivan", "Nia"][:N]
         players = []
         for i, nm in enumerate(names):
             dev, br, eng = devs[0] if i == 0 else devs[1 + (i - 1) % 2]
-            players.append(P(nm, br.new_context(**pw.devices[dev]).new_page(), eng))
+            if desk:
+                vp = [(1440, 900), (1280, 720), (1920, 1080), (1366, 768)][i % 4]; br = cr if i % 2 else wk; eng = "chromium" if i % 2 else "webkit"
+                players.append(P(nm, br.new_context(viewport={"width": vp[0], "height": vp[1]}).new_page(), eng))
+            else: players.append(P(nm, br.new_context(**pw.devices[dev]).new_page(), eng))
         h = players[0]
         h.page.goto(BASE); h.page.fill("#nm", "Dhruv"); h.tap('button[type="submit"]')
         h.page.wait_for_selector("#link", timeout=20000); link = h.page.inner_text("#link")

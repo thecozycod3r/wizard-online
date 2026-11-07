@@ -1,0 +1,35 @@
+{
+ "game": "lodestone",
+ "title": "Splendor",
+ "duration": 235.0,
+ "chapters": [
+  {
+   "t": 20.97,
+   "title": "The table"
+  },
+  {
+   "t": 58.59,
+   "title": "1 · Take ores"
+  },
+  {
+   "t": 89.42,
+   "title": "2 · Reserve a card"
+  },
+  {
+   "t": 110.13,
+   "title": "3 · Build a card"
+  },
+  {
+   "t": 153.74,
+   "title": "Nobles"
+  },
+  {
+   "t": 161.73,
+   "title": "Playing on"
+  },
+  {
+   "t": 207.06,
+   "title": "How it ends"
+  }
+ ]
+}

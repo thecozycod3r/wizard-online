@@ -6,7 +6,7 @@ The v3 custom game has been replaced by a v4 engine based on the English sixth-e
 
 - Base CATAN: 3–4 players, or 5–6 using the paired-turn extension; 10 VP.
 - Seafarers: **Heading for New Shores**, with its 3-, 4-, and 5–6-player maps, main-island setup, gold fields, pirate, shipping routes, and first-settlement island bonuses; 14 VP.
-- Cities & Knights: standard expansion, independently or combined with Seafarers; 13 VP on the base board and 16 VP on Heading for New Shores.
+- Cities & Knights: standard expansion on the base board; 13 VP. Table rule: a table plays base, Seafarers, or Cities & Knights, never both expansions together (the lobby switches the other off; `allowBoth` exists only so tests keep covering the combined code).
 - All 54 progress cards (23 different action cards and two public VP cards), the base development deck, knight actions, city improvements, metropolises, walls, and barbarian defense.
 
 Other Seafarers campaign scenarios are not offered. Two-player variants are not offered: the official base game starts at three players. Larger tables use the official extension rather than an invented large-map mode.

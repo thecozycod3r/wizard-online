@@ -1,0 +1,27 @@
+{
+ "game": "kingscup",
+ "title": "Kings Cup",
+ "duration": 176.9,
+ "chapters": [
+  {
+   "t": 25.17,
+   "title": "The table"
+  },
+  {
+   "t": 46.15,
+   "title": "1 · Your turn"
+  },
+  {
+   "t": 69.83,
+   "title": "2 · The card rules"
+  },
+  {
+   "t": 113.06,
+   "title": "3 · Kings"
+  },
+  {
+   "t": 127.81,
+   "title": "4 · Playing on"
+  }
+ ]
+}

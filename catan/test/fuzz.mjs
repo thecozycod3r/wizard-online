@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as E from '../engine.js';
 const N=+(process.argv[2]||8);let refused=0,applied=0;
 for(let i=0;i<N;i++){
- const n=3+i%4,G=E.newGame(Array.from({length:n},(_,i)=>({id:'p'+i,name:'P'+i})),{seed:370+i,sea:i%2===0,raiders:i%3!==0});
+ const n=3+i%4,G=E.newGame(Array.from({length:n},(_,i)=>({id:'p'+i,name:'P'+i})),{seed:370+i,sea:i%2===0,raiders:i%3!==0,allowBoth:true});
  for(let step=0;step<10000&&G.phase!=='gameOver';step++){
   const p=E.waitingOn(G)[0];
   const candidates=[null,{type:'build',kind:'city',v:'0,0'},{type:'choose',value:'invalid'},{type:'bank',give:'wood',get:'wood'},{type:'offer',give:{wood:-1},want:{ore:1}},{type:'improve',track:'__proto__'},{type:'moveShip',id:-1},{type:'play',id:-1},{type:'place',a:0,b:null,v:'broken'},{type:'roll',dice:[6,6]},{type:'end'}];

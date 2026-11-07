@@ -78,7 +78,7 @@ export function createDice(world) {
       d.holder.visible = true;
     });
     fade = 1;
-    return new Promise(res => { play = { frames, t0: performance.now(), res, clacks: 0 }; });
+    return new Promise(res => { play = { frames, t0: performance.now(), res }; });
   }
   function render() {
     if (!play && fade <= 0) return;
@@ -87,7 +87,6 @@ export function createDice(world) {
     if (play) {
       const i = Math.min(play.frames.length - 1, Math.floor((performance.now() - play.t0) / 1000 / STEP));
       play.frames[i].forEach((f, k) => { dice[k].holder.position.set(f[0], f[1], f[2]); dice[k].holder.quaternion.set(f[3], f[4], f[5], f[6]); });
-      if (i > 0) { const a = play.frames[i][0][1], b = play.frames[Math.max(0, i - 6)][0][1]; if (a < SIZE * 0.55 && b > SIZE * 0.7 && play.clacks < 5) { play.clacks++; world.sfx("dice"); } }
       if (i >= play.frames.length - 1) { const p = play; play = null; setTimeout(() => { fade = 0.999; }, 1300); p.res(); }
     } else if (fade < 1) { fade -= 0.04; dice.forEach(d => d.holder.scale.setScalar(Math.max(0.01, fade))); if (fade <= 0) dice.forEach(d => { d.holder.visible = false; d.holder.scale.setScalar(1); }); }
     renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, cam); renderer.autoClear = true;

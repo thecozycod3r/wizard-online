@@ -1,10 +1,10 @@
 // Table kit: everything a Table Night game screen has in common — landing, join, rejoin ("Which player are you?"), lobby with
 // share link + timer, leave/rejoin, Rules sheet, scores sheet, game-over podium, welcome screen, banners, confetti, flying
-// bits, turn chime and timers. A game supplies its engine and its own table view; see 6 Nimmt!, Skull King, Kings Cup,
+// bits, turn buzz and timers. A game supplies its engine and its own table view; see 6 Nimmt!, Skull King, Kings Cup,
 // Ride the Bus. Engines tag every event they want shown with a growing number (G.last.n), so effects play once per event.
 import { createRoom } from "./room.js";
 import { againButton, initAgain } from "./again.js";
-import { alerts, soundRow, inAppHint } from "./alert.js";
+import { alerts, inAppHint } from "./alert.js";
 import { hscroll } from "./hscroll.js";
 import { preload } from "./preload.js";
 
@@ -162,6 +162,9 @@ initAgain(room, `${cfg.path}`);
     cfg.afterRender?.(ctx);
   }
   const rulesBtn = (cls = "ghost small") => `<button class="btn ${cls}" data-act="rules">Rules</button>`;
+  // every game has a recorded lesson at /tutorial/?g=<game>
+  const tutBtn = (cls = "ghost small") => cfg.tutorial === false ? "" : `<a class="btn ${cls}" href="../tutorial/?g=${cfg.path}" target="_blank" rel="noopener">▶ Tutorial</a>`;
+  ctx.tutBtn = tutBtn;
   ctx.rulesBtn = rulesBtn;
   ctx.topBar = (info = "") => `<div class="bar"><div class="info">${info}${S.net ? "" : `<span class="badge off">OFFLINE</span>`}</div>
       <button class="btn ghost small" data-act="leave-ask" aria-label="Leave the game"><span aria-hidden="true">🚪</span><span class="lvt">Leave</span></button>
@@ -174,7 +177,7 @@ initAgain(room, `${cfg.path}`);
       <form class="panel" data-form="create"><label for="nm" class="eyebrow">Your name</label>
         <div class="row"><input id="nm" type="text" maxlength="18" autocomplete="nickname" placeholder="e.g. Dhruv" value="${esc(room.lastName())}" required><button class="btn" type="submit">Start a game</button></div>
         <div class="err">${esc(S.error)}</div></form>
-      <div class="row" style="justify-content:center">${rulesBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
+      <div class="row" style="justify-content:center">${rulesBtn()}${tutBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
   }
   function viewJoin() {
     const busy = S.mode === "connecting";
@@ -216,7 +219,6 @@ initAgain(room, `${cfg.path}`);
       <section class="panel"><div class="eyebrow">This game</div>${cfg.lobby ? cfg.lobby(L, host, ctx) : ""}
         <div class="row" style="justify-content:space-between"><span>Turn timer</span>${seg("timer", cfg.timers || [[20, "20 s"], [30, "30 s"], [60, "1 min"]], L.settings.timer || 30, host)}</div>
         <p class="muted" style="margin:0;font-size:14px">If someone runs out of time, the game plays for them.</p></section>
-      ${soundRow()}
       <div class="row" style="justify-content:center">${host ? `<button class="btn" data-act="start" ${n < cfg.min ? "disabled" : ""}>Start game</button>` : `<span class="muted">Waiting for the host to start…</span>`}${rulesBtn()}</div>
       <div class="err" style="text-align:center">${esc(S.error || S.status)}</div></div>`;
   }
@@ -232,7 +234,7 @@ initAgain(room, `${cfg.path}`);
       const g = S.mode !== "lobby" && v ? v : null;
       const R = typeof cfg.rules === "function" ? cfg.rules({ ...(cfg.defaults || {}), ...((g ? g.settings : S.lobby?.settings) || {}) }, (g || S.lobby)?.players?.length) : cfg.rules;
       const t = [["basics", "How to play"], ["cards", "Cards"], ["full", "Full rules"]].filter(([k]) => R[k]);
-      return sheet("Rules", `<div class="tabs" role="tablist">${t.map(([k, l]) => `<button role="tab" aria-selected="${ui.tab === k}" data-act="tab" data-k="${k}">${l}</button>`).join("")}</div><div class="sheetbody guide">${soundRow()}${R[ui.tab] || R.basics}</div>`);
+      return sheet("Rules", `${cfg.tutorial === false ? "" : `<a class="tutlink" href="../tutorial/?g=${cfg.path}" target="_blank" rel="noopener">▶ Watch the video tutorial</a>`}<div class="tabs" role="tablist">${t.map(([k, l]) => `<button role="tab" aria-selected="${ui.tab === k}" data-act="tab" data-k="${k}">${l}</button>`).join("")}</div><div class="sheetbody guide">${R[ui.tab] || R.basics}</div>`);
     }
     if (ui.overlay === "scores" && v) return sheet(cfg.scoresTitle || "Scores", `<div class="sheetbody">${cfg.scores(ctx)}</div>`);
     if (ui.overlay === "over" && v?.phase === "gameOver") return sheet("Game over", `<div class="sheetbody">${cfg.podium(ctx)}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
@@ -246,7 +248,6 @@ initAgain(room, `${cfg.path}`);
     const a = el.dataset.act;
     if (cfg.onAct && cfg.onAct(a, el, ctx, e) !== undefined) return;
     switch (a) {
-      case "sound": alerts.toggle(); break;
       case "rules": ui.overlay = "rules"; break;
       case "scores": ui.overlay = "scores"; break;
       case "over": ui.overlay = "over"; break;

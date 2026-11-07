@@ -23,7 +23,7 @@ export function defaultRegions(map,n) {
 export function newGame(players,settings={}) {
  const n=players.length;if(!CONFIG[n])fail('Power Grid needs 2–6 players.');
  if(new Set(players.map(p=>p.id)).size!==n)fail('Duplicate players.');
- const map=settings.map==='germany'?'germany':'usa';
+ const map=['germany','india'].includes(settings.map)?settings.map:'usa';
  const regions=settings.regions?String(settings.regions).split(',').map(Number):defaultRegions(map,n);
  if(!validRegions(map,regions,n))fail(`Choose ${CONFIG[n].regions} connected regions.`);
  let deck=shuffle(Object.keys(PLANTS).map(Number).filter(x=>x>10&&x!==13));
@@ -120,7 +120,7 @@ function endBuild(G) {
   for(const p of G.players)p.powered=bestProduction(p).powered;
   const rank=G.players.slice().sort((a,b)=>b.powered-a.powered||b.money-a.money||b.cities.length-a.cities.length),w=rank[0];
   G.winners=rank.filter(p=>p.powered===w.powered&&p.money===w.money&&p.cities.length===w.cities.length).map(p=>p.id);G.winner=w.id;G.phase='gameOver';
-  log(G,`${G.winners.map(id=>player(G,id).name).join(' & ')} win with ${w.powered} cities powered.`);return;
+  log(G,`${G.winners.map(id=>player(G,id).name).join(' & ')} ${G.winners.length>1?'win':'wins'} with ${w.powered} cities powered.`);return;
  }
  if(G.step===1&&maxCities(G)>=CONFIG[G.players.length].step2){G.step=2;removeLow(G);log(G,'Step 2: two houses per city.');enter3(G);}
  G.phase='bureaucracy';G.done=[];G.turn=G.order[0];log(G,'Run your plants and collect income.');

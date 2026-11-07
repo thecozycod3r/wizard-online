@@ -1,0 +1,35 @@
+{
+ "game": "avalon",
+ "title": "Avalon",
+ "duration": 212.4,
+ "chapters": [
+  {
+   "t": 23.42,
+   "title": "Your secret role"
+  },
+  {
+   "t": 84.61,
+   "title": "The table"
+  },
+  {
+   "t": 100.76,
+   "title": "The vote"
+  },
+  {
+   "t": 123.67,
+   "title": "Leading a team"
+  },
+  {
+   "t": 170.3,
+   "title": "The quest"
+  },
+  {
+   "t": 183.88,
+   "title": "Playing on"
+  },
+  {
+   "t": 183.9,
+   "title": "The end"
+  }
+ ]
+}

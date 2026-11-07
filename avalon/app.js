@@ -1,7 +1,7 @@
 import * as E from "./engine.js";
 import { againButton, initAgain } from "../shared/again.js";
 import { createRoom } from "../shared/room.js";
-import { alerts, soundRow, inAppHint } from "../shared/alert.js";
+import { alerts, inAppHint } from "../shared/alert.js";
 import { hscroll } from "../shared/hscroll.js";
 import { RULES, setupTable } from "./rules.js";
 import { crest, questCard, LADY, portrait, questArt, LADY_ART, ALL_ART, artUrl } from "./art.js";
@@ -206,6 +206,8 @@ function render() {
 }
 
 const rulesBtn = (cls = "ghost small") => `<button class="btn ${cls}" data-act="rules">Rules</button>`;
+// every game has a recorded lesson at /tutorial/?g=<game>
+const tutBtn = (cls = "ghost small") => `<a class="btn ${cls}" href="../tutorial/?g=avalon" target="_blank" rel="noopener">▶ Tutorial</a>`;
 const fan = roles => `<div class="fan">${roles.map(([r, s], i) => `<div class="c" style="transform:rotate(${(i - (roles.length - 1) / 2) * 10}deg) translateY(${Math.abs(i - (roles.length - 1) / 2) * 8}px)">${portrait(r, s)}</div>`).join("")}</div>`;
 
 function viewLanding() {
@@ -215,7 +217,7 @@ function viewLanding() {
     <form class="panel" data-form="create"><label for="nm" class="eyebrow">Your name</label>
       <div class="row"><input id="nm" type="text" maxlength="18" autocomplete="nickname" placeholder="e.g. Dhruv" value="${esc(room.lastName())}" required><button class="btn" type="submit">Start a game</button></div>
       <div class="err">${esc(S.error)}</div></form>
-    <div class="row" style="justify-content:center">${rulesBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
+    <div class="row" style="justify-content:center">${tutBtn()}${rulesBtn()}<a class="btn ghost small" href="../">All games</a></div></div>`;
 }
 
 function viewJoin() {
@@ -277,7 +279,6 @@ function viewLobby() {
       ${st.percival && nn === 5 && !st.morgana && !st.mordred ? `<p class="muted" style="margin:0;font-size:14px">With Percival at 5 players, the rules suggest adding Morgana or Mordred too.</p>` : ""}
       <div class="row" style="justify-content:space-between"><span>Turn timer</span><span class="seg">${[[60, "1 min"], [180, "3 min"], [300, "5 min"]].map(([v, l]) => `<button aria-pressed="${(st.timer || 180) === v}" ${host ? `data-act="timer" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</span></div>
       <p class="muted" style="margin:0;font-size:14px">Avalon is a talking game. If someone runs out of time, the game makes a sensible move for them.</p></section>
-    ${soundRow()}
     <div class="row" style="justify-content:center">${host ? `<button class="btn" data-act="start" ${n < 5 ? "disabled" : ""}>Start game</button>` : `<span class="muted">Waiting for the host to start…</span>`}${rulesBtn()}</div>
     <div class="err" style="text-align:center">${esc(S.error || S.status)}</div></div>`;
 }
@@ -397,7 +398,7 @@ function viewOverlay() {
   let h = "";
   if (ui.overlay === "leave" && v) h = sheet("Leave the game?", `<div class="sheetbody"><p style="margin-top:0">A bot will play your seat for the rest of this game, so everyone else can finish. Changed your mind? Open the same link and tap <b>This is me</b> to take your seat back.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="leave">Leave the game</button><button class="btn ghost" data-act="close">Stay</button></div></div>`);
   else if (ui.overlay === "role" && v?.role) h = sheet("Your role", `<div class="sheetbody">${roleCard()}</div>`);
-  else if (ui.overlay === "rules") h = sheet("Rules", rulesTabs() + `<div class="sheetbody guide">${soundRow()}${rulesBody()}</div>`);
+  else if (ui.overlay === "rules") h = sheet("Rules", `<a class="tutlink" href="../tutorial/?g=avalon" target="_blank" rel="noopener">▶ Watch the video tutorial</a>` + rulesTabs() + `<div class="sheetbody guide">${rulesBody()}</div>`);
   else if (ui.overlay === "history" && v) h = sheet("History", `<div class="sheetbody">${history()}</div>`);
   else if (ui.overlay === "ladyres" && v) h = sheet("Lady of the Lake", `<div class="sheetbody">${ladyResult()}</div>`);
   else if (ui.overlay === "over" && v?.phase === "gameOver") h = sheet(v.result.winner === "good" ? "Good wins" : "Evil wins", `<div class="sheetbody">${gameOver()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
@@ -454,7 +455,6 @@ $app.addEventListener("click", e => {
   const a = el.dataset.act, v = V();
   switch (a) {
     case "noop": return;
-    case "sound": alerts.toggle(); break;
     case "rules": ui.overlay = "rules"; break;
     case "history": ui.overlay = "history"; break;
     case "role": ui.overlay = "role"; break;
@@ -534,4 +534,4 @@ preload(ALL_ART.map(id => artUrl(id, devicePixelRatio > 1.5)));
   render();
 })();
 
-window.__ava = { S, room, ui, E };
+window.__ava = { S, room, ui, E, V };   // V: the current view (the shared tutorial recorder reads it)

@@ -2,7 +2,7 @@ import * as E from "./engine.js";
 import { againButton, initAgain } from "../shared/again.js";
 import { createRoom } from "../shared/room.js";
 import { preload } from "../shared/preload.js";
-import { alerts, soundRow, inAppHint } from "../shared/alert.js";
+import { alerts, inAppHint } from "../shared/alert.js";
 import { hscroll } from "../shared/hscroll.js";
 import { SPECIAL_CARDS } from "./specials.js";
 import { RULES_HTML } from "./rules-content.js";
@@ -29,9 +29,14 @@ const DEFAULT_SETTINGS = { specials: [...E.SPECIALS], dealerRule: true, penalty:
 // ---------------------------------------------------------------- table (shared Games4free room)
 const room = createRoom({ letter: "W",
   prefix: "wiz-", engine: E, minPlayers: 3, maxPlayers: E.MAX_PLAYERS, defaults: { ...DEFAULT_SETTINGS },
-  hostOnly: ["resolve", "nextRound"],
-  // the table runner shows each finished trick for a moment, and deals the next round if nobody does
-  timers: G => G.phase === "trickShow" ? { ms: 2100, action: { type: "resolve" } } : G.phase === "roundEnd" ? { ms: 20000, action: { type: "nextRound" } } : null,
+  hostOnly: ["resolve"],
+  // the table runner shows each finished trick for a moment and deals the next round if nobody does
+  // (anyone at the table can deal it sooner). Players always put down their own cards, even with one legal choice.
+  timers: G => {
+    if (G.phase === "trickShow") return { ms: 1600, action: { type: "resolve" } };
+    if (G.phase === "roundEnd") return { ms: 15000, action: { type: "nextRound" } };
+    return null;
+  },
   onUpdate: prev => { if (S.mode === "game" && S.view && prev !== S.view) onNewView(prev, S.view); render(); },
   toast: m => toast(esc(m)),
 });
@@ -151,6 +156,8 @@ function runFx() {
 }
 
 const guideBtn = (cls = "ghost small") => `<button class="btn ${cls}" data-act="guide">Rules</button>`;
+// every Table Night game has a recorded lesson at /tutorial/?g=<game>
+const tutBtn = (cls = "ghost small") => `<a class="btn ${cls}" href="../tutorial/?g=wizard" target="_blank" rel="noopener">▶ Tutorial</a>`;
 
 function viewLanding() {
   const name = esc(room.lastName() || LS.get("wiz-name") || "");
@@ -166,7 +173,7 @@ function viewLanding() {
       <div class="row"><input id="nm" type="text" maxlength="18" autocomplete="nickname" placeholder="e.g. Dhruv" value="${name}" required><button class="btn" type="submit">Start a game</button></div>
       <div class="err">${esc(S.error)}</div>
     </form>
-    <div class="row" style="justify-content:center">${guideBtn()}<a class="btn ghost small" href="../">All games</a></div>
+    <div class="row" style="justify-content:center">${tutBtn()}${guideBtn()}<a class="btn ghost small" href="../">All games</a></div>
   </div>`;
 }
 
@@ -185,7 +192,7 @@ function viewJoin() {
         <button class="btn" type="submit" ${busy ? "disabled" : ""}>${busy ? "Joining…" : "Join game"}</button></div>
       <div class="err">${esc(S.error || S.status)}</div>
     </form>
-    <div class="row" style="justify-content:center">${guideBtn()}<a class="btn ghost small" href="${location.pathname}">Start my own game</a></div>
+    <div class="row" style="justify-content:center">${tutBtn()}${guideBtn()}<a class="btn ghost small" href="${location.pathname}">Start my own game</a></div>
   </div>`;
 }
 
@@ -249,7 +256,6 @@ function viewLobby() {
           ${[3, 5, 8, 10].filter(n => n < maxR).map(n => `<option value="${n}" ${st.rounds === n ? "selected" : ""}>${n} rounds</option>`).join("")}
         </select></div>
     </section>
-    ${soundRow()}
     <div class="row" style="justify-content:center">
       ${isHost ? `<button class="btn" data-act="start" ${L.players.length < 3 ? "disabled" : ""}>Start game</button>` : `<span class="muted">Waiting for the host to start…</span>`}
       ${guideBtn()}
@@ -444,7 +450,7 @@ function promptHtml() {
 function viewOverlay() {
   const o = S.ui.overlay;
   let html = "";
-  if (o === "guide") html = sheet("Rules", guideTabs() + `<div class="sheetbody">${soundRow()}${guideBody()}</div>`);
+  if (o === "guide") html = sheet("Rules", `<a class="tutlink" href="../tutorial/?g=wizard" target="_blank" rel="noopener">▶ Watch the video tutorial</a>` + guideTabs() + `<div class="sheetbody">${guideBody()}</div>`);
   if (o === "scores") html = sheet("Scores", `<div class="sheetbody">${scoreTable()}</div>`);
   if (o === "leave") html = sheet("Leave the game?", `<div class="sheetbody"><p style="margin-top:0">A bot will play your seat for the rest of this game, so everyone else can finish. Your score stays on the board. Changed your mind? Open the same link and tap <b>This is me</b> to take your seat back.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="leave">Leave the game</button><button class="btn ghost" data-act="close">Stay</button></div></div>`);
   if (o === "round" && S.view?.phase === "roundEnd") html = sheet(`Round ${S.view.round} results`, `<div class="sheetbody">${roundTable()}</div>`, roundFoot());
@@ -514,9 +520,7 @@ function roundTable() {
   }).join("")}</table></div>`;
 }
 
-const roundFoot = () => `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost
-  ? `<button class="btn" data-act="next">${S.view.round >= S.view.totalRounds ? "See final scores" : `Deal round ${S.view.round + 1}`}</button>`
-  : `<span class="muted">Waiting for the host to deal the next round…</span>`}</div>`;
+const roundFoot = () => `<div class="row" style="justify-content:center;padding:6px 16px 16px"><button class="btn" data-act="next">${S.view.round >= S.view.totalRounds ? "See final scores" : `Deal round ${S.view.round + 1}`}</button></div>`;
 
 function podium() {
   const ps = S.view.players.slice().sort((a, b) => b.total - a.total);
@@ -653,7 +657,6 @@ $app.addEventListener("click", e => {
   if (!el) return;
   const a = el.dataset.act, v = S.view;
   switch (a) {
-    case "sound": alerts.toggle(); break;
     case "guide": S.ui.overlay = "guide"; break;
     case "scores": S.ui.overlay = "scores"; break;
     case "leave-ask": S.ui.overlay = "leave"; break;
@@ -761,4 +764,4 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 })();
 
 // Debug hook for automated tests.
-window.__wiz = { S, room, act: a => room.act(a), get H() { return room.isHost || null; }, fx: { playFor: null, playFx, burst, welcome } };
+window.__wiz = { S, room, E, V: () => S.view, act: a => room.act(a), get H() { return room.isHost || null; }, fx: { playFor: null, playFx, burst, welcome } };

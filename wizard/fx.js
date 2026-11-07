@@ -200,7 +200,7 @@ export function flyWin(cards, to, mine, hide) {
       emit(reduce ? 4 : mine ? 40 : 14, () => { const a = rand(0, 6.28), s = rand(1, mine ? 4.5 : 2.5);
         return { x: tx, y: ty, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(25, 45), size: rand(3, 6), star: true, color: "#ffe9a8" }; });
     }, reduce ? 0 : 560);
-  }, 1050);
+  }, 650);
 }
 
 // Public: your own round result, the moment the round is scored.

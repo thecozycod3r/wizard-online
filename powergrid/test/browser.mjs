@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 const base=process.argv[2]||'http://127.0.0.1:8774/powergrid/';
-for(const map of ['usa','germany'])for(const viewport of [{width:1366,height:768},{width:1920,height:1080},{width:390,height:844}]){
+for(const map of ['usa','germany','india'])for(const viewport of [{width:1366,height:768},{width:1920,height:1080},{width:390,height:844}]){
  const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base);await page.waitForFunction(()=>window.__powergrid?.E);
  await page.evaluate(map=>{

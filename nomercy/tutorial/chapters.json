@@ -1,0 +1,27 @@
+{
+ "game": "nomercy",
+ "title": "UNO No Mercy",
+ "duration": 171.1,
+ "chapters": [
+  {
+   "t": 19.16,
+   "title": "The table"
+  },
+  {
+   "t": 40.72,
+   "title": "1 · Your turn"
+  },
+  {
+   "t": 70.94,
+   "title": "2 · Stacking"
+  },
+  {
+   "t": 101.7,
+   "title": "3 · The nasty cards"
+  },
+  {
+   "t": 137.03,
+   "title": "4 · Mercy and winning"
+  }
+ ]
+}

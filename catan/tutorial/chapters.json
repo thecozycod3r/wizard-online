@@ -1,0 +1,39 @@
+{
+ "game": "catan",
+ "title": "Catan",
+ "duration": 259.6,
+ "chapters": [
+  {
+   "t": 31.32,
+   "title": "The island"
+  },
+  {
+   "t": 61.08,
+   "title": "Setup"
+  },
+  {
+   "t": 115.34,
+   "title": "1 · Roll"
+  },
+  {
+   "t": 134.71,
+   "title": "2 · Trade and build"
+  },
+  {
+   "t": 169.25,
+   "title": "Your next turn"
+  },
+  {
+   "t": 186.42,
+   "title": "The robber"
+  },
+  {
+   "t": 202.51,
+   "title": "Playing on"
+  },
+  {
+   "t": 240.05,
+   "title": "How to win"
+  }
+ ]
+}

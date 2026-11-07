@@ -30,7 +30,7 @@ function startRound(G) {
   const order = ids(G), spy = order[Math.floor(Math.random() * order.length)];
   const roles = shuffle(loc.roles.slice());
   G.R = { loc: loc.id, spy, roles: Object.fromEntries(order.filter(p => p !== spy).map((p, i) => [p, roles[i % roles.length]])),
-    deadline: Date.now() + G.settings.mins * 60000, left: null, asker: order[G.dealer], prevAsker: null, stopped: [], vote: null, finalTurn: null, outcome: null };
+    deadline: Date.now() + G.settings.mins * 60000, left: null, asker: order[G.dealer], prevAsker: null, askedAt: Date.now(), stopped: [], vote: null, finalTurn: null, outcome: null };
   G.phase = "play";
 }
 export function waitingOn(G) {
@@ -68,7 +68,7 @@ export function act(G, pid, a) {
     if (G.phase !== "play" || R.asker !== pid) throw new Error("It's not your question.");
     if (a.target === pid || !(a.target in G.scores)) throw new Error("Ask someone else.");
     if (a.target === R.prevAsker && G.players.length > 2) throw new Error("You can't ask back the person who just asked you.");
-    R.prevAsker = pid; R.asker = a.target; bump(G, { kind: "ask", pid, target: a.target });
+    R.prevAsker = pid; R.asker = a.target; R.askedAt = Date.now(); bump(G, { kind: "ask", pid, target: a.target });
     return G;
   }
   if (a.type === "accuse") {
@@ -151,3 +151,16 @@ export function smartAction(G, pid) {
   return null;
 }
 export const autoAction = smartAction;
+// a seat played by a bot (its player left): when it holds the question it asks someone after a person-like pause,
+// so the table never stalls; otherwise it votes and accuses like the clock does
+export const BOT_ASK_MS = 7000;
+export const botMovers = (G, bots) => (G.phase === "play" && bots.includes(G.R.asker) ? [G.R.asker] : []);
+export function botAction(G, pid) {
+  const R = G.R;
+  if (G.phase === "play" && R.asker === pid) {
+    if (Date.now() - (R.askedAt || 0) < BOT_ASK_MS) return null;
+    const o = ids(G).filter(p => p !== pid && (p !== R.prevAsker || G.players.length <= 2));
+    return { type: "ask", target: o[Math.floor(Math.random() * o.length)] };
+  }
+  return smartAction(G, pid);
+}

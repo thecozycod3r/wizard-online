@@ -1,0 +1,27 @@
+{
+ "game": "ridebus",
+ "title": "Ride the Bus",
+ "duration": 205.1,
+ "chapters": [
+  {
+   "t": 17.88,
+   "title": "Three stages"
+  },
+  {
+   "t": 32.3,
+   "title": "1 · Guesses"
+  },
+  {
+   "t": 113.94,
+   "title": "2 · The pyramid"
+  },
+  {
+   "t": 159.53,
+   "title": "3 · The bus"
+  },
+  {
+   "t": 182.7,
+   "title": "Results"
+  }
+ ]
+}

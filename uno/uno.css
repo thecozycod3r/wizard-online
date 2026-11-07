@@ -128,6 +128,8 @@ body.mercy .dock{background:rgba(26,6,6,.92)}
 .hand::-webkit-scrollbar{display:none}
 .hand .card{margin-right:calc(var(--cw) * -.38);transition:transform .25s cubic-bezier(.3,1.4,.5,1),filter .25s;cursor:pointer;animation:dealin .4s cubic-bezier(.2,1.2,.4,1) both}
 .hand .card:last-child{margin-right:0}
+/* wide screens: big hands squeeze to fit the dock instead of scrolling off its edge */
+@media (min-width:900px){.hand .card{margin-right:max(calc(var(--cw) * -.75),min(calc(var(--cw) * -.38),calc((100% - var(--cw)) / max(var(--n) - 1, 1) - var(--cw))))}.hand .card:last-child{margin-right:0}}
 @keyframes dealin{from{transform:translateY(40px);opacity:0}}
 .dock.mine .hand .card.ok{transform:translateY(-12px)}
 .dock.mine .hand .card.ok .cface{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--gold) 90%,transparent)) drop-shadow(0 6px 10px rgba(0,0,0,.5))}
@@ -176,3 +178,5 @@ body.mercy .fx-welcome{background:radial-gradient(ellipse at 50% 40%,rgba(90,10,
   .hand{flex-wrap:wrap;row-gap:10px}
 }
 @media (prefers-reduced-motion:reduce){ body::before,.drawpile.can,.unotag,.pend,.btn.catch,.btn.unobtn.pulse,#table.flipping,.fan .c,.hand .card{animation:none!important} }
+
+.tutlink{display:block;margin:0 16px 8px;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold-2);font-weight:800;text-decoration:none;font-size:14px}
