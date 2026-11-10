@@ -76,3 +76,5 @@ body{background:#181818}.btn{background:#c9f269;color:#171a12;box-shadow:none;bo
 
 /* tablet and desktop: status on the left, action on the right, one row */
 @media(min-width:701px){#table .dock{flex-direction:row;align-items:center;gap:18px;padding:12px 18px}#table .dockhead{flex:1;flex-wrap:nowrap;gap:14px;font-size:16px}#table .actions{flex:none}#table .actions .btn{min-width:240px;min-height:48px}}
+/* sheet footer (game over: Play again / "The host can start a new game"): divider so cut-off history reads as scrollable */
+.sheet>.sheetbody+.row{border-top:1px solid var(--line);background:#1d1d1d;padding-top:12px!important}
