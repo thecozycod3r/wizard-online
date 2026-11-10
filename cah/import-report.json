@@ -1,0 +1,266 @@
+{
+  "cards": 3238,
+  "prompts": 595,
+  "responses": 2643,
+  "sets": 42,
+  "groups": {
+    "Base edition": 1,
+    "Major expansions": 7,
+    "Themed packs": 34
+  },
+  "excluded": "Weed, Pride, Family, special editions, numbered First\u2013Sixth expansions, old version variants, promotional/historical/event packs, unofficial decks, mechanics and procedural templates",
+  "selection": [
+    {
+      "name": "Classic International Edition",
+      "version": "INTL v2.4",
+      "prompts": 90,
+      "responses": 510
+    },
+    {
+      "name": "Red Box Expansion",
+      "version": "v1.4",
+      "prompts": 70,
+      "responses": 237
+    },
+    {
+      "name": "Blue Box Expansion",
+      "version": "v1.4",
+      "prompts": 80,
+      "responses": 220
+    },
+    {
+      "name": "Green Box Expansion",
+      "version": "v1.3",
+      "prompts": 56,
+      "responses": 245
+    },
+    {
+      "name": "Absurd Box Expansion",
+      "version": "v1.2",
+      "prompts": 45,
+      "responses": 254
+    },
+    {
+      "name": "Everything Box Expansion",
+      "version": "",
+      "prompts": 50,
+      "responses": 250
+    },
+    {
+      "name": "Hot Box",
+      "version": "v1.0",
+      "prompts": 40,
+      "responses": 260
+    },
+    {
+      "name": "More Cards Against Humanity",
+      "version": "v1.0",
+      "prompts": 135,
+      "responses": 465
+    },
+    {
+      "name": "2000s Nostalgia Pack",
+      "version": "v1.1",
+      "prompts": 5,
+      "responses": 25
+    },
+    {
+      "name": "90s Nostalgia Pack",
+      "version": "v1.4",
+      "prompts": 9,
+      "responses": 21
+    },
+    {
+      "name": "A.I. Pack",
+      "version": "",
+      "prompts": 0,
+      "responses": 30
+    },
+    {
+      "name": "Ass Pack",
+      "version": "v1.1",
+      "prompts": 3,
+      "responses": 27
+    },
+    {
+      "name": "Cultural Wars Pack",
+      "version": "v1.0",
+      "prompts": 3,
+      "responses": 27
+    },
+    {
+      "name": "Movie Night Box",
+      "version": "v1.0",
+      "prompts": 3,
+      "responses": 27
+    },
+    {
+      "name": "Pop Culture Bundle - A Few Extra Cards About Pop Culture",
+      "version": "v1.0",
+      "prompts": 2,
+      "responses": 8
+    },
+    {
+      "name": "Climate Catastrophe Pack",
+      "version": "v1.1",
+      "prompts": 5,
+      "responses": 25
+    },
+    {
+      "name": "College Pack",
+      "version": "v1.2",
+      "prompts": 6,
+      "responses": 24
+    },
+    {
+      "name": "Dad Pack/DVD Cover(s)",
+      "version": "v1.1",
+      "prompts": 5,
+      "responses": 25
+    },
+    {
+      "name": "Design Pack",
+      "version": "",
+      "prompts": 0,
+      "responses": 29
+    },
+    {
+      "name": "Fantasy Pack",
+      "version": "v1.2",
+      "prompts": 6,
+      "responses": 26
+    },
+    {
+      "name": "Food Pack",
+      "version": "v1.1",
+      "prompts": 7,
+      "responses": 24
+    },
+    {
+      "name": "Geek Pack",
+      "version": "v1.2",
+      "prompts": 6,
+      "responses": 24
+    },
+    {
+      "name": "Human Pack",
+      "version": "",
+      "prompts": 2,
+      "responses": 28
+    },
+    {
+      "name": "House of Cards Pack",
+      "version": "",
+      "prompts": 9,
+      "responses": 16
+    },
+    {
+      "name": "Jew Pack/Chosen People Pack",
+      "version": "",
+      "prompts": 5,
+      "responses": 25
+    },
+    {
+      "name": "Mass Effect Pack",
+      "version": "",
+      "prompts": 4,
+      "responses": 10
+    },
+    {
+      "name": "Nasty Bundle: A Few Extra Nasty Cards For You People",
+      "version": "",
+      "prompts": 10,
+      "responses": 0
+    },
+    {
+      "name": "Nerd Bundle: A Few More Cards For You Nerds (Target Exclusive)",
+      "version": "",
+      "prompts": 1,
+      "responses": 9
+    },
+    {
+      "name": "Hidden Gems Bundle: A Few New Cards We Crammed Into This Bundle Pack (Amazon Exclusive)",
+      "version": "",
+      "prompts": 3,
+      "responses": 7
+    },
+    {
+      "name": "Period Pack",
+      "version": "",
+      "prompts": 6,
+      "responses": 24
+    },
+    {
+      "name": "Picture Card Pack 1",
+      "version": "",
+      "prompts": 12,
+      "responses": 18
+    },
+    {
+      "name": "Picture Card Pack 2",
+      "version": "",
+      "prompts": 12,
+      "responses": 18
+    },
+    {
+      "name": "Picture Pack 3",
+      "version": "",
+      "prompts": 8,
+      "responses": 22
+    },
+    {
+      "name": "Pussy Pack",
+      "version": "V1.0",
+      "prompts": 0,
+      "responses": 30
+    },
+    {
+      "name": "Scary Pack",
+      "version": "",
+      "prompts": 5,
+      "responses": 25
+    },
+    {
+      "name": "Sci-Fi Pack",
+      "version": "v1.1",
+      "prompts": 7,
+      "responses": 23
+    },
+    {
+      "name": "Science Pack",
+      "version": "",
+      "prompts": 7,
+      "responses": 23
+    },
+    {
+      "name": "Seasons Greetings Pack",
+      "version": "",
+      "prompts": 8,
+      "responses": 24
+    },
+    {
+      "name": "Tabletop Pack",
+      "version": "",
+      "prompts": 3,
+      "responses": 12
+    },
+    {
+      "name": "Theatre Pack",
+      "version": "",
+      "prompts": 5,
+      "responses": 25
+    },
+    {
+      "name": "Theatre Pack - CATS Musical Pack",
+      "version": "",
+      "prompts": 3,
+      "responses": 27
+    },
+    {
+      "name": "World Wide Web Pack",
+      "version": "v1.1",
+      "prompts": 8,
+      "responses": 22
+    }
+  ]
+}
