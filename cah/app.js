@@ -3,22 +3,26 @@ import {startTable,esc} from '../shared/kit.js';
 import {RULES} from './rules.js';
 import {PACK_INFO} from './packinfo.js';
 
+const SAME='\u2063SAME\u2063';  // invisible-separator token, never in real card text
 let data;
-try{const r=await fetch('./catalog.json');if(!r.ok)throw Error('Catalog unavailable');data=await r.json();E.setCatalog(data);}
+try{const r=await fetch('./catalog.json');if(!r.ok)throw Error('Catalog unavailable');data=await r.json();tidy(data.cards);E.setCatalog(data);}
 catch(e){document.querySelector('#app').innerHTML='<main class="loading"><h1>The library couldn’t load.</h1><p>Check your connection and try again.</p><button class="btn" onclick="location.reload()">Retry</button></main>';throw e;}
 
+// Display-only clean-up of the imported text: convention tags like "(Pax East 2014)" are dropped, and the
+// "repeat your answer here" marker on two prompts becomes a token that fill() replaces with the first answer.
+function tidy(cards){for(const c of cards){c.text=c.text.replace(/\s*\(Pax (?:East|Prime)[^)]*\)\s*$/i,'').replace(/_*\[SAME CARD AGAIN\]_*|\(SAME CARD AGAIN\)\s*/gi,SAME);}}
 const packs=data.packs, byId=new Map(packs.map(p=>[p.id,p]));
 const base=packs.find(p=>p.group==='Base edition');
 const ui={selected:[],round:0,query:'',group:'',choice:null,pending:null,open:{themed:false}};
 let keep=null,pendingT;  // declared before startTable(), which renders synchronously on boot
 
 // A card face. Interactive cards are buttons; the brand line is decoration only.
-const cardHTML=(c,attrs='',order='')=>{const tag=attrs?'button':'div';return `<${tag} class="cah-card ${c.kind==='black'?'black':'white'} ${order?'picked':''}" ${attrs}><span class="card-copy">${esc(c.text)}</span><span class="card-foot"><span aria-hidden="true">Cards Against<br>Humanity.</span><b>${order?`<span class="sr">Choice </span>${order}`:c.kind==='black'?`PICK ${c.pick}${c.draw?` · DRAW ${c.draw}`:''}`:'<span aria-hidden="true">●</span>'}</b></span></${tag}>`;};
+const cardHTML=(c,attrs='',order='')=>{const tag=attrs?'button':'div';return `<${tag} class="cah-card ${c.kind==='black'?'black':'white'} ${order?'picked':''}" ${attrs}><span class="card-copy">${esc(c.text).replaceAll(SAME,'______ (same answer again)')}</span><span class="card-foot"><span aria-hidden="true">Cards Against<br>Humanity.</span><b>${order?`<span class="sr">Choice </span>${order}`:c.kind==='black'?`PICK ${c.pick}${c.draw?` · DRAW ${c.draw}`:''}`:'<span aria-hidden="true">●</span>'}</b></span></${tag}>`;};
 
 // The prompt read with the answers dropped into its blanks (extra answers follow it), so the Czar can read it aloud.
 function fill(prompt,cards){
  const parts=cards.map(c=>c.text.trim()),blanks=prompt.text.match(/_{2,}/g)||[];let i=0;
- const html=esc(prompt.text).replace(/_{2,}/g,()=>{const t=parts[i++];if(t==null)return '_____';return `<mark>${esc(t.replace(/[.]$/,''))}</mark>`;});
+ const html=esc(prompt.text).replace(/_{2,}/g,()=>{const t=parts[i++];if(t==null)return '_____';return `<mark>${esc(t.replace(/[.]$/,''))}</mark>`;}).replaceAll(SAME,()=>parts[0]?`<mark>${esc(parts[0].replace(/[.]$/,''))}</mark>`:'_____');
  const rest=parts.slice(Math.min(blanks.length,parts.length)).map(t=>`<mark>${esc(t)}</mark>`).join(' ');
  return rest?`${html} ${rest}`:html;
 }
@@ -27,7 +31,7 @@ const T=startTable({path:'cah',letter:'J',prefix:'cah-',hook:'__cah',engine:E,ti
  eyebrow:'Table Night · A party game for horrible people',
  blurb:'One prompt. Several terrible answers. Pick your editions, send the link, and let your friends judge you.',
  note:`${data.cards.length.toLocaleString()} card records · Classic International · 7 expansions · 34 themed packs`,
- defaults:{packs:packs.map(p=>p.id),target:7,timer:120},timers:[[60,'1 min'],[120,'2 min'],[180,'3 min']],rules:RULES,confetti:['#fff','#c9f269','#777'],
+ defaults:{packs:packs.map(p=>p.id),target:7,timer:120},timers:[[60,'1 min'],[120,'2 min'],[180,'3 min']],rules:RULES,confetti:['#fff','#c9f269','#f3f2ec','#a8e04a'],
  hero:()=>`<div class="cover-cards" aria-hidden="true"><div class="cover-black">Cards<br>Against<br>Humanity.<small>TABLE NIGHT EDITION</small></div><div class="cover-white">Your friends’<br>questionable<br>sense of humor.<small>● &nbsp; THE WHOLE TABLE WINS. SORT OF.</small></div></div>`,
  lobby,game,scores,podium:ctx=>`<h2>${esc(ctx.plainName(ctx.V().result.winners[0]))} wins.</h2>${scores(ctx)}`,onAct,
  onView:v=>{if(v.round!==ui.round||v.gameId!==ui.gameId){ui.round=v.round;ui.gameId=v.gameId;ui.selected=[];ui.choice=null;}
@@ -56,8 +60,16 @@ function restore(k){
  if(!el)return;el.focus({preventScroll:true});
  if(k.focus.start!=null&&el.setSelectionRange)try{el.setSelectionRange(k.focus.start,k.focus.end);}catch{/* not a text field */}
 }
-function afterRender(){
+function afterRender(ctx){
  restore(keep);keep=null;
+ // The kit keeps the table's scroll position across redraws. When the round, phase or your locked-in state changes,
+ // that old position hides the new prompt, so start again from the top; on the reveal, bring the winning answer into view.
+ const v=ctx?.V?.(),tsc=document.querySelector('#table .scroll');
+ if(v&&tsc){const key=`${v.gameId}:${v.round}:${v.phase}:${!!v.submitted}`;
+  if(key!==ui.scrollKey){ui.scrollKey=key;
+   const win=tsc.querySelector('.answer.winner');
+   if(win&&['roundOver','gameOver'].includes(v.phase)){const top=win.getBoundingClientRect().top-tsc.getBoundingClientRect().top+tsc.scrollTop;tsc.scrollTop=Math.max(0,top-(innerWidth<=700?12:24));}
+   else tsc.scrollTop=0;}}
  // Cards brought into view (keyboard focus, scrollIntoView) must land below the sticky prompt, not under it.
  const sc=document.querySelector('#table.choosing .scroll'),pa=sc?.querySelector('.prompt-area');
  if(sc&&pa)sc.style.scrollPaddingTop=getComputedStyle(pa).position==='sticky'&&innerWidth<=700?`${pa.offsetHeight+8}px`:'';
