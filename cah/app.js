@@ -22,7 +22,7 @@ function fill(prompt,cards){
  return rest?`${html} ${rest}`:html;
 }
 
-const T=startTable({path:'cah',letter:'J',prefix:'cah-',hook:'__cah',engine:E,title:'Cards Against Humanity',min:3,max:12,tutorial:false,
+const T=startTable({path:'cah',letter:'J',prefix:'cah-',hook:'__cah',engine:E,title:'Cards Against Humanity',min:4,max:12,tutorial:false,
  eyebrow:'Table Night · A party game for horrible people',
  blurb:'One prompt. Several terrible answers. Pick your editions, send the link, and let your friends judge you.',
  note:`${data.cards.length.toLocaleString()} card records · Classic International · 7 expansions · 34 themed packs`,
@@ -74,8 +74,8 @@ function results(ctx=T){
 }
 function updateResults(){const el=document.querySelector('#pack-results');if(el)el.innerHTML=results();}
 function lobby(L,host,ctx){
- const ids=lobbyIds(L),counts=E.pool(ids),n=L.players.length,need=Math.max(3,n)*12+4;
- const short=!ids.length?'Select at least one card set.':!counts.black.length?'Add a set with prompt (black) cards.':counts.white.length<need?`Add more sets: ${Math.max(3,n)} players need at least ${need} responses.`:'';
+ const ids=lobbyIds(L),counts=E.pool(ids),n=L.players.length,need=Math.max(4,n)*12+4;
+ const short=!ids.length?'Select at least one card set.':!counts.black.length?'Add a set with prompt (black) cards.':counts.white.length<need?`Add more sets: ${Math.max(4,n)} players need at least ${need} responses.`:'';
  return `<div class="row spread"><span>First to</span>${ctx.seg('target',[[5,'5 points'],[7,'7'],[10,'10']],L.settings.target,host)}</div>
  <div class="deck-head"><h2>Build your deck.</h2><span>${ids.length} of ${packs.length} sets</span></div>
  ${host?`<div class="presets">${[['all','Full curated deck'],['classic','International only'],['expansions','Base + expansions'],['none','Clear']].map(([k,l])=>`<button class="btn ghost small" data-act="preset" data-preset="${k}">${l}</button>`).join('')}</div>`:''}

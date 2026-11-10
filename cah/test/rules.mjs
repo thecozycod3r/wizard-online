@@ -21,7 +21,7 @@ rejects('p1',{type:'choose',entry:G.entries[0].id});rejects('p0',{type:'choose',
 const restored=structuredClone(G);const a={type:'choose',entry:G.entries[0].id};E.act(G,'p0',a);E.act(G,'p0',{type:'next'});E.setCatalog(data);E.act(restored,'p0',a);E.act(restored,'p0',{type:'next'});assert.deepEqual(restored,G);
 const presets=[[base.id],data.packs.filter(p=>p.group!=='Themed packs').map(p=>p.id),data.packs.map(p=>p.id)];
 let games=0;
-for(const ids of presets)for(const n of [3,4,8,12])for(let i=0;i<10;i++){
+for(const ids of presets)for(const n of [4,6,8,12])for(let i=0;i<10;i++){
  G=E.newGame(players(n),{packs:ids,target:5});let steps=0;
  while(G.phase!=='gameOver'&&steps++<1500){
   const all=Object.values(G.hands).flat().concat(Object.values(G.submissions).flatMap(s=>s.cards));assert.equal(new Set(all).size,all.length);
@@ -32,17 +32,18 @@ for(const ids of presets)for(const n of [3,4,8,12])for(let i=0;i<10;i++){
 assert.throws(()=>E.newGame(players(4),{packs:[]}));
 // Explicitly exercise ordered Pick 3 / Draw 2.
 const triple=data.cards.find(c=>c.pick===3&&c.draw===2);
-G=E.newGame(players(3),settings);G.prompt=triple.id;const hand=G.hands.p1.slice(0,3).reverse();rejects('p1',{type:'submit',cards:[hand[0],hand[0],hand[0]]});E.act(G,'p1',{type:'submit',cards:hand});assert.deepEqual(E.viewFor(G,'p1').ownSubmission.map(c=>c.id),hand);
+G=E.newGame(players(4),settings);G.prompt=triple.id;const hand=G.hands.p1.slice(0,3).reverse();rejects('p1',{type:'submit',cards:[hand[0],hand[0],hand[0]]});E.act(G,'p1',{type:'submit',cards:hand});assert.deepEqual(E.viewFor(G,'p1').ownSubmission.map(c=>c.id),hand);
 // Round-tagged "next": a stale press after the round already advanced is rejected without changing state.
-G=E.newGame(players(3),settings);while(G.phase==='submit'){const p=E.waitingOn(G)[0];E.act(G,p,E.smartAction(G,p));}
+G=E.newGame(players(4),settings);while(G.phase==='submit'){const p=E.waitingOn(G)[0];E.act(G,p,E.smartAction(G,p));}
 E.act(G,'p0',{type:'choose',entry:G.entries[0].id});const r=G.round;
 rejects('p1',{type:'next',round:r-1});E.act(G,'p1',{type:'next',round:r});assert.equal(G.round,r+1);
 assert.throws(()=>E.act(G,'p2',{type:'next',round:r}),/already started/);
-// Deck recycling: two 25-response packs (just over the 3-player minimum) cycle both decks many times without ever
+// Deck recycling: three ~25-response packs (just over the 4-player minimum) cycle both decks many times without ever
 // dealing a card that is still held or on the table, and the game still finishes.
 const small=['2000s Nostalgia Pack','Climate Catastrophe Pack'].map(n=>data.packs.find(p=>p.name===n).id);
-assert.throws(()=>E.newGame(players(4),{packs:small}),/responses/);
-G=E.newGame(players(3),{packs:small,target:10});let st=0;
+assert.throws(()=>E.newGame(players(4),{packs:small}),/responses/);assert.throws(()=>E.newGame(players(3),settings),/4–12/);
+const third=data.packs.find(p=>!small.includes(p.id)&&p.white.length>=20&&p.white.length<=32).id,tiny=[...small,third];
+G=E.newGame(players(4),{packs:tiny,target:10});let st=0;
 while(G.phase!=='gameOver'&&st++<2000){if(G.phase==='roundOver'){E.act(G,'p0',{type:'next'});continue;}const p=E.waitingOn(G)[0];E.act(G,p,E.smartAction(G,p));const all=Object.values(G.hands).flat().concat(Object.values(G.submissions).flatMap(s=>s.cards));assert.equal(new Set(all).size,all.length);}
-assert.equal(G.phase,'gameOver');assert(G.w>E.pool(small).white.length,'response deck wrapped');assert(G.b>E.pool(small).black.length,'prompt deck wrapped');
-console.log(`PASS: ${games} complete games; 3–12 players; international/expansions/full curated catalog; privacy, invalid moves, ordered answers, failover, catalog references.`);
+assert.equal(G.phase,'gameOver');assert(G.w>E.pool(tiny).white.length,'response deck wrapped');assert(G.b>E.pool(tiny).black.length,'prompt deck wrapped');
+console.log(`PASS: ${games} complete games; 4–12 players; international/expansions/full curated catalog; privacy, invalid moves, ordered answers, failover, catalog references.`);

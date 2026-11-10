@@ -1,5 +1,5 @@
 // Pure rules engine. Catalog stays local; only seed, cursors and active cards travel over the room channel.
-export const MIN_PLAYERS=3, MAX_PLAYERS=12;
+export const MIN_PLAYERS=4, MAX_PLAYERS=12;
 let C=new Map(), P=new Map(), cache=new Map();
 export function setCatalog(data){C=new Map(data.cards.map(c=>[c.id,c]));P=new Map(data.packs.map(p=>[p.id,p]));cache.clear();}
 export const card=id=>C.get(id);
@@ -11,7 +11,7 @@ function drawWhite(G){const d=decks(G).white;const held=new Set(Object.values(G.
 const czar=G=>G.players[G.dealer].id;
 function round(G){G.round++;G.phase='submit';G.submissions={};G.entries=[];G.winner=null;G.prompt=decks(G).black[G.b++%decks(G).black.length];const c=C.get(G.prompt);for(const p of G.players){const target=10+(p.id!==czar(G)?c.draw:0);while(G.hands[p.id].length<target)G.hands[p.id].push(drawWhite(G));}}
 export function newGame(players,settings={}){
- if(players.length<3||players.length>12||new Set(players.map(p=>p.id)).size!==players.length)throw Error('Choose 3–12 different players.');
+ if(players.length<MIN_PLAYERS||players.length>12||new Set(players.map(p=>p.id)).size!==players.length)throw Error('Choose 4–12 different players.');
  if(!Array.isArray(settings.packs)||!settings.packs.length)throw Error('Select at least one card set.');
  const p=pool(settings.packs);if(!p.black.length||p.white.length<players.length*12+4)throw Error(`Choose packs with at least one prompt and ${players.length*12+4} responses.`);
  const G={v:1,game:'cah',gameId:Math.random().toString(36).slice(2),seed:Math.floor(Math.random()*4294967296),seq:0,n:0,players:players.map(({id,name})=>({id,name})),settings:{packs:[...new Set(settings.packs)],target:[5,7,10].includes(+settings.target)?+settings.target:7},scores:Object.fromEntries(players.map(p=>[p.id,0])),hands:Object.fromEntries(players.map(p=>[p.id,[]])),submissions:{},dealer:0,round:0,b:0,w:0,history:[],last:{n:0,kind:'start'},result:null};round(G);return G;

@@ -1,6 +1,6 @@
 # Cards Against Humanity · Table Night
 
-Online 3–12-player game at `/cah/`, using the existing Table Night room links, Supabase synchronization, reconnect, seat reclaim and host failover. Room-code prefix: **J**.
+Online 4–12-player game at `/cah/`, using the existing Table Night room links, Supabase synchronization, reconnect, seat reclaim and host failover. Room-code prefix: **J**.
 
 ## Approved card selection
 
@@ -32,11 +32,11 @@ The shared Table Night transport replicates the full game state to participating
 node cah/test/rules.mjs
 python3 -m http.server 8776
 # With the existing Playwright-enabled virtualenv:
-/Users/dhruvshricharan/wizard-deck/.venv/bin/python cah/test/e2e.py http://127.0.0.1:8776/cah/ 3 8
+/Users/dhruvshricharan/wizard-deck/.venv/bin/python cah/test/e2e.py http://127.0.0.1:8776/cah/ 4 8
 /Users/dhruvshricharan/wizard-deck/.venv/bin/python cah/test/failover.py http://127.0.0.1:8776/cah/
 ```
 
-Rules tests cover full games for 3/4/8/12 players, card references, curation exclusions, invalid actions, view privacy, ordered answers, unique active cards, winning scores, bounded network-state size, and deterministic deck reconstruction after failover.
+Rules tests cover full games for 4/6/8/12 players, card references, curation exclusions, invalid actions, view privacy, ordered answers, unique active cards, winning scores, bounded network-state size, and deterministic deck reconstruction after failover.
 
 ## Implementation review
 

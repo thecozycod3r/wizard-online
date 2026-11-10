@@ -94,6 +94,11 @@ body{background:var(--bg);color:var(--ink);font-family:var(--brand);overflow-x:h
 .game:hover .art img:nth-child(1){transform:translateX(-50%) rotate(-24deg) translateY(-6px)}
 .game:hover .art img:nth-child(2){transform:translateX(-50%) translateY(-16px) scale(1.05)}
 .game:hover .art img:nth-child(3){transform:translateX(-50%) rotate(24deg) translateY(-6px)}
+.art .cc{position:absolute;bottom:24px;left:50%;width:112px;aspect-ratio:5/7;box-sizing:border-box;border-radius:9px;padding:12px;font:800 13px/1.1 Arial,Helvetica,sans-serif;text-align:left;box-shadow:0 16px 34px rgba(0,0,0,.65);transition:transform .5s var(--ease)}
+.art .cc.k{background:#050505;color:#fff;border:1px solid #555;font-size:17px;line-height:1.02;transform:translateX(-94%) rotate(-9deg)}
+.art .cc.w{background:#f3f2ec;color:#111;z-index:1;transform:translateX(-6%) rotate(8deg)}
+.game:hover .art .cc.k{transform:translateX(-104%) rotate(-16deg) translateY(-6px)}
+.game:hover .art .cc.w{transform:translateX(4%) rotate(15deg) translateY(-6px)}
 .body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:9px;flex:1;background:linear-gradient(180deg,transparent,rgba(0,0,0,.35))}
 .name{font-family:var(--serif);font-weight:900;font-size:32px;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .desc{color:#cfcbdc;font-size:15px;line-height:1.5;margin:0}
@@ -199,13 +204,13 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
     <div class="chipsrow" id="tagchips"></div>
   </div>
   <main class="shelf">
-    <a class="game" href="cah/" style="--i:0;--accent:#c9f269;--c:#171717">
-      <span class="players" aria-label="3–12 players">👥 3–12</span>
-      <span class="play">Play →</span>
-      <div class="art" style="gap:12px;align-items:center"><div style="width:125px;height:175px;background:#050505;color:white;border:1px solid #555;border-radius:6px;padding:16px;font:800 25px/1 Arial;transform:rotate(-10deg)">Cards<br>Against<br>Humanity.</div><div style="width:125px;height:175px;background:#f3f2ec;color:#111;border-radius:6px;padding:16px;font:800 20px/1.1 Arial;transform:rotate(10deg)">Your friends’ questionable sense of humor.</div></div>
+    <a class="game" href="cah/" style="--i:0;--accent:#c9f269;--c:linear-gradient(150deg,#2a2a2a,#0b0b0b 70%)">
+      <span class="players" aria-label="4–12 players">👥 4–12</span>
+      <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
+      <div class="art" aria-hidden="true"><div class="cc k">Cards<br>Against<br>Humanity.</div><div class="cc w">Your friends’ questionable sense of humor.</div></div>
       <div class="body"><div class="name">Cards Against Humanity <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
         <p class="desc">One prompt. Everyone’s worst ideas. Classic International, seven major expansions and 34 themed packs. Pick the funniest answer and let the Card Czar judge.</p>
-        <div class="meta"><span>3–12 players</span><span>~30 min</span><span>Party</span></div>
+        <div class="meta"><span>4–12 players</span><span>~30 min</span><span>Party</span></div>
       </div>
     </a>
     <a class="game" href="powergrid/" style="--i:0;--accent:#d8c48b;--c:linear-gradient(150deg,#294532,#0e2018 70%)">
