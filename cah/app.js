@@ -1,14 +1,15 @@
 import * as E from './engine.js';
 import {startTable,esc} from '../shared/kit.js';
 import {RULES} from './rules.js';
+import {PACK_INFO} from './packinfo.js';
 
 let data;
 try{const r=await fetch('./catalog.json');if(!r.ok)throw Error('Catalog unavailable');data=await r.json();E.setCatalog(data);}
 catch(e){document.querySelector('#app').innerHTML='<main class="loading"><h1>The library couldn’t load.</h1><p>Check your connection and try again.</p><button class="btn" onclick="location.reload()">Retry</button></main>';throw e;}
 
-const packs=data.packs, byId=new Map(packs.map(p=>[p.id,p])), groups=[...new Set(packs.map(p=>p.group))];
+const packs=data.packs, byId=new Map(packs.map(p=>[p.id,p]));
 const base=packs.find(p=>p.group==='Base edition');
-const ui={selected:[],round:0,query:'',group:'',choice:null,pending:null,open:{catalog:false,selected:false}};
+const ui={selected:[],round:0,query:'',group:'',choice:null,pending:null,open:{themed:false}};
 let keep=null,pendingT;  // declared before startTable(), which renders synchronously on boot
 
 // A card face. Interactive cards are buttons; the brand line is decoration only.
@@ -43,8 +44,7 @@ function capture(){
  const a=document.activeElement,list=document.querySelector('.pack-list');
  let focus=null;
  if(a?.id==='pack-query')focus={sel:'#pack-query',start:a.selectionStart,end:a.selectionEnd};
- else if(a?.id==='pack-group')focus={sel:'#pack-group'};
- else if(a?.dataset?.act==='pack')focus={sel:`${a.closest('.selected-packs')?'.selected-packs ':'.pack-list '}[data-act="pack"][data-id="${a.dataset.id}"]`,fallback:a.closest('.selected-packs')?'.selected-packs summary':'#pack-query'};
+  else if(a?.dataset?.act==='pack')focus={sel:`[data-act="pack"][data-id="${a.dataset.id}"]`,fallback:'#pack-query'};
  else if(a?.dataset?.act==='preset')focus={sel:`[data-act="preset"][data-preset="${a.dataset.preset}"]`};
  return {focus,list:list?.scrollTop||0};
 }
@@ -62,31 +62,37 @@ function afterRender(){
  const sc=document.querySelector('#table.choosing .scroll'),pa=sc?.querySelector('.prompt-area');
  if(sc&&pa)sc.style.scrollPaddingTop=getComputedStyle(pa).position==='sticky'&&innerWidth<=700?`${pa.offsetHeight+8}px`:'';
  document.querySelector('#pack-query')?.addEventListener('input',e=>{ui.query=e.target.value;updateResults();});
- document.querySelector('#pack-group')?.addEventListener('change',e=>{ui.group=e.target.value;updateResults();});
 }
 document.addEventListener('toggle',e=>{const k=e.target?.dataset?.open;if(k)ui.open[k]=e.target.open;},true);
 
 const lobbyIds=L=>(L.settings.packs||[]).filter(id=>byId.has(id));
-function listMatches(){const q=ui.query.trim().toLowerCase();return packs.filter(p=>(!ui.group||p.group===ui.group)&&(!q||`${p.name} ${p.group}`.toLowerCase().includes(q)));}
+const THEMED='Themed packs';
+const shortName=n=>n.replace(/(:| - A Few).*$/,'');
+function listMatches(){const q=ui.query.trim().toLowerCase();return packs.filter(p=>p.group===THEMED&&(!q||`${p.name} ${PACK_INFO[p.name]?.tag||''} ${PACK_INFO[p.name]?.blurb||''}`.toLowerCase().includes(q)));}
+// One set as a tappable card: name, flavour tag, what's in it, any data quirk, and its card counts.
+function packRow(p,on,host){const i=PACK_INFO[p.name]||{};
+ return `<button class="pack-row" data-act="pack" data-id="${p.id}" aria-pressed="${on}" ${host?'':'disabled'}><span class="pack-check" aria-hidden="true">${on?'✓':'+'}</span><span class="pack-txt"><span class="pack-top"><b>${esc(shortName(p.name))}</b>${i.tag?`<em>${esc(i.tag)}</em>`:''}</span>${i.blurb?`<span class="pack-blurb">${esc(i.blurb)}</span>`:''}${i.note?`<span class="pack-note">${esc(i.note)}</span>`:''}<small>${p.black.length} prompts · ${p.white.length} answers</small></span></button>`;}
 function results(ctx=T){
  const L=ctx.S.lobby,selected=new Set(L?lobbyIds(L):[]),matches=listMatches(),host=ctx.room.isHost;
- return `<p class="muted fine" role="status">${matches.length} ${matches.length===1?'set':'sets'}${ui.query.trim()?` match “${esc(ui.query.trim())}”`:''}</p>${matches.length?`<div class="pack-list">${matches.map(p=>`<button class="pack-row" data-act="pack" data-id="${p.id}" aria-pressed="${selected.has(p.id)}" ${host?'':'disabled'}><span class="pack-check" aria-hidden="true">${selected.has(p.id)?'✓':'+'}</span><span><b>${esc(p.name)}</b><small>${esc(p.group)} · ${p.black.length} prompts · ${p.white.length} responses</small></span></button>`).join('')}</div>`:'<p class="muted fine">No sets match. Try another word or collection.</p>'}`;
+ return `<p class="muted fine" role="status">${matches.length} ${matches.length===1?'pack':'packs'}${ui.query.trim()?` match “${esc(ui.query.trim())}”`:''}</p>${matches.length?`<div class="pack-list">${matches.map(p=>packRow(p,selected.has(p.id),host)).join('')}</div>`:'<p class="muted fine">No packs match. Try another word.</p>'}`;
 }
 function updateResults(){const el=document.querySelector('#pack-results');if(el)el.innerHTML=results();}
 function lobby(L,host,ctx){
- const ids=lobbyIds(L),counts=E.pool(ids),n=L.players.length,need=Math.max(4,n)*12+4;
- const short=!ids.length?'Select at least one card set.':!counts.black.length?'Add a set with prompt (black) cards.':counts.white.length<need?`Add more sets: ${Math.max(4,n)} players need at least ${need} responses.`:'';
+ const ids=lobbyIds(L),on=new Set(ids),counts=E.pool(ids),n=L.players.length,need=Math.max(4,n)*12+4;
+ const short=!ids.length?'Select at least one card set.':!counts.black.length?'Add a set with prompt (black) cards.':counts.white.length<need?`Add more sets: ${Math.max(4,n)} players need at least ${need} answers.`:'';
+ const grp=g=>packs.filter(p=>p.group===g),core=grp('Base edition'),exp=grp('Major expansions'),themed=grp(THEMED),cnt=a=>a.filter(p=>on.has(p.id)).length;
  return `<div class="row spread"><span>First to</span>${ctx.seg('target',[[5,'5 points'],[7,'7'],[10,'10']],L.settings.target,host)}</div>
  <div class="deck-head"><h2>Build your deck.</h2><span>${ids.length} of ${packs.length} sets</span></div>
- ${host?`<div class="presets">${[['all','Full curated deck'],['classic','International only'],['expansions','Base + expansions'],['none','Clear']].map(([k,l])=>`<button class="btn ghost small" data-act="preset" data-preset="${k}">${l}</button>`).join('')}</div>`:''}
- <p class="deck-summary">${counts.black.length.toLocaleString()} unique prompts · ${counts.white.length.toLocaleString()} unique responses</p>
+ ${host?`<div class="presets">${[['all','Everything'],['classic','Core only'],['expansions','Core + expansions'],['none','Clear']].map(([k,l])=>`<button class="btn ghost small" data-act="preset" data-preset="${k}">${l}</button>`).join('')}</div>`:'<p class="muted fine">The host picks the sets. Here is what’s in the deck.</p>'}
+ <div class="deck-stats"><div class="ds-black"><b>${counts.black.length.toLocaleString()}</b><small>prompts</small></div><div class="ds-white"><b>${counts.white.length.toLocaleString()}</b><small>answers</small></div></div>
  ${short?`<p class="deck-warn" role="alert">${esc(short)}</p>`:''}
- <details data-open="selected" ${ui.open.selected?'open':''}><summary>Selected sets (${ids.length})</summary><div class="selected-packs">${ids.map(id=>host?`<button class="btn ghost small" data-act="pack" data-id="${id}" aria-label="Remove ${esc(byId.get(id).name)}">${esc(byId.get(id).name)} <span aria-hidden="true">×</span></button>`:`<span class="pack-chip">${esc(byId.get(id).name)}</span>`).join('')||'<p class="muted fine">No sets selected.</p>'}</div></details>
- <details class="catalog" data-open="catalog" ${ui.open.catalog?'open':''}><summary>${host?'Browse':'View'} the ${packs.length} included sets</summary>
- <div class="pack-filters"><div><label for="pack-query">Search card sets</label><input id="pack-query" type="search" autocomplete="off" placeholder="Try nostalgia, science, box…" value="${esc(ui.query)}"></div>
- <div><label for="pack-group">Collection</label><select id="pack-group"><option value="">All collections</option>${groups.map(g=>`<option value="${esc(g)}" ${g===ui.group?'selected':''}>${esc(g)}</option>`).join('')}</select></div></div>
+ <h3 class="pack-h">The core game</h3><div class="pack-grid">${core.map(p=>packRow(p,on.has(p.id),host)).join('')}</div>
+ <h3 class="pack-h">Major expansions <span>${cnt(exp)} of ${exp.length} in</span></h3><div class="pack-grid">${exp.map(p=>packRow(p,on.has(p.id),host)).join('')}</div>
+ <details class="catalog" data-open="themed" ${ui.open.themed?'open':''}><summary><span class="pack-h">Themed packs</span> <span class="sum-n">${cnt(themed)} of ${themed.length} in</span></summary>
+ <p class="muted fine">Small packs of about 10–30 cards, each on one topic. Tap a pack to ${host?'add or remove it':'see what it adds'}.</p>
+ <label for="pack-query" class="sr">Search themed packs</label><input id="pack-query" type="search" autocomplete="off" placeholder="Search: nerdy, holiday, filthy, movies…" value="${esc(ui.query)}">
  <div id="pack-results">${results(ctx)}</div></details>
- <p class="muted fine">Latest listed versions only. Weed, Pride, Family, special editions, legacy expansions and unofficial decks are excluded. Duplicate cards are removed across sets.</p>`;
+ <p class="muted fine">Latest versions only. Weed, Pride, Family, special editions, old numbered expansions and unofficial decks are left out. Duplicate cards across sets are removed.</p>`;
 }
 
 // ---------------------------------------------------------------- table
@@ -100,8 +106,8 @@ function game(ctx){
  if(submit){
   const answered=v.players.filter(p=>p.submitted).length;
   body=`<div class="submission-meter"><b>${answered} / ${v.players.length-1}</b> answers in</div>`+
-  (mine?'<div class="czar-wait"><span aria-hidden="true">♛</span><h2>With great power<br>comes terrible judgment.</h2><p>The answers will appear when everyone is ready.</p></div>'
-  :v.submitted?`<h2>Your answer</h2><p class="reads">${fill(v.prompt,v.ownSubmission)}</p><div class="answer-row">${v.ownSubmission.map(c=>cardHTML(c)).join('')}</div>`
+  (mine?'<div class="czar-wait"><img class="cah-art" src="art/cah-czar@2x.webp?v=1" width="220" height="220" alt=""><h2>With great power<br>comes terrible judgment.</h2><p>The answers will appear when everyone is ready.</p></div>'
+  :v.submitted?`<div class="locked-wait"><img class="cah-art" src="art/cah-wait@2x.webp?v=1" width="180" height="180" alt=""><p>Locked in. Waiting for ${v.players.length-1-answered} more…</p></div><h2>Your answer</h2><p class="reads">${fill(v.prompt,v.ownSubmission)}</p><div class="answer-row">${v.ownSubmission.map(c=>cardHTML(c)).join('')}</div>`
   :`<div class="hand-heading"><h2>Your hand</h2><span>${ui.selected.length} / ${pick} selected</span></div>${ui.selected.length?`<p class="reads preview">${fill(v.prompt,ui.selected.map(E.card))}</p>`:''}<div class="cah-hand">${v.hand.map(c=>{const k=ui.selected.indexOf(c.id);return cardHTML(c,`data-act="pick" data-id="${c.id}" aria-pressed="${k>=0}" ${busy?'disabled':''}`,k>=0&&pick>1?String(k+1):k>=0?'✓':'');}).join('')}</div>`);
  }else body=`<h2>${over?'The reveal.':mine?'Judge the answers.':'The answers.'}</h2><div class="answers">${v.entries.map((e,i)=>{const won=over&&e.pid===v.winner;return `<section class="answer ${ui.choice===e.id&&!over?'chosen':''} ${won?'winner':''}" aria-label="${over?esc(ctx.plainName(e.pid)):`Answer ${i+1}`}"><header><span>${over?esc(ctx.plainName(e.pid)):`ANSWER ${String(i+1).padStart(2,'0')}`}</span>${won?'<b>+1 POINT</b>':''}</header><p class="reads">${fill(v.prompt,e.cards)}</p><div class="answer-row">${e.cards.map(c=>cardHTML(c)).join('')}</div>${mine&&!over?`<button class="btn ${ui.choice===e.id?'':'ghost'}" data-act="nominate" data-entry="${e.id}" aria-pressed="${ui.choice===e.id}" ${busy?'disabled':''}>${ui.choice===e.id?'Selected':'Pick this answer'}</button>`:''}</section>`;}).join('')}</div>`;
  const action=submit&&!mine&&!v.submitted?`<button class="btn" data-act="submit-cards" aria-disabled="${!(ui.selected.length===pick&&!busy)}">Lock in ${pick>1?`${ui.selected.length} / ${pick} cards`:'card'} →</button>`
