@@ -107,6 +107,28 @@ function leaderOf(v) {
   return top.length === 1 ? top[0].id : null;
 }
 
+// What a play acts as: a declared Shapeshifter is a Wizard or Jester, a Vampire is the card it copies.
+function effKind(p) {
+  const k = E.card(p.id).kind;
+  if (k === "shapeshifter") return p.decl?.mode || "shapeshifter";
+  if (k === "vampire") return p.copy ? E.card(p.copy).kind : "jester";
+  return k;
+}
+// A card meeting one already in the trick gets a bigger, combined effect.
+function comboFor(kind, prior, v) {
+  const by = k => prior.find(x => effKind(x) === k);
+  const whose = x => x.pid === S.me ? "your" : esc(v.players.find(pl => pl.id === x.pid)?.name || "a") + "'s";
+  const wiz = by("wizard"), dragon = by("dragon");
+  if (kind === "bomb") return wiz || dragon ? { fx: "megaboom", line: `Blows up ${whose(dragon || wiz)} ${dragon ? "Dragon" : "Wizard"}` } : null;
+  if (by("bomb") && (kind === "dragon" || kind === "wizard")) return { fx: "fizzle", word: "Wasted!", line: "…but a Bomb is in this trick" };
+  if (kind === "dragon" && by("fairy")) return { fx: "enchant", line: "…but the Fairy is already here" };
+  if (kind === "dragon" && wiz) return { fx: "inferno", line: `Burns ${whose(wiz)} Wizard` };
+  if (kind === "fairy" && dragon) return { fx: "enchant", line: `Tames ${whose(dragon)} Dragon` };
+  if (kind === "wizard" && dragon) return { fx: "fizzle", word: "No match!" };
+  if (kind === "wizard" && wiz) return { fx: "fizzle", word: "Too late!" };
+  return null;
+}
+
 function queueFx(prev, v) {
   const q = S.fxQueue;
   const wk = "wiz-welcome-" + v.gameId;
@@ -121,12 +143,13 @@ function queueFx(prev, v) {
     if (fresh) continue; // joining or reloading mid-trick: don't replay old cards
     const kind = E.card(p.id).kind;
     const who = p.pid === S.me ? "You" : v.players.find(x => x.id === p.pid)?.name;
-    if (E.SPECIALS.includes(kind) && kind !== "werewolf") q.push({ kind, id: p.id, who, extra: kind === "vampire" && p.copy ? `copies ${E.cardLabel(p.copy)}` : "" });
-    else if (kind === "wizard") q.push({ burst: "wizard", id: p.id });
+    const combo = comboFor(effKind(p), plays.slice(0, plays.indexOf(p)), v);
+    if (E.SPECIALS.includes(kind) && kind !== "werewolf") q.push({ kind, id: p.id, who, combo, extra: kind === "vampire" && p.copy ? `copies ${E.cardLabel(p.copy)}` : "" });
+    else if (kind === "wizard") q.push(combo ? { burst: combo.fx, word: combo.word, id: p.id } : { burst: "wizard", id: p.id });
     else if (kind === "jester") q.push({ burst: "jester", id: p.id });
   }
   if (fresh) return;
-  if (v.phase === "trickShow" && v.trickResult?.bombed && prev.phase !== "trickShow") q.push({ burst: "boom", zone: true });
+  if (v.phase === "trickShow" && v.trickResult?.bombed && prev.phase !== "trickShow") q.push({ burst: "smoke", zone: true });
   if (v.phase === "trickShow" && v.trickResult && !v.trickResult.bombed && prev.phase !== "trickShow") q.push({ win: v.trickResult.winnerPid });
   if (v.phase === "roundEnd" && prev.phase !== "roundEnd" && v.scores.at(-1)?.rows?.[S.me]) q.push({ result: v.scores.at(-1).rows[S.me] });
   if (prev.phase === "juggler" && v.phase !== "juggler") q.push({ burst: "pass" });
@@ -150,8 +173,8 @@ function runFx() {
     }
     const at = f.id ? document.querySelector(`.tcard[data-id="${f.id}"]`) : f.zone ? document.getElementById("zone") : null;
     const rect = at?.getBoundingClientRect() || null;
-    if (f.kind) playFx(f.kind, f.id, rect, f.who, f.extra);
-    else burst(f.burst, rect);
+    if (f.kind) playFx(f.kind, f.id, rect, f.who, f.extra, f.combo);
+    else burst(f.burst, rect, f.word);
   }, i * 380));
 }
 
@@ -764,4 +787,4 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 })();
 
 // Debug hook for automated tests.
-window.__wiz = { S, room, E, V: () => S.view, act: a => room.act(a), get H() { return room.isHost || null; }, fx: { playFor: null, playFx, burst, welcome } };
+window.__wiz = { S, room, E, V: () => S.view, act: a => room.act(a), get H() { return room.isHost || null; }, fx: { playFor: null, playFx, burst, welcome, comboFor, effKind } };

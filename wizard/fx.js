@@ -25,7 +25,7 @@ function ensure() {
 
 // ---------------- particles ----------------
 const rand = (a, b) => a + Math.random() * (b - a);
-function emit(n, f) { for (let i = 0; i < n; i++) parts.push(f(i)); if (!running) { running = true; requestAnimationFrame(tick); } }
+function emit(n, f) { for (let i = 0; i < n; i++) parts.push({ age: 0, ...f(i) }); if (!running) { running = true; requestAnimationFrame(tick); } }
 
 function tick(t) {
   ctx.clearRect(0, 0, W, H);
@@ -38,6 +38,8 @@ function tick(t) {
     const k = 1 - p.age / p.life;
     ctx.globalAlpha = Math.max(0, Math.min(1, p.fade === false ? 1 : k * 1.4));
     ctx.save(); ctx.translate(p.x, p.y); if (p.rot) ctx.rotate(p.rot);
+    if (p.add) ctx.globalCompositeOperation = "lighter";
+    if (p.fire) p.color = k > .72 ? "rgba(255,236,170,.9)" : k > .48 ? "rgba(255,150,40,.8)" : k > .24 ? "rgba(225,60,18,.7)" : "rgba(70,40,34,.45)";
     if (p.text) { ctx.font = `${p.size}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.text, 0, 0); }
     else if (p.line) { ctx.strokeStyle = p.color; ctx.lineWidth = p.size; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-p.vx * p.line, -p.vy * p.line); ctx.stroke(); }
     else if (p.star) { ctx.fillStyle = p.color; star(p.size * (0.6 + 0.4 * Math.sin(p.age / 3))); }
@@ -76,6 +78,13 @@ function banner(id, title, line, color, from) {
 
 const centre = r => r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: W / 2, y: H / 2 };
 
+function explode(c, big = 1) {
+  flash("rgba(255,255,255,.9)", 380); shake(2.2 * big);
+  el("fx-ring", "", 900).style.cssText += `left:${c.x}px;top:${c.y}px`;
+  emit(reduce ? 25 : Math.round(180 * big), () => { const a = rand(0, 6.28), s = rand(3, 13) * big;
+    return { x: c.x, y: c.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 0.15, drag: 0.96, life: rand(30, 70), size: rand(8, 24) * big, color: ["#fff1b8", "#ffb03a", "#ff5a1f", "#7a7a7a"][Math.floor(rand(0, 4))], grow: 0.8, add: Math.random() < .5 }; });
+}
+
 // ---------------- per-card effects ----------------
 const EFFECTS = {
   dragon(r) {
@@ -90,17 +99,50 @@ const EFFECTS = {
     emit(reduce ? 15 : 90, i => { const a = rand(0, 6.28), s = rand(1, 4.5);
       return { x: c.x, y: c.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, g: -0.02, life: rand(50, 95), size: rand(4, 9), star: true, color: ["#fff6b0", "#ffc4f2", "#b7f3ff", "#ffffff"][i % 4] }; });
   },
-  bomb(r) { // played: fizzing fuse
+  bomb(r) { // played: it goes off right there on the table
     const c = centre(r);
-    emit(reduce ? 8 : 50, () => ({ x: c.x, y: c.y - (r ? r.height * 0.3 : 30), vx: rand(-3, 3), vy: rand(-5, -1), g: 0.18, life: rand(18, 40), size: 2, line: 3, color: "#ffd36b" }));
+    setTimeout(() => explode(c, 1), reduce ? 0 : 180);
   },
-  boom(r) { // the bombed trick resolves
-    const c = centre(r);
-    flash("rgba(255,255,255,.9)", 380); shake(2.2);
-    el("fx-ring", "", 900).style.cssText += `left:${c.x}px;top:${c.y}px`;
-    emit(reduce ? 25 : 180, () => { const a = rand(0, 6.28), s = rand(3, 13);
-      return { x: c.x, y: c.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 0.15, drag: 0.96, life: rand(30, 70), size: rand(8, 24), color: ["#fff1b8", "#ffb03a", "#ff5a1f", "#7a7a7a"][Math.floor(rand(0, 4))], grow: 0.8 }; });
+  boom(r) { // kept for old callers: a full explosion with the word
+    explode(centre(r), 1);
     el("fx-word", "BOOM!", 1200).style.setProperty("--fc", "#ff9b3d");
+  },
+  smoke(r) { // the bombed trick resolves: smoke drifts off the empty table
+    const c = centre(r);
+    emit(reduce ? 8 : 46, () => ({ x: c.x + rand(-70, 70), y: c.y + rand(-20, 30), vx: rand(-.7, .7), vy: rand(-2.2, -.6), g: -0.01, drag: .99, life: rand(60, 110), size: rand(18, 42), color: "rgba(120,116,110,.5)", grow: 1.4 }));
+  },
+  // ---- combos: a card meeting another card already in the trick ----
+  inferno() { // Dragon lands on a Wizard: the whole screen catches fire, briefly
+    shake(1.8); flash("rgba(255,140,40,.45)", 600);
+    el("fx-inferno", "<i></i>", reduce ? 900 : 1900);
+    if (reduce) return;
+    emit(170, () => ({ x: rand(-30, W + 30), y: H + rand(10, 60), vx: rand(-.8, .8), vy: rand(-12, -5), g: 0.03, drag: .985, life: rand(45, 90), size: rand(30, 72), fire: true, add: true, grow: 0.5, delay: rand(0, 34) }));
+    emit(80, () => ({ x: rand(0, W), y: H + 10, vx: rand(-1.5, 1.5), vy: rand(-14, -7), g: 0.05, life: rand(40, 80), size: 2, line: 2.5, color: "#ffd27a", add: true, delay: rand(0, 50) }));
+  },
+  enchant() { // Dragon and Fairy meet: the screen sparkles
+    flash("rgba(255,220,250,.45)", 700);
+    el("fx-enchant", "", reduce ? 1000 : 2100);
+    const cols = ["#fff6b0", "#ffc4f2", "#b7f3ff", "#ffffff", "#e8c8ff"];
+    emit(reduce ? 30 : 170, i => ({ x: rand(0, W), y: rand(0, H), vx: rand(-.3, .3), vy: rand(-.7, .1), g: 0, drag: 1, life: rand(40, 90), size: rand(4, 13), star: true, add: true, color: cols[i % 5], delay: rand(0, 60) }));
+    if (reduce) return;
+    emit(110, i => ({ x: rand(0, W), y: rand(-60, -5), vx: rand(-.6, .6), vy: rand(1.2, 3.2), g: 0.01, drag: 1, life: rand(90, 140), size: rand(2, 6), star: true, add: true, color: cols[i % 5], delay: rand(0, 40) }));
+    emit(72, i => { const a = (i / 72) * 6.28 * 2, d = 20 + i * 3; return { x: W / 2 + Math.cos(a) * d, y: H * .44 + Math.sin(a) * d, vx: -Math.sin(a) * 2.2, vy: Math.cos(a) * 2.2, drag: .97, life: 60, size: rand(4, 8), star: true, add: true, color: cols[i % 5], delay: i * .5 }; });
+  },
+  megaboom(r) { // a Bomb lands on a Wizard or the Dragon: a bigger blast
+    const c = centre(r);
+    setTimeout(() => {
+      explode(c, 1.6);
+      if (reduce) return;
+      setTimeout(() => el("fx-ring", "", 900).style.cssText += `left:${c.x}px;top:${c.y}px;border-color:rgba(255,120,60,.9)`, 160);
+      emit(36, () => ({ x: c.x + rand(-10, 10), y: c.y, vx: rand(-14, 14), vy: rand(-18, -6), g: 0.45, drag: .99, life: rand(50, 80), size: rand(5, 10), spin: rand(-.3, .3), text: ["🃏", "✦", "▰"][Math.floor(rand(0, 3))], color: "#fff" }));
+      emit(40, () => ({ x: c.x + rand(-40, 40), y: c.y + rand(-10, 20), vx: rand(-.8, .8), vy: rand(-3.5, -1.2), g: -0.01, drag: .99, life: rand(80, 130), size: rand(24, 52), color: "rgba(95,88,80,.5)", grow: 1.5, delay: rand(10, 30) }));
+    }, reduce ? 0 : 180);
+  },
+  fizzle(r, word) { // a card that can't win any more: a sad little puff
+    const c = centre(r);
+    emit(reduce ? 6 : 26, () => ({ x: c.x + rand(-20, 20), y: c.y + rand(-20, 10), vx: rand(-.8, .8), vy: rand(-2, -.5), g: -0.01, life: rand(40, 70), size: rand(10, 22), color: "rgba(140,140,150,.55)", grow: 1.2 }));
+    emit(reduce ? 0 : 14, () => ({ x: c.x, y: c.y, vx: rand(-2, 2), vy: rand(-3, 0), g: 0.2, life: rand(15, 30), size: 1.5, line: 2, color: "#9aa0b4" }));
+    if (word) el("fx-word fx-small", word, 1200).style.setProperty("--fc", "#8f97b8");
   },
   werewolf() {
     vignette("rgba(10,20,60,.75)", 2000);
@@ -170,15 +212,16 @@ const INFO = {
 };
 
 // Public: the special card `kind` was played (rect = its card on the table, if visible).
-export function playFx(kind, id, rect, who, extra = "") {
+// `combo` (optional) = { fx, line, word }: this card meets one already in the trick; its effect replaces the card's own.
+export function playFx(kind, id, rect, who, extra = "", combo = null) {
   ensure();
   const info = INFO[kind];
-  if (info) banner(id, info[0], [who, extra || info[1]].filter(Boolean).join(" · "), info[2], rect);
-  (EFFECTS[kind] || (() => {}))(rect);
+  if (info) banner(id, info[0], [who, combo?.line || extra || info[1]].filter(Boolean).join(" · "), info[2], rect);
+  (EFFECTS[combo?.fx || kind] || (() => {}))(rect, info ? null : combo?.word);
 }
 
 // Public: an effect with no banner (boom, pass, cloudBid, swap, wizard).
-export function burst(kind, rect) { ensure(); (EFFECTS[kind] || (() => {}))(rect); }
+export function burst(kind, rect, word) { ensure(); (EFFECTS[kind] || (() => {}))(rect, word); }
 
 // Public: the finished trick's cards sweep into the winner's seat tile. `hide` hides the real trick cards as the copies leave.
 export function flyWin(cards, to, mine, hide) {
