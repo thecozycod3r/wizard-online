@@ -32,38 +32,110 @@
 .tcard{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.6)} .tcard img{width:100%;height:100%;object-fit:cover;display:block}
 .rnd.red{color:#ff9a9d} .rnd.blue{color:#9ab9ff} .rnd{margin-right:12px}
 #table.turn-red .bar{box-shadow:inset 0 -3px 0 var(--red)} #table.turn-blue .bar{box-shadow:inset 0 -3px 0 var(--blue)}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:4px 0 10px}
-.w{all:unset;box-sizing:border-box;position:relative;aspect-ratio:1.45;border-radius:8px;background:var(--paper);color:#1d1a14;display:grid;place-items:center;text-align:center;overflow:hidden;
-  font-family:var(--display);font-weight:500;text-transform:uppercase;font-size:clamp(8.5px,2.55vw,17px);letter-spacing:.01em;line-height:1.05;padding:2px;box-shadow:0 2px 0 #b9a77f,0 3px 8px rgba(0,0,0,.35);cursor:default}
-.w span{position:relative;z-index:1;word-break:break-word;hyphens:auto}
-.w[data-act]{cursor:pointer} .w[data-act]:active{transform:scale(.96)}
-.w.sel{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(242,193,78,.6)}
-.w em{position:absolute;top:2px;right:3px;font-style:normal;font-size:9px;font-weight:700;color:#7a5a12;font-family:var(--body);letter-spacing:.05em}
-.w.open img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
-.w.open span{align-self:end;margin-bottom:2px;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;font-size:.8em}
-.w.open.red{box-shadow:0 0 0 2px var(--red)} .w.open.blue{box-shadow:0 0 0 2px var(--blue)} .w.open.assassin{box-shadow:0 0 0 2px #000}
-.spyv .w.k-red{background:#f2b8b5;box-shadow:inset 0 0 0 3px var(--red)} .spyv .w.k-blue{background:#b9cdfa;box-shadow:inset 0 0 0 3px var(--blue)}
-.spyv .w.k-assassin{background:#2a2a2a;color:#fff;box-shadow:inset 0 0 0 3px #000} .spyv .w.k-bystander{background:#e6dcc6}
-.spyv .w.open{opacity:.55}
-.w.flip{animation:wflip .55s} @keyframes wflip{0%{transform:rotateY(90deg)}100%{transform:none}}
-.clue{display:flex;align-items:baseline;gap:10px;justify-content:center;margin:2px 0 8px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
-.clue.red{border-color:rgba(229,72,77,.6)} .clue.blue{border-color:rgba(62,123,250,.6)}
-.clue .cw{font-family:var(--display);font-size:26px;text-transform:uppercase;letter-spacing:.06em} .clue .cn{font-family:var(--display);font-size:26px;color:var(--gold-2)} .clue .muted{font-size:13px}
+#table.ph-gameOver .bar,#table.ph-setup .bar{box-shadow:none}
+/* ---------- the field desk (redesign): a walnut desk with a leather blotter, 25 paper word cards, agent cards laid on top as words are found */
+#table{--walnut:#3b2416;--walnut-2:#5a3a22;--leather:#1d2b27;--leather-2:#121c19;--ink-paper:#1d1a14}
+#table .scroll{padding-inline:2px}
+.desk{position:relative;margin:2px 0 14px;padding:9px;border-radius:16px;
+  background:radial-gradient(120% 90% at 50% 25%,var(--leather) 0%,var(--leather-2) 75%),var(--leather-2);
+  box-shadow:0 0 0 5px var(--walnut),0 0 0 6px var(--walnut-2),0 0 0 7px rgba(0,0,0,.6),0 22px 44px rgba(0,0,0,.65),inset 0 2px 14px rgba(0,0,0,.6)}
+.desk::before{content:"";position:absolute;inset:4px;border-radius:12px;border:1px dashed rgba(214,196,150,.22);pointer-events:none}
+.desk{margin-inline:7px}
+.board{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+/* a word card: tan card stock, the word on a white printed label */
+.w{all:unset;box-sizing:border-box;position:relative;aspect-ratio:1.32;border-radius:7px;display:grid;place-items:center;padding:4px 3px;cursor:default;
+  background:linear-gradient(170deg,#f3e9d2 0%,var(--paper) 55%,#dfcfab 100%);color:var(--ink-paper);
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 2px 0 #a8956b,0 4px 8px rgba(0,0,0,.45);transition:transform .14s ease,box-shadow .14s ease}
+.w .wl{align-self:end;width:100%;box-sizing:border-box;padding:3px 1px 2px;border-radius:4px;background:#fbf7ee;box-shadow:inset 0 0 0 1px #d6c49c;text-align:center;
+  font-family:var(--display);font-weight:500;text-transform:uppercase;font-size:clamp(10px,3vw,17px);line-height:1.05;letter-spacing:.01em;overflow-wrap:anywhere;hyphens:auto}
+.w::before{content:"";position:absolute;top:5px;left:50%;width:34%;height:3px;margin-left:-17%;border-radius:2px;background:rgba(122,90,18,.25)}   /* printed rule above the label, like the box cards */
+.w[data-act]{cursor:pointer} .w[data-act]:active{transform:scale(.95)}
+@media (hover:hover){.w[data-act]:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 0 #a8956b,0 8px 14px rgba(0,0,0,.5)}}
+.w.sel{transform:translateY(-3px);box-shadow:0 0 0 3px var(--gold),0 0 20px rgba(242,193,78,.65),0 8px 14px rgba(0,0,0,.5)}
+.w.sel .wl{background:#fff4cf}
+/* operatives' marks: little initial pins in the corner */
+.w .pins{position:absolute;top:-5px;right:-4px;display:flex;gap:1px;font-style:normal;z-index:2}
+.w .pins i{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;font:700 10px/1 var(--body);font-style:normal;color:#fff;background:#7a5a12;box-shadow:0 0 0 2px #fbf7ee,0 2px 4px rgba(0,0,0,.4)}
+.turn-red .w .pins i{background:var(--red)} .turn-blue .w .pins i{background:var(--blue)}
+/* the spymaster's key: whole cards tinted by colour, label stays white so the word reads */
+.spyv .w.k-red{background:linear-gradient(170deg,#ef6b6f,#c9353a);box-shadow:0 2px 0 #8d1f23,0 4px 8px rgba(0,0,0,.45)}
+.spyv .w.k-blue{background:linear-gradient(170deg,#6f9bff,#2d5fd6);box-shadow:0 2px 0 #1a3c91,0 4px 8px rgba(0,0,0,.45)}
+.spyv .w.k-bystander{background:linear-gradient(170deg,#e9dfc9,#cdbf9f)}
+.spyv .w.k-assassin{background:linear-gradient(170deg,#3a3a3a,#0d0d0d);box-shadow:0 0 0 2px #000,0 2px 0 #000,0 4px 10px rgba(0,0,0,.6)}
+.spyv .w.k-assassin .wl{background:#1b1b1b;color:#ff8e91;box-shadow:inset 0 0 0 1px #4d4d4d}
+.spyv .w.k-red::before,.spyv .w.k-blue::before,.spyv .w.k-assassin::before{background:rgba(255,255,255,.35)}
+/* a found word: its agent card laid on top, a touch askew */
+.w .cover{position:absolute;inset:-1px;z-index:1;border-radius:7px;overflow:hidden;transform:rotate(var(--r,0deg));background:#222;
+  box-shadow:0 0 0 2px #f6efe0,0 6px 12px rgba(0,0,0,.6)}
+.w .cover img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.w .cover b{position:absolute;left:3px;right:3px;bottom:3px;padding:2px 2px 1px;border-radius:3px;background:rgba(10,10,12,.62);color:#fff;text-align:center;
+  font:500 clamp(10px,2.5vw,13px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w.open.red .cover{box-shadow:0 0 0 2px #f6efe0,0 0 0 4px var(--red),0 6px 12px rgba(0,0,0,.6)}
+.w.open.blue .cover{box-shadow:0 0 0 2px #f6efe0,0 0 0 4px var(--blue),0 6px 12px rgba(0,0,0,.6)}
+.w.open.assassin .cover{box-shadow:0 0 0 2px #000,0 0 18px rgba(229,72,77,.55),0 6px 12px rgba(0,0,0,.7)}
+.spyv .w.open .cover{filter:saturate(.7) brightness(.82)}
+.w.flip .cover{animation:cover-drop .5s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes cover-drop{0%{opacity:0;transform:translateY(-26px) rotate(calc(var(--r,0deg) * -5)) scale(1.45)}60%{opacity:1}100%{opacity:1;transform:rotate(var(--r,0deg))}}
+/* the clue: a typed slip of paper pinned above the desk */
+.clue{position:relative;display:flex;align-items:center;flex-wrap:wrap;column-gap:10px;row-gap:2px;justify-content:center;margin:6px 10px 14px;padding:9px 14px 8px;border-radius:4px;
+  background:linear-gradient(175deg,#fbf6ea,#efe4cc);color:var(--ink-paper);transform:rotate(-.8deg);box-shadow:0 2px 0 #b9a77f,0 10px 22px rgba(0,0,0,.5)}
+.clue::before{content:"";position:absolute;top:-7px;left:50%;width:64px;height:14px;margin-left:-32px;transform:rotate(2deg);background:rgba(242,193,78,.55);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.clue.red::before{background:rgba(229,72,77,.7)} .clue.blue::before{background:rgba(62,123,250,.7)}
+.clue .ctag{flex-basis:100%;text-align:center;margin-bottom:1px;font:700 10px/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:#8b7f66}
+.clue.red .ctag{color:#b4363a} .clue.blue .ctag{color:#2f5fc7}
+.clue .cw{font:700 clamp(24px,7.4vw,32px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.06em;overflow-wrap:anywhere;text-align:center}
+.clue .cn{display:grid;place-items:center;min-width:36px;height:36px;padding:0 4px;box-sizing:border-box;border-radius:50%;font:700 20px/1 var(--display);color:#fff;background:#3a3628;transform:rotate(6deg)}
+.clue.red .cn{background:var(--red)} .clue.blue .cn{background:var(--blue)}
+.clue .pips{flex-basis:100%;display:flex;gap:5px;justify-content:center} .clue .pips i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #8b7f66}
+.clue .pips i.on{background:#3a3628;box-shadow:none} .clue.red .pips i.on{background:var(--red)} .clue.blue .pips i.on{background:var(--blue)}
+.clue .cg{flex-basis:100%;text-align:center;font:600 12px/1.2 var(--body);color:#6d634f}
+.clue.wait{padding-block:14px 10px} .clue.wait .cw{font-size:18px;letter-spacing:.06em;color:#6d634f}
+.clue.wait .cw::after{content:"";display:inline-block;width:.5em;height:2px;margin-left:4px;vertical-align:.2em;background:currentColor;animation:caret 1.1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+/* each team's dossier: pile of agents left, its people as ID chips */
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 2px 10px}
+.rt{position:relative;display:flex;flex-direction:column;gap:5px;padding:9px 9px 10px;border-radius:4px 12px 12px 12px;font-size:14px;min-width:0;opacity:.72;transition:opacity .25s,transform .25s;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-top-width:3px}
+.rt.red{border-top-color:var(--red);background-color:rgba(229,72,77,.08)} .rt.blue{border-top-color:var(--blue);background-color:rgba(62,123,250,.08)}
+.rt.turn{opacity:1;transform:translateY(-2px)} .rt.red.turn{box-shadow:0 0 0 1px rgba(229,72,77,.6),0 10px 26px rgba(229,72,77,.22)} .rt.blue.turn{box-shadow:0 0 0 1px rgba(62,123,250,.6),0 10px 26px rgba(62,123,250,.22)}
+.rth{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.rth .tn{font:700 15px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;flex:1} .rt.red .tn{color:#ff9a9d} .rt.blue .tn{color:#9ab9ff}
+.rth .tsub{font-size:12px;color:var(--dim)}
+.rth .left{font:700 22px/1 var(--display)} .rth small{font-size:11px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.pile{position:relative;width:30px;height:24px;flex:none}
+.pile i{position:absolute;top:2px;left:4px;width:26px;height:20px;border-radius:3px;background:center 22%/cover no-repeat;box-shadow:0 0 0 1.5px #f6efe0,0 2px 4px rgba(0,0,0,.5)}
+.rt.red .pile i{background-image:url("/codenames/art/cn-red.webp?v=1")} .rt.blue .pile i{background-image:url("/codenames/art/cn-blue.webp?v=1")}
+.pile i:nth-child(1){transform:rotate(-9deg) translateX(-3px)} .pile i:nth-child(2){transform:rotate(5deg)} .pile i:nth-child(3){transform:rotate(-1deg) translate(1px,-1px)}
+.rp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;padding:3px 4px;border-radius:9px}
+.rp .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:600;line-height:1.15}
+.rp small{font:700 10px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);padding:2px 0}
+.rp.on{background:rgba(242,193,78,.12);box-shadow:inset 0 0 0 1px rgba(242,193,78,.45)} .rp.on .nm{font-weight:800;color:var(--gold-2)}
+.av.red{background:#ff9a9d;width:24px;height:24px;font-size:12px} .av.blue{background:#9ab9ff;width:24px;height:24px;font-size:12px}
+@media (max-width:400px){.desk{margin-inline:3px;padding:6px}.board{gap:4px}.desk::before{inset:2px}.roster{gap:7px}.rt{padding:8px 7px}.rp small{flex-basis:100%;padding-left:30px}}
+/* setup: same dossiers, bigger */
 .setup-cn h2{font-family:var(--display);text-transform:uppercase;margin:6px 0 2px} .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.tpanel{border-radius:14px;padding:10px;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px} .tpanel.red{background:rgba(229,72,77,.14);border-color:rgba(229,72,77,.5)} .tpanel.blue{background:rgba(62,123,250,.14);border-color:rgba(62,123,250,.5)}
-.tpanel .th{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:18px} .tpanel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;flex:1}
-.tpanel li{font-weight:700;font-size:15px;display:flex;flex-direction:column} .tpanel li small{font-weight:500;color:var(--dim);font-size:12px}
-.cluebox{display:flex;flex-direction:column;gap:8px;width:100%} .cluebox input{font:inherit;font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink)}
-.seg.nums{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))} .seg.nums button{padding:8px 0}
+.tpanel{opacity:1;gap:8px;padding:12px 10px} .tpanel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;flex:1}
+.tpanel .rp{font-size:15px} .tpanel .rp small{color:var(--dim)} .tpanel .rp small.spy{color:var(--gold)}
+/* dock */
+.dock.red.mine{border-color:rgba(229,72,77,.7)} .dock.blue.mine{border-color:rgba(62,123,250,.7)}
+.cluebox{display:flex;flex-direction:column;gap:8px;width:100%}
+.cluebox .clrow{display:flex;gap:8px}
+.cluebox input{flex:1;min-width:0;font:inherit;font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.06em;padding:9px 12px;border-radius:10px;border:0;
+  background:linear-gradient(175deg,#fbf6ea,#efe4cc);color:var(--ink-paper);box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
+.cluebox input::placeholder{color:#9a8a66}
+.cluebox .clrow .btn{flex:none;min-height:50px}
+.seg.nums{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-radius:10px}
+.seg.nums button{display:grid;place-items:center;min-height:42px;padding:0;font-size:17px;text-align:center}
+@media (max-width:440px){.seg.nums{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.opts{display:flex;gap:8px;width:100%} .opts .btn.ghost:not(.big){flex:none;min-height:52px}
 .myrole{font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px} .myrole.red{background:rgba(229,72,77,.25)} .myrole.blue{background:rgba(62,123,250,.25)}
 b.red{color:#ff9a9d} b.blue{color:#9ab9ff}
-.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
-.winbox{display:flex;gap:12px;align-items:center;margin-bottom:10px} .winbox img{width:90px;border-radius:12px} .winbox h3{margin:0;font-family:var(--display);text-transform:uppercase} .winbox p{margin:2px 0}
+/* game over sheet */
+.winbox{display:flex;gap:12px;align-items:center;margin-bottom:14px} .winbox img{width:90px;border-radius:10px;transform:rotate(-3deg);box-shadow:0 0 0 3px #f6efe0,0 10px 20px rgba(0,0,0,.6)} .winbox h3{margin:0;font-family:var(--display);text-transform:uppercase} .winbox p{margin:2px 0}
+.sheet .desk{margin:8px 6px 16px}
 .dotk{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;background:#ccc} .dotk.red{background:var(--red)} .dotk.blue{background:var(--blue)} .dotk.assassin{background:#000;border:1px solid #fff}
-.roster{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.rt{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:12px;border:1px solid var(--line);font-size:14px} .rt.red{background:rgba(229,72,77,.1)} .rt.blue{background:rgba(62,123,250,.1)}
-.rp{display:flex;align-items:center;gap:4px;flex-wrap:wrap} .rp.on{font-weight:800}
-@media (min-width:700px){.board{gap:8px;max-width:max(420px,calc((100dvh - 300px) * 1.42));margin-inline:auto}}   /* short wide screens (a 1280×720 laptop): the whole 5×5 board fits above the dock */
+@media (min-width:700px){.board{gap:9px}.desk{padding:14px;max-width:max(440px,calc((100dvh - 400px) * 1.36));margin-inline:auto}.roster{max-width:760px;margin-inline:auto}.clue{max-width:520px;margin-inline:auto}}   /* short wide screens (a 1280×720 laptop): the whole 5×5 board fits above the dock */
+@media (prefers-reduced-motion:reduce){.w.flip .cover{animation:none}.clue.wait .cw::after{animation:none}.w,.rt{transition:none}}
 /* ---------- lobby: the room code is a codename card off the table, agents are word cards, stamped TOP SECRET. Scoped to the page holding the invite link. */
 .page:has(#link){gap:18px;padding-bottom:0}
 .page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:8px!important;margin:14px 8px 8px;padding:20px 18px 40px;border-radius:14px;color:#1d1a14;transform:rotate(-1.6deg);

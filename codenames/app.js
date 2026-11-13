@@ -23,31 +23,46 @@ const T = startTable({
   afterRender: () => { const i = document.getElementById("clue"); if (i && ui.focus) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },
 });
 
+const ROT = i => (((i * 7919) % 9) - 4) * .75;   // each cover card lands a little askew, the same way on every phone
+const avatar = (p, t) => `<span class="av ${t}">${esc(p.name[0] || "?")}</span>`;
 function setup(v, ctx) {
   const { S } = ctx, mine = v.team[S.me];
-  const col = t => `<div class="tpanel ${t}"><div class="th">${TEAM[t]} team</div><ul>${v.players.filter(p => p.team === t).map(p => `<li>${p.spymaster ? "🕶️" : "🔎"} ${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}<small>${p.spymaster ? "spymaster" : "operative"}</small></li>`).join("")}</ul>
+  const col = t => `<div class="tpanel rt ${t}"><div class="rth"><span class="tn">${TEAM[t]}</span><span class="tsub">${v.start === t ? "9 agents · goes first" : "8 agents"}</span></div><ul>${v.players.filter(p => p.team === t).sort((a, b) => b.spymaster - a.spymaster).map(p => `<li class="rp">${avatar(p, t)}<span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}</span><small class="${p.spymaster ? "spy" : ""}">${p.spymaster ? "Spymaster" : "Operative"}</small></li>`).join("")}</ul>
     ${mine !== t ? `<button class="btn ghost small" data-act="team" data-t="${t}">Join ${TEAM[t]}</button>` : !v.players.find(p => p.id === S.me).spymaster ? `<button class="btn ghost small" data-act="spymaster">Be spymaster</button>` : ""}</div>`;
   return `<div class="setup-cn"><h2>Pick your teams</h2><p class="muted">Each team needs a spymaster (sees the key, gives clues) and at least one operative. ${TEAM[v.start]} goes first with 9 words.</p>
     <div class="teams">${col("red")}${col("blue")}</div></div>`;
 }
+// The 25 word cards on the desk. Operatives only ever get key[i] for turned cards (the engine nulls the rest), so the
+// k-* tint can only appear on a spymaster's screen. A turned word gets its agent card laid on top, like the box.
 function board(v, ctx) {
   const { S } = ctx, opTurn = v.phase === "guess" && v.team[S.me] === v.turn && !v.players.find(p => p.id === S.me)?.spymaster;
-  return `<div class="board ${v.spyView ? "spyv" : ""}">${v.words.map((w, i) => {
-    const k = v.key[i], open = v.open[i], marks = (v.marks[i] || []).map(p => esc(v.players.find(x => x.id === p)?.name[0] || "")).join("");
-    return `<button class="w ${open ? `open ${TILE[k]}` : k ? `k-${TILE[k]}` : ""} ${ui.sel === i ? "sel" : ""}" ${opTurn && !open ? `data-act="card" data-i="${i}"` : "disabled"}>
-      ${open ? `<img src="${ART(TILE[k])}" alt="">` : ""}<span>${esc(w)}</span>${marks && !open ? `<em>${marks}</em>` : ""}</button>`;
-  }).join("")}</div>`;
+  return `<div class="desk"><div class="board ${v.spyView ? "spyv" : ""}">${v.words.map((w, i) => {
+    const k = v.key[i], open = v.open[i], marks = (v.marks[i] || []).map(p => `<i>${esc(v.players.find(x => x.id === p)?.name[0] || "")}</i>`).join("");
+    return `<button class="w ${open ? `open ${TILE[k]}` : k ? `k-${TILE[k]}` : ""} ${ui.sel === i ? "sel" : ""}" ${opTurn && !open ? `data-act="card" data-i="${i}"` : "disabled"} aria-label="${esc(w)}${open ? ` — ${TILE[k]}` : ""}">
+      <span class="wl">${esc(w)}</span>${marks && !open ? `<em class="pins">${marks}</em>` : ""}${open ? `<span class="cover" style="--r:${ROT(i)}deg"><img src="${ART(TILE[k])}" alt=""><b>${esc(w)}</b></span>` : ""}</button>`;
+  }).join("")}</div></div>`;
 }
-// who's on which team, under the board (spymaster first, BOT badge on seats a bot is playing)
+// each team's dossier under the desk: its pile of agents still to find, and its people (spymaster first, BOT badge on seats a bot is playing)
 function roster(v, ctx) {
-  const { S } = ctx;
-  return `<div class="roster">${["red", "blue"].map(t => `<div class="rt ${t}">${v.players.filter(p => p.team === t).sort((a, b) => b.spymaster - a.spymaster).map(p => `<span class="rp ${v.waiting.includes(p.id) ? "on" : ""}" data-pid="${p.id}">${p.spymaster ? "🕶️" : "🔎"} ${esc(p.name)}${p.id === S.me ? " (you)" : ""}${S.bots?.includes(p.id) ? ` <span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></span>`).join("")}</div>`).join("")}</div>`;
+  const { S } = ctx, live = v.phase === "clue" || v.phase === "guess";
+  return `<div class="roster">${["red", "blue"].map(t => `<div class="rt ${t} ${live && v.turn === t ? "turn" : ""}">
+    <div class="rth"><span class="tn">${TEAM[t]}</span><span class="pile" aria-hidden="true">${Array.from({ length: Math.min(3, v.left[t]) }, () => `<i></i>`).join("")}</span><b class="left">${v.left[t]}</b><small>left</small></div>
+    ${v.players.filter(p => p.team === t).sort((a, b) => b.spymaster - a.spymaster).map(p => `<span class="rp ${v.waiting.includes(p.id) ? "on" : ""}" data-pid="${p.id}">${avatar(p, t)}<span class="nm">${esc(p.name)}${p.id === S.me ? " (you)" : ""}${S.bots?.includes(p.id) ? ` <span class="badge bot">BOT</span>` : ""}</span>${p.spymaster ? `<small class="spy">Spymaster</small>` : ""}<span class="tmr" data-tmr="${p.id}"></span></span>`).join("")}</div>`).join("")}</div>`;
+}
+// the clue as a typed slip pinned above the desk; while a spymaster thinks, the slip is blank
+function clueSlip(v, ctx) {
+  if (v.clue) {
+    const c = v.clue, max = c.n ? c.n + 1 : 0;
+    const pips = max ? `<span class="pips" aria-label="${v.guesses} of up to ${max} guesses">${Array.from({ length: max }, (_, i) => `<i class="${i < v.guesses ? "on" : ""}"></i>`).join("")}</span>` : `<span class="cg">${v.guesses} guessed · no limit</span>`;
+    return `<div class="clue ${c.team}"><span class="ctag">${TEAM[c.team]} clue</span><span class="cw">${esc(c.word)}</span><span class="cn">${c.n || "∞"}</span>${pips}</div>`;
+  }
+  if (v.phase === "clue") return `<div class="clue wait ${v.turn}"><span class="ctag">${TEAM[v.turn]} clue</span><span class="cw">${v.waiting.includes(ctx.S.me) ? "Your move, spymaster" : `${esc(ctx.nameOf(v.spy[v.turn]))} is thinking…`}</span></div>`;
+  return "";
 }
 function game(ctx) {
   const v = ctx.V();
   const sc = `<span class="rnd red"><small>RED</small>${v.left.red}</span><span class="rnd blue"><small>BLUE</small>${v.left.blue}</span>`;
-  const clue = v.clue ? `<div class="clue ${v.clue.team}"><span class="cw">${esc(v.clue.word)}</span><span class="cn">${v.clue.n || "∞"}</span><span class="muted">${v.guesses} guessed${v.clue.n ? ` · up to ${v.clue.n + 1}` : ""}</span></div>` : "";
-  return `<div id="table" class="turn-${v.turn}">${ctx.topBar(sc)}<div class="scroll">${v.phase === "setup" ? setup(v, ctx) : clue + board(v, ctx) + roster(v, ctx)}</div>${dock(v, ctx)}</div>`;
+  return `<div id="table" class="turn-${v.turn} ph-${v.phase}">${ctx.topBar(sc)}<div class="scroll">${v.phase === "setup" ? setup(v, ctx) : clueSlip(v, ctx) + board(v, ctx) + roster(v, ctx)}</div>${dock(v, ctx)}</div>`;
 }
 function dock(v, ctx) {
   const { S } = ctx, mine = ctx.myTurn(), me = v.players.find(p => p.id === S.me), timer = mine ? ` <span class="tmr big" data-tmr="${S.me}"></span>` : "";
@@ -59,19 +74,19 @@ function dock(v, ctx) {
   } else if (v.phase === "clue") {
     if (mine) {
       status = "Your clue: one word and a number";
-      actions = `<div class="cluebox"><input id="clue" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="One word" value="${esc(ui.word)}">
-        <span class="seg nums">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button aria-pressed="${ui.n === n}" data-act="num" data-n="${n}">${n || "∞"}</button>`).join("")}</span>
-        <button class="btn" data-act="giveclue" ${ui.word.trim() ? "" : "disabled"}>Give clue</button></div>`;
+      actions = `<div class="cluebox"><div class="clrow"><input id="clue" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="One word" aria-label="Clue word" value="${esc(ui.word)}">
+        <button class="btn big" data-act="giveclue" ${ui.word.trim() ? "" : "disabled"}>Give clue</button></div>
+        <span class="seg nums" role="group" aria-label="How many words">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button aria-pressed="${ui.n === n}" data-act="num" data-n="${n}"${n ? "" : ` aria-label="No limit"`}>${n || "∞"}</button>`).join("")}</span></div>`;
     } else status = `${T_} spymaster ${esc(ctx.nameOf(v.spy[v.turn]))} is thinking of a clue…`;
   } else if (v.phase === "guess") {
     const myTeam = v.team[S.me] === v.turn && !me?.spymaster;
     if (myTeam) {
-      status = ui.sel != null ? `Guess “${esc(v.words[ui.sel])}”?` : "Tap a word to mark it — your team sees your marks";
-      actions = `<div class="opts">${ui.sel != null ? `<button class="btn approve" data-act="guess">Guess ${esc(v.words[ui.sel])}</button>` : ""}${v.guesses ? `<button class="btn ghost" data-act="end">End turn</button>` : ""}</div>`;
+      status = ui.sel != null ? `Guess “${esc(v.words[ui.sel])}”?` : v.guesses ? "Tap another word — or end your turn" : "Tap a word to mark it — your team sees your marks";
+      actions = `<div class="opts">${ui.sel != null ? `<button class="btn big approve" data-act="guess">Guess ${esc(v.words[ui.sel])}</button>` : ""}${v.guesses ? `<button class="btn ghost ${ui.sel != null ? "" : "big"}" data-act="end">End turn</button>` : ""}</div>`;
     } else status = `${T_} team is guessing${me?.spymaster && v.team[S.me] === v.turn ? " — no hints!" : ""}`;
   } else { const r = v.result; status = `${TEAM[r.winner]} team wins${r.how === "assassin" ? " — the assassin was found" : "!"}`; actions = `<button class="btn big" data-act="over">Results</button>`; }
   const role = me ? `<span class="myrole ${v.team[S.me]}">${TEAM[v.team[S.me]]} · ${me.spymaster ? "spymaster" : "operative"}</span>` : "";
-  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span>${role}</div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
+  return `<div class="dock ${mine ? "mine" : ""} ${v.team[S.me] || ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span>${role}</div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
 }
 function onAct(a, el, ctx) {
   const v = ctx.V();

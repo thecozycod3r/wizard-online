@@ -10,6 +10,12 @@ const title=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const icon=r=>ART[r]?`<img class="ri" src="art/r-${ART[r]}.webp" alt="${NAME[r]}">`:`<span class="commodity" aria-label="${NAME[r]}">${r==='paper'?'▤':'▧'}</span>`;
 const cost=c=>Object.entries(c).map(([r,n])=>`${n} ${icon(r)} <span>${NAME[r]}</span>`).join(' + ');
 const goodsText=c=>Object.entries(c).map(([r,n])=>`${n} ${NAME[r]}`).join(', ');
+// table pieces: a settler's house token, a gold VP coin, pip dice, the robber pawn
+const house=(color,ch,cls='')=>`<span class="house ${cls}" style="--pc:${color}" aria-hidden="true">${esc(ch)}</span>`;
+const vpCoin=(n,target)=>`<span class="vp" title="${n} of ${target} victory points"><b>${n}</b><small>/${target}</small></span>`;
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=(n,red)=>`<i class="die ${red?'red':''}" aria-label="${n}">${[...Array(9)].map((_,i)=>`<i class="${PIPS[n]?.includes(i)?'on':''}"></i>`).join('')}</i>`;
+const ROBBER=`<svg class="robber" viewBox="0 0 40 56" aria-hidden="true"><defs><radialGradient id="rbg" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#6d7380"/><stop offset=".6" stop-color="#2b2f37"/><stop offset="1" stop-color="#14161b"/></radialGradient></defs><ellipse cx="20" cy="52" rx="15" ry="3.6" fill="rgba(0,0,0,.45)"/><path d="M20 20c-7 0-11 13-13 30h26c-2-17-6-30-13-30z" fill="url(#rbg)"/><circle cx="20" cy="13" r="9" fill="url(#rbg)"/><ellipse cx="17" cy="10" rx="3" ry="2" fill="rgba(255,255,255,.25)"/></svg>`;
 const storage={get(k){try{return localStorage.getItem(k);}catch{return null;}},set(k,v){try{localStorage.setItem(k,v);}catch{}}};
 const world=createWorld(document.getElementById('world'),{quality:storage.get('catan-quality')||undefined,onShip:id=>{const v=T?.V();if(v?.actions.some(o=>o.action.type==='moveShip'&&o.action.id===id))T.room.act({type:'moveShip',id});}});
 const dice=createDice(world);
@@ -66,7 +72,7 @@ function armBoard(v){
 }
 // what the last roll did, for everyone, for the rest of the turn: the board change alone is easy to miss
 function rollLine(v,ctx){const r=v.lastRoll;if(!r||v.phase==='setup')return'';
- const who=id=>id===me(v)?'You':esc(ctx.nameOf(id)),head=`<b class="rolled">🎲 ${r.total}</b>`;
+ const who=id=>id===me(v)?'You':esc(ctx.nameOf(id)),head=`<b class="rolled">${die(r.dice[0],true)}${die(r.dice[1])}<span>${r.total}</span></b>`;
  if(r.pending)return `<div class="rollline">${head}<span>Resources pay out after ${esc(v.task?.title?.toLowerCase()||'this choice')}</span></div>`;
  if(r.total===7)return `<div class="rollline">${head}<span>No production on a 7</span></div>`;
  const parts=Object.entries(r.paid).map(([id,c])=>`<span class="gain ${id===me(v)?'mine':''}">${who(id)} +${Object.entries(c).map(([g,n])=>`${n} ${icon(g)}`).join(' +')}</span>`);
@@ -83,40 +89,55 @@ function showRoll(v,prev){const r=v.lastRoll;if(!r||r.pending||r.id===seenRoll)r
  (rolling||Promise.resolve()).then(()=>{rolling=null;world.glowTiles(r.tiles);const c=r.paid[me(v)];if(!c)return;
   for(const [g,n] of Object.entries(c)){const el=document.querySelector(`.res[data-r="${g}"]`);if(!el)continue;el.classList.remove('gained');void el.offsetWidth;el.classList.add('gained');
    const k=r.tiles.find(k=>E.TERRAIN[v.tiles[k]?.terrain]===g),from=k?world.screenOf(k):null,to=el.getBoundingClientRect();
-   const fly=document.createElement('div');fly.className='payfly';fly.innerHTML=`<b>+${n}</b>`;fly.style.left=(from?from.left:to.left)+'px';fly.style.top=(from?from.top:to.top-60)+'px';document.body.append(fly);
-   fly.animate([{transform:'translate(-50%,-50%) scale(.7)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.2},{transform:`translate(calc(${to.left+to.width/2-(from?from.left:to.left)}px - 50%),calc(${to.top+to.height/2-(from?from.top:to.top-60)}px - 50%)) scale(.8)`,opacity:.9}],{duration:900,easing:'cubic-bezier(.4,0,.3,1)'}).finished.finally(()=>fly.remove());}
+   // the gain pops on the card itself (low on its face), so it never crosses the dock's status line
+   const fly=document.createElement('div');fly.className='payfly';fly.innerHTML=`<b>+${n}</b>`;fly.style.left=(to.left+to.width/2)+'px';fly.style.top=(to.top+to.height*.66)+'px';document.body.append(fly);
+   fly.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-50%) scale(1.1)',opacity:1,offset:.2},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.75},{transform:'translate(-50%,-50%) scale(.9)',opacity:0}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?10:1200,easing:'ease-out'}).finished.finally(()=>fly.remove());}
+
  });
 }
-function rail(v,ctx){return `<div class="rail">${v.players.map((p,i)=>`<div class="pchip ${v.cur===p.id?'turn':''} ${p.id===me(v)?'me':''}" style="--pc:${ctx.SEAT[i]}" data-pid="${p.id}"><span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0])}</span><span class="nm">${esc(p.id===me(v)?'You':p.name)}<span class="sub">${p.cards} cards · ${v.raiders?'⚔ '+p.defence:p.development+' dev'}</span></span><span class="rv">${p.points}<small>/${v.target}</small></span><span class="tmr" data-tmr="${p.id}"></span></div>`).join('')}</div>`;}
-function resources(v){return v.hand?`<div class="resbar">${(v.raiders?E.GOODS:E.RES).map(r=>`<span class="res ${v.hand[r]?'':'zero'}" title="${NAME[r]}" data-r="${r}">${icon(r)}<span class="resource-name">${NAME[r]}</span><b>${v.hand[r]}</b></span>`).join('')}</div>`:'';}
-const button=(label,act,attrs='',disabled=false)=>`<button class="btn small" data-act="${act}" ${attrs} ${disabled?'disabled':''}>${label}</button>`;
+// opponents sit across the table as wooden plaques; you sit at the near edge, in the dock, with your hand
+function leaderOf(v){const top=Math.max(...v.players.map(p=>p.points));const at=v.players.filter(p=>p.points===top);return top>0&&at.length===1?at[0].id:null;}
+function awards(v,pid){return `${v.awards?.route===pid?'<i class="aw" title="Longest road">🛣</i>':''}${v.awards?.army===pid?'<i class="aw" title="Largest army">⚔</i>':''}`;}
+function rail(v,ctx){const lead=leaderOf(v),others=v.players.map((p,i)=>({p,i})).filter(({p})=>!v.hand||p.id!==me(v));
+ return `<div class="rail" style="--n:${others.length}">${others.map(({p,i})=>{const turn=(v.task?.pid||v.cur)===p.id;
+ return `<div class="pchip ${turn?'turn':''}" style="--pc:${ctx.SEAT[i]}" data-pid="${p.id}">${lead===p.id?ctx.CROWN:''}${house(ctx.SEAT[i],p.name[0]?.toUpperCase())}${vpCoin(p.points,v.target)}<span class="nm">${esc(p.name)}</span><span class="sub"><i class="cb" title="${p.cards} cards">${p.cards}</i>${v.raiders?`<span title="Knight strength">⚔${p.defence}</span>`:`<span title="Development cards">${p.development} dev</span>`}${awards(v,p.id)}</span><span class="tmr" data-tmr="${p.id}"></span></div>`;}).join('')}</div>`;}
+const CARDNAME={wood:'wood',brick:'brick',wool:'wool',wheat:'wheat',ore:'ore',paper:'paper',cloth:'cloth',coin:'coin'};
+function resources(v){if(!v.hand)return'';const goods=v.raiders?E.GOODS:E.RES;
+ return `<div class="resbar ${goods.length>5?'many':''}" style="--n:${goods.length}">${goods.map((r,i)=>{const n=v.hand[r]||0;return `<span class="res rc-${CARDNAME[r]} ${n?'':'zero'}" title="${NAME[r]}" data-r="${r}" data-stack="${Math.min(n,3)}" style="--i:${i-(goods.length-1)/2}"><span class="face">${icon(r)}<span class="resource-name">${NAME[r]}</span></span><b>${n}</b></span>`;}).join('')}</div>`;}
+const button=(label,act,attrs='',disabled=false)=>{let cls='';attrs=attrs.replace(/class="([^"]*)"/,(_,c)=>{cls=' '+c;return'';});return `<button class="btn small${cls}" data-act="${act}" ${attrs} ${disabled?'disabled':''}>${label}</button>`;};
 function game(ctx){const v=ctx.V();if(v.legacy)return `<div class="page"><h1>This is a custom-rules save</h1><p>Start a new Catan table to use the official rules. This saved game has not been changed.</p><a class="btn" href="./">New table</a></div>`;
- const info=`<span class="rnd"><small>ROUND ${v.round}</small>${v.players.length>4?(v.paired?'Player 2':'Player 1'):esc(v.cur===me(v)?'Your turn':(v.players.find(p=>p.id===v.cur)?.name||''))}</span>${v.dice?`<span class="dd"><b title="Red die">${v.dice[0]}</b><b>${v.dice[1]}</b></span>`:''}${v.raiders?`<button class="btn ghost small" data-act="sheet" data-k="cities">⚔ ${v.barbarian}/7<span class="bev"> · ${v.event?title(v.event):'Barbarians'}</span></button>`:''}`;
+ const info=`<span class="rnd"><small>ROUND ${v.round}</small>${v.players.length>4?(v.paired?'Player 2':'Player 1'):esc(v.cur===me(v)?'Your turn':(v.players.find(p=>p.id===v.cur)?.name||''))}</span>${v.dice?`<span class="dd" title="Last roll">${die(v.dice[0],true)}${die(v.dice[1])}</span>`:''}${v.raiders?`<button class="btn ghost small" data-act="sheet" data-k="cities">⚔ ${v.barbarian}/7<span class="bev"> · ${v.event?title(v.event):'Barbarians'}</span></button>`:''}`;
  return `<div id="table" class="tide">${ctx.topBar(info)}${rail(v,ctx)}<div class="spacer"></div><div class="cam">${button('⌖','home','aria-label="Recentre board"')}</div>${dock(v,ctx)}</div>`;
 }
-function dock(v,ctx){let status='',controls='';const mine=myTurn(v),name=esc(ctx.nameOf(v.task?.pid||v.cur));
+const tool=(icon,label,act,attrs='',disabled=false)=>`<button class="btn tool" data-act="${act}" ${attrs} ${disabled?'disabled':''}><i aria-hidden="true">${icon}</i><span>${label}</span></button>`;
+function mySeat(v,ctx){const i=v.me;if(!v.hand||i<0)return'';const p=v.players[i];return `<div class="myseat" style="--pc:${ctx.SEAT[i]}">${leaderOf(v)===p.id?ctx.CROWN:''}${house(ctx.SEAT[i],p.name[0]?.toUpperCase())}${vpCoin(p.points,v.target)}<span class="tmr" data-tmr="${p.id}"></span></div>`;}
+function dock(v,ctx){let status='',controls='',kind='';const mine=myTurn(v),name=esc(ctx.nameOf(v.task?.pid||v.cur));
+ const whoTok=()=>{const i=v.players.findIndex(p=>p.id===(v.task?.pid||v.cur));return i>=0&&!mine&&!choosing(v)?house(ctx.SEAT[i],v.players[i].name[0]?.toUpperCase(),'sm'):'';};
  if(v.phase==='setup'){
-  const city=v.raiders&&v.setupStep>=v.players.length;status=mine?(setupVertex?'Choose an adjacent edge':`Place your ${city?'city':'settlement'} on a glowing corner`):`${name} is placing starting pieces`;
-  if(mine&&setupVertex){controls=button('Back','back');if(v.sea)controls+=['road','ship'].map(k=>button(title(k),'setupkind',`data-k="${k}" aria-pressed="${setupKind===k}"`,!v.setup.some(o=>o.v===setupVertex&&o.kind===k))).join('');}
+  const city=v.raiders&&v.setupStep>=v.players.length;status=mine?(setupVertex?'Now choose an adjacent edge':`Place your ${city?'city':'settlement'} on a glowing corner`):`${name} is placing starting pieces`;
+  if(mine&&setupVertex){controls=button('Back','back','class="ghost"');if(v.sea)controls+=['road','ship'].map(k=>button(title(k),'setupkind',`data-k="${k}" aria-pressed="${setupKind===k}"`,!v.setup.some(o=>o.v===setupVertex&&o.kind===k))).join('');}
  }else if(v.phase==='resolve'){
+  const robber=['robber','victim','discard'].includes(v.task.kind);if(robber)kind='robbed';
   status=choosing(v)?`${v.task.title}${v.task.reason?' · '+v.task.reason:''}${v.task.count?' · '+v.task.count+' remaining':''}`:`${name}: ${v.task.title.toLowerCase()}`;
   if(choosing(v)){
    const opts=v.task.options,spatial=opts.some(o=>o.v||o.a||o.k);
    if(v.task.kind==='robber'&&v.sea)controls+=['robber','pirate'].filter(k=>opts.some(o=>o.piece===k)||k==='pirate'&&opts.some(o=>o.value==='pirate:frame')).map(k=>button(title(k),'robbertype',`data-k="${k}" aria-pressed="${robberType===k}"`)).join('');
    const kinds=[...new Set(opts.filter(o=>o.a&&o.kind).map(o=>o.kind))];if(kinds.length>1)controls+=kinds.map(k=>button(title(k),'taskkind',`data-k="${k}"`)).join('');
-   if(spatial){status+=' · tap a glowing spot';controls+=opts.filter(o=>!o.v&&!o.a&&!o.k).map(o=>button(esc(o.label),'choose',`data-value="${esc(o.value)}"`)).join('');controls+=button('List choices','sheet','data-k="choices"');}
+   if(spatial){status+=` · tap a glowing ${opts.some(o=>o.k)?'tile':'spot'}`;controls+=opts.filter(o=>!o.v&&!o.a&&!o.k).map(o=>button(esc(o.label),'choose',`data-value="${esc(o.value)}"`)).join('');controls+=button('List choices','sheet','data-k="choices" class="ghost"');}
    else controls+=`<div class="choice-buttons">${opts.map(o=>button(esc(o.label),'choose',`data-value="${esc(o.value)}"`)).join('')}</div>`;
   }
  }else if(v.phase==='roll'){
-  status=mine?'Your turn — roll the dice':`${name} is rolling`;
-  if(mine)controls=button('🎲 Roll','roll')+button(v.raiders?'Progress cards':'Development cards','sheet','data-k="cards"');
+  status=mine?'Your turn — roll the dice':`${name} is about to roll`;
+  if(mine){kind='rolling';controls=`<button class="btn rollbtn" data-act="roll">${die(5,true)}${die(2)}<span>Roll the dice</span></button>`+tool('🂠',v.raiders?'Progress':'Cards','sheet','data-k="cards"');}
  }else if(v.phase==='act'){
-  status=mine?(mode?.build?`Place ${mode.build}: tap a glowing ${['road','ship'].includes(mode.build)?'edge':'corner'}`:'Build, trade, or play cards — then end your turn'):`${name} is building and trading`;
-  if(mine)controls=mode?.build?button('Cancel','back'):[button('Build','sheet','data-k="build"'),button('Bank','sheet','data-k="bank"'),...(!v.paired?[button('Trade','sheet','data-k="trade"')]:[]),button(v.raiders?'Progress':'Cards','sheet','data-k="cards"'),...(v.raiders?[button('Cities & Knights','sheet','data-k="cities"')]:[]),...(v.sea?[button('Move ship','sheet','data-k="ships"')]:[]),button('End turn →','end')].join('');
- }else if(v.phase==='gameOver'){status=v.result.winners.includes(me(v))?'You win!':`${esc(ctx.nameOf(v.result.winners[0]))} wins`;controls=button('Results','over');}
- const offer=v.offer&&v.offer.from!==me(v)&&v.hand?`<div class="offer"><span>${esc(ctx.nameOf(v.offer.from))} offers ${goodsText(v.offer.give)} for ${goodsText(v.offer.want)}</span>${button(v.offer.yes.includes(me(v))?'Accepted':'Accept','accept','',!E.canPay(v.hand,v.offer.want)||v.offer.yes.includes(me(v)))}${button('Decline','decline')}</div>`:'';
- return `<div class="dock ${mine||choosing(v)?'mine':''}">${offer}${rollLine(v,ctx)}<div class="dockhead"><span class="status">${status}</span></div>${resources(v)}<div class="actions">${controls}</div></div>`;
+  status=mine?(mode?.build?`Place your ${mode.build}: tap a glowing ${['road','ship'].includes(mode.build)?'edge':'corner'}`:'Build, trade or play a card, then end your turn'):`${name} is building and trading`;
+  if(mine){kind=mode?.build?'':(v.raiders||v.sea?'tools many':'tools');controls=mode?.build?button('Cancel','back','class="ghost"'):[tool('🔨','Build','sheet','data-k="build"'),tool('⚖','Bank','sheet','data-k="bank"'),...(!v.paired?[tool('🤝','Trade','sheet','data-k="trade"')]:[]),tool('🂠',v.raiders?'Progress':'Cards','sheet','data-k="cards"'),...(v.raiders?[tool('🏰','Cities','sheet','data-k="cities"')]:[]),...(v.sea?[tool('⛵','Ship','sheet','data-k="ships"')]:[]),`<button class="btn endbtn" data-act="end">End turn <span aria-hidden="true">→</span></button>`].join('');}
+ }else if(v.phase==='gameOver'){const won=v.result.winners.includes(me(v));kind='over';status=won?'You win — the island is yours!':`${esc(ctx.nameOf(v.result.winners[0]))} wins`;controls=`<button class="btn big" data-act="over">🏆 Final scores</button>`;}
+ const offer=v.offer&&v.offer.from!==me(v)&&v.hand?`<div class="offer"><span class="ot"><b>${esc(ctx.nameOf(v.offer.from))}</b> offers <span class="og">${goodsIcons(v.offer.give)}</span> for <span class="og">${goodsIcons(v.offer.want)}</span></span><span class="oa">${button('Decline','decline','class="ghost"')}${button(v.offer.yes.includes(me(v))?'Accepted':'Accept','accept','',!E.canPay(v.hand,v.offer.want)||v.offer.yes.includes(me(v)))}</span></div>`:'';
+ const robberTok=kind==='robbed'?ROBBER:'';
+ return `<div class="dock ${mine||choosing(v)?'mine':''} ${kind}">${offer}${rollLine(v,ctx)}<div class="dockhead">${mySeat(v,ctx)}${robberTok}${whoTok()}<span class="status ${mine||choosing(v)?'you':''}">${status}</span></div>${resources(v)}${controls?`<div class="actions ${kind}">${controls}</div>`:''}</div>`;
 }
+const goodsIcons=c=>Object.entries(c).map(([r,n])=>`<span class="gi">${n}${icon(r)}</span>`).join('');
 function overlay(ctx){const v=ctx.V();if(!sheet||!v||v.legacy)return'';const p=me(v),act=v.phase==='act'&&myTurn(v),wrap=(name,html)=>ctx.sheet(name,`<div class="sheetbody">${html}</div>`);
  if(sheet==='choices')return wrap(v.task.title,`<div class="blist">${v.task.options.map(o=>button(esc(o.label),'choose',`data-value="${esc(o.value)}"`)).join('')}</div>`);
  if(sheet==='build')return wrap('Build',`<div class="blist">${['road','settlement','city',...(v.sea?['ship']:[]),...(v.raiders?['knight','wall']:['development'])].map(k=>{
@@ -165,7 +186,8 @@ function onAct(a,el,ctx,e){const v=ctx.V();switch(a){
  default:return undefined;
 }}
 document.addEventListener('change',e=>{if(e.target.id==='bank-give'){give=e.target.value;T.render();}if(e.target.id==='bank-get'){get=e.target.value;T.render();}});
-function effect(last,v,prev,ctx){if(last.kind==='roll'&&last.dice)rolling=dice.roll(last.dice).catch(()=>{});if(last.barbarian)ctx.toast(last.barbarian.won?'Catan is defended.':'Barbarians win — weakest defenders must downgrade a city.');}
+function effect(last,v,prev,ctx){if(last.kind==='roll'&&last.dice){rolling=dice.roll(last.dice).catch(()=>{});if(last.dice[0]+last.dice[1]===7&&(!v.raiders||v.attacked))rolling.then(()=>ctx.showFx(`<div class="img">${ROBBER}</div><div class="t">Seven!</div><div class="l">${v.task?.kind==='robber'&&v.task.pid===me(v)?'Move the robber':v.task?.kind==='discard'?'Big hands discard half':esc(ctx.nameOf(v.cur))+' moves the robber'}</div>`,1700,'robberfx'));}if(last.barbarian)ctx.toast(last.barbarian.won?'Catan is defended.':'Barbarians win — weakest defenders must downgrade a city.');}
 function scores(ctx){const v=ctx.V();return `<div class="tbl"><table><tr><th>Player</th><th>Buildings</th><th>Longest route</th><th>Victory points</th></tr>${v.players.map(p=>`<tr><td>${esc(p.name)}</td><td>${v.builds.filter(b=>b.pid===p.id).length}</td><td>${v.routeLengths[p.id]||0}${v.awards.route===p.id?' +2 VP':''}</td><td>${p.points}</td></tr>`).join('')}</table></div><p>First to ${v.target} on their own turn wins. Opponents’ development victory points stay hidden until game end.</p>`;}
-function podium(ctx){return scores(ctx);}
+function podium(ctx){const v=ctx.V(),rows=v.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.points-a.p.points);const win=v.result?.winners||[];
+ return `<ol class="podium">${rows.map(({p,i},n)=>`<li class="${win.includes(p.id)?'won':''}" style="--pc:${ctx.SEAT[i]}"><span class="pl">${n+1}</span>${win.includes(p.id)?ctx.CROWN:''}${house(ctx.SEAT[i],p.name[0]?.toUpperCase())}<span class="pn">${esc(p.id===me(v)?'You':p.name)}<small>${v.builds.filter(b=>b.pid===p.id).length} buildings · road ${v.routeLengths[p.id]||0}${awards(v,p.id)}</small></span>${vpCoin(p.points,v.target)}</li>`).join('')}</ol>`;}
 window.__tideW=world;window.__tideT=T;
