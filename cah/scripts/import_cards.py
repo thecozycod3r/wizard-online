@@ -99,6 +99,9 @@ for p in selected:
     p['sourceName']=p['name'];p['sourceGroup']=p['group']
     p['group']='Base edition' if p is selected[0] else 'Major expansions' if p in selected[1:8] else 'Themed packs'
     p['name']='Classic International Edition' if p is selected[0] else p['name'].split(' · ')[0].replace('Cards Against Humanity: ','').replace('Cards Against Humanity : ','')
+# Hand-checked corrections (typos, broken quotes, bracketed picture captions, wrong Pick counts), keyed by card id so ids stay stable.
+for fid,f in json.loads((Path(__file__).parent/'fixes.json').read_text()).items():
+    if fid in curated:curated[fid].update({k:v for k,v in f.items() if k in ('text','pick')})
 result=dict(source='https://docs.google.com/spreadsheets/d/1lsy7lIwBe-DWOi2PALZPf5DgXHx9MEvKfRw1GaWQkzg/edit',imported='2026-11-10',cards=list(curated.values()),packs=selected,curation=config)
 out=Path(__file__).resolve().parents[1]
 (out/'catalog.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')))

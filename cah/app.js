@@ -28,11 +28,13 @@ function fill(prompt,cards){
  return rest?`${html} ${rest}`:html;
 }
 
+// these packs were printed as pictures; without the art their cards don't make sense, so they start switched off
+const NEEDS_PICTURES=new Set(['Design Pack','Picture Card Pack 1','Picture Card Pack 2','Picture Pack 3']);
 const T=startTable({path:'cah',letter:'J',prefix:'cah-',hook:'__cah',engine:E,title:'Cards Against Humanity',min:4,max:12,tutorial:false,
  eyebrow:'Table Night · A party game for horrible people',
  blurb:'One prompt. Several terrible answers. Pick your editions, send the link, and let your friends judge you.',
  note:`${data.cards.length.toLocaleString()} card records · Classic International · 7 expansions · 34 themed packs`,
- defaults:{packs:packs.map(p=>p.id),target:7,timer:120},timers:[[60,'1 min'],[120,'2 min'],[180,'3 min']],rules:RULES,confetti:['#fff','#c9f269','#f3f2ec','#a8e04a'],
+ defaults:{packs:packs.filter(p=>!NEEDS_PICTURES.has(p.name)).map(p=>p.id),target:7,timer:120},timers:[[60,'1 min'],[120,'2 min'],[180,'3 min']],rules:RULES,confetti:['#fff','#c9f269','#f3f2ec','#a8e04a'],
  hero:()=>`<div class="cover-cards" aria-hidden="true"><div class="cover-black">Cards<br>Against<br>Humanity.<small>TABLE NIGHT EDITION</small></div><div class="cover-white">Your friends’<br>questionable<br>sense of humor.<small>● &nbsp; THE WHOLE TABLE WINS. SORT OF.</small></div></div>`,
  lobby,game,scores,podium:ctx=>`<h2>${esc(ctx.plainName(ctx.V().result.winners[0]))} wins.</h2>${scores(ctx)}`,onAct,
  onView:v=>{if(v.round!==ui.round||v.gameId!==ui.gameId){ui.round=v.round;ui.gameId=v.gameId;ui.selected=[];ui.choice=null;}

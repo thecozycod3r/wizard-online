@@ -4,7 +4,7 @@ Online 4–12-player game at `/cah/`, using the existing Table Night room links,
 
 ## Approved card selection
 
-The default deck selects all **42 sets**: Classic International (INTL v2.4, the latest International version marked in the supplied spreadsheet), **7 major expansions**, and **34 themed packs**. There are **3,238 unique cards: 595 prompts and 2,643 responses**.
+The default deck selects **38 of the 42 sets** (Design Pack and the three Picture packs start off: their cards need pictures we don't have): Classic International (INTL v2.4, the latest International version marked in the supplied spreadsheet), **7 major expansions**, and **34 themed packs**. There are **3,238 unique cards: 595 prompts and 2,643 responses**.
 
 The seven expansions are Red Box, Blue Box, Green Box, Absurd Box, Everything Box, Hot Box, and More Cards Against Humanity. One latest listed revision of each product is included. Text repeated between products is deduplicated when those products are combined.
 
