@@ -254,6 +254,54 @@ tr.win td{color:var(--gold-2);font-weight:700}
 #app .sheetbody,#app input,#app #link,#app code{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* no visible scrollbars anywhere (scrolling still works) */ *{scrollbar-width:none} *::-webkit-scrollbar{display:none;width:0;height:0}
 .tutlink{display:block;margin:0 16px 8px;padding:9px 12px;border-radius:10px;background:rgba(230,181,74,.12);border:1px solid rgba(230,181,74,.4);color:var(--gold-2);font-family:var(--num);font-weight:800;text-decoration:none;font-size:14px}
+/* ---------- lobby: a Marvel board at dusk. Scoped to the page holding the invite link.
+   Room code = a wonder board (the Colossus fading into carved stone, gold rule, Cinzel numerals);
+   each player = a city card with a coloured guild banner and a parchment face, in the seven card colours. */
+.page:has(#link){gap:18px;padding-bottom:0}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:6px!important;margin:12px 6px 4px;padding:20px 22px 46px;border-radius:6px;
+  background:linear-gradient(90deg,#10172a 0%,#10172aeb 40%,#10172a66 72%,#10172a10 100%),linear-gradient(0deg,#10172a 0%,#10172a00 40%),url(art/kyros@2x.webp) 72% center/cover no-repeat,#10172a;
+  border:1px solid #6c5a3a;box-shadow:inset 0 0 0 5px #10172a,inset 0 0 0 6px rgba(230,181,74,.55),0 22px 50px rgba(0,0,0,.7);transform:rotate(-1.3deg)}
+.page:has(#link)>.hero .eyebrow{color:var(--gold-2);text-shadow:0 1px 3px #000}
+.page:has(#link)>.hero .title{font-size:clamp(56px,17vw,82px)!important;letter-spacing:.1em!important;line-height:.95;color:#fff4dc;
+  text-shadow:0 2px 0 #6b4a1c,0 0 24px rgba(230,181,74,.5),0 4px 14px #000;border-bottom:2px solid var(--gold);padding-bottom:6px}
+.page:has(#link)>.hero p{text-align:left!important;max-width:30ch;color:#e4dccb!important;font-size:15px!important;line-height:1.35;text-shadow:0 1px 4px #000}
+.page:has(#link)>.hero p b{color:var(--gold-2)}
+.page:has(#link)>.hero::before{content:"I";position:absolute;right:14px;top:14px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
+  font:900 15px/1 var(--display);color:#2a1a05;background:radial-gradient(circle at 35% 30%,var(--gold-2),var(--gold) 60%,#8a6420);box-shadow:0 0 0 2px #10172a,0 0 0 3px var(--gold),0 6px 12px rgba(0,0,0,.6)}
+.page:has(#link)>.hero::after{content:"Seven Marvels · Age I";position:absolute;left:22px;bottom:16px;font:800 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.page:has(#link) .panel{background:linear-gradient(180deg,rgba(28,38,66,.92),rgba(21,29,51,.92));border-color:#34446c}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+/* players: a city card each, banner in one of the seven card colours */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;padding:6px 2px 4px}
+.page:has(#link) .plist li{--band:var(--brown);position:relative;overflow:hidden;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-height:150px;padding:52px 12px 11px;
+  border-radius:8px;background:linear-gradient(180deg,#f4ead2,#e6d6b2);color:#2b2216;border:1px solid #6c5a3a;box-shadow:0 10px 22px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,255,255,.35)}
+.page:has(#link) .plist li::before{content:"";position:absolute;inset:0 0 auto 0;height:40px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.18)),var(--band);border-bottom:2px solid rgba(0,0,0,.35)}
+.page:has(#link) .plist li::after{content:"";position:absolute;right:10px;bottom:10px;width:22px;height:22px;opacity:.16;background:radial-gradient(circle,#6b4a1c 30%,transparent 32%),conic-gradient(from 0deg,#6b4a1c 0 10%,transparent 0 20%,#6b4a1c 0 30%,transparent 0 40%,#6b4a1c 0 50%,transparent 0 60%,#6b4a1c 0 70%,transparent 0 80%,#6b4a1c 0 90%,transparent 0);border-radius:50%}
+.page:has(#link) .plist li:nth-child(7n+2){--band:var(--grey)}.page:has(#link) .plist li:nth-child(7n+3){--band:var(--blue)}.page:has(#link) .plist li:nth-child(7n+4){--band:var(--yellow)}
+.page:has(#link) .plist li:nth-child(7n+5){--band:var(--red)}.page:has(#link) .plist li:nth-child(7n+6){--band:var(--green)}.page:has(#link) .plist li:nth-child(7n){--band:var(--purple)}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.5deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.2deg)}
+.page:has(#link) .plist .av{position:absolute;top:7px;left:10px;z-index:1;width:28px;height:28px;font-size:13px;border:2px solid #fff6e0;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.page:has(#link) .plist li>span[style*="flex"]{flex:none!important;width:100%;overflow-wrap:anywhere;font:800 18px/1.1 var(--display);color:#2b2216}
+.page:has(#link) .plist li .muted{font:italic 500 13px var(--body);color:#7a6a50}
+.page:has(#link) .plist .badge{display:inline-block;margin-top:5px;vertical-align:2px;background:#1b2440;color:var(--gold-2)}
+.page:has(#link) .plist .dot{position:absolute;top:15px;right:12px;z-index:1;width:10px;height:10px;box-shadow:0 0 0 2px #fff6e0,0 0 10px var(--good)}.page:has(#link) .plist .dot.off{box-shadow:0 0 0 2px #fff6e0}
+.page:has(#link) .plist .btn.ghost{min-height:0;padding:2px 0;border:0;background:none;color:#7a6a50;font-size:12px;text-decoration:underline;text-underline-offset:2px;margin-top:auto}
+/* the empty seats still to fill */
+.page:has(#link) .plist+p{border:2px dashed #3c4b75;border-radius:8px;padding:16px;text-align:center;font:800 14px var(--display);letter-spacing:.04em;color:var(--dim)!important;background:rgba(0,0,0,.18)}
+/* "This table" as a carved inscription */
+.page:has(#link) .setup{gap:0;margin:0}.page:has(#link) .setup dd{padding-left:14px!important}
+.page:has(#link) .setup dt,.page:has(#link) .setup dd{padding:7px 0;border-bottom:1px solid rgba(230,181,74,.16)}
+.page:has(#link) .setup dd{color:var(--gold-2);text-align:right}
+.page:has(#link) .panel>.row{flex-wrap:nowrap;gap:8px}
+.page:has(#link) .seg{flex:none;border-color:#6c5a3a;background:rgba(0,0,0,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.page:has(#link) .seg button{padding:8px 11px;white-space:nowrap}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-2),var(--gold));box-shadow:inset 0 -2px 0 #7c5a1d}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;flex-wrap:nowrap;margin-top:-6px;padding:24px 4px max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(14,20,36,0),rgba(14,20,36,.88) 40%)}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font:900 17px var(--display);letter-spacing:.1em;text-transform:uppercase}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:54px;padding:0 18px;background:rgba(14,20,36,.92)}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font:800 15px var(--display)}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#262f4b;color:#8890a8;box-shadow:inset 0 0 0 1px #3c4b75,0 3px 0 #10172a}
 </style>
 </head>
 <body>

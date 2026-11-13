@@ -131,6 +131,49 @@ body[data-mode="landing"] .page,body[data-mode="join"] .page,body[data-mode="lob
 
 .dd b:first-child{background:#a73535;color:#fff}.resource-name{font-size:10px}.commodity{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;background:#e5d4a9;color:#3b362c;border-radius:4px;font-size:22px}
 .choice-buttons{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto;width:100%}.actions{flex-wrap:wrap}.bank-stock{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.sheetbody label{display:flex;gap:12px;align-items:center;margin:12px 0}.sheetbody select{padding:10px;border-radius:8px;background:#173449;color:var(--ink);border:1px solid var(--line);min-width:180px}.knight-row{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bc{flex-wrap:wrap}.bc span{font-size:12px}.bitem .bd{white-space:normal}.res{gap:4px}.tgrid .step .btn{padding:4px 9px;min-height:32px}
+/* ---------- lobby: the room code is a sealed parchment charter, every settler is a wooden plank with their settlement piece. Scoped to the page holding the invite link. */
+.page:has(#link){gap:18px;padding-bottom:0;overflow-x:hidden}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:6px!important;margin:12px 12px 8px;padding:22px 22px 52px;border-radius:6px;transform:rotate(-1.4deg);color:#3a2612;
+  background:radial-gradient(120% 90% at 30% 20%,rgba(255,250,232,.65),transparent 60%),radial-gradient(90% 70% at 100% 100%,rgba(150,105,45,.35),transparent 70%),linear-gradient(170deg,#f4e7c6,#e2cb98 60%,#d3b57a);
+  box-shadow:inset 0 0 0 1px rgba(120,80,30,.35),inset 0 0 34px rgba(120,75,25,.35),0 24px 50px rgba(0,0,0,.6)}
+.page:has(#link)>.hero .eyebrow{color:#8a2b1e;letter-spacing:.24em}
+.page:has(#link)>.hero .title{font:800 clamp(56px,18vw,84px)/1 var(--display)!important;letter-spacing:.08em!important;color:#2e1c0b;text-shadow:0 1px 0 rgba(255,248,225,.7);padding-bottom:8px;border-bottom:2px solid rgba(90,55,20,.45);width:100%}
+.page:has(#link)>.hero p{text-align:left!important;color:#5a4528!important;font-weight:600!important;font-size:14.5px!important;line-height:1.4;max-width:440px}
+.page:has(#link)>.hero p b{color:#2a1a08}
+.page:has(#link)>.hero::after{content:"Catan · Charter of the Isle";position:absolute;left:22px;bottom:22px;font:italic 700 13px/1 var(--display);color:#6a4a22}
+.page:has(#link)>.hero::before{content:"C";position:absolute;right:16px;bottom:12px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font:800 24px/1 var(--display);color:rgba(255,215,200,.75);transform:rotate(12deg);
+  background:radial-gradient(circle at 38% 34%,#d6463a,#9e1f17 55%,#6e120c);box-shadow:inset 0 0 0 5px rgba(120,20,14,.85),inset 0 0 0 7px rgba(230,110,95,.35),0 4px 10px rgba(60,10,5,.55);text-shadow:0 -1px 0 rgba(0,0,0,.4)}
+.page:has(#link)>.panel>.eyebrow{font-family:var(--display);font-weight:800;letter-spacing:.18em}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+/* players: one wooden plank + settlement piece per settler */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:14px;padding:4px 2px}
+.page:has(#link) .plist li{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:112px;padding:12px 12px 11px;border-radius:10px;color:#fbf3df;
+  background:linear-gradient(180deg,rgba(40,22,8,.15),rgba(30,16,6,.55)),url("art/tex-table.webp") center/220% auto;
+  border:1px solid rgba(255,220,160,.18);box-shadow:inset 0 1px 0 rgba(255,230,190,.25),inset 0 -3px 0 rgba(0,0,0,.25),0 12px 22px rgba(0,0,0,.55);font:800 18px/1.15 var(--num)}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.5deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.2deg)}
+.page:has(#link) .plist li>span[style*="flex"]{overflow-wrap:anywhere;width:100%;flex:none!important;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.page:has(#link) .plist li .muted{color:#e3cfa8;font-size:13px;font-weight:600;text-shadow:none}
+.page:has(#link) .plist .av{width:30px;height:32px;border-radius:0;font-size:13px;padding-top:7px;clip-path:polygon(50% 0,100% 38%,100% 100%,0 100%,0 38%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+.page:has(#link) .plist .dot{position:absolute;top:14px;right:12px;width:10px;height:10px;background:#7fe8a8;box-shadow:0 0 0 3px rgba(40,22,8,.7),0 0 9px #7fe8a8}
+.page:has(#link) .plist .dot.off{background:#8b8b8b;box-shadow:0 0 0 3px rgba(40,22,8,.7)}
+.page:has(#link) .plist .badge{display:inline-block;background:linear-gradient(180deg,#ffe2a0,#e9a63a);color:#2a1a04;vertical-align:2px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.page:has(#link) .plist .btn.ghost{color:#e3cfa8;border:0;min-height:0;padding:2px 0;font:700 12px var(--num);text-decoration:underline;text-underline-offset:2px;align-self:flex-start;background:transparent;box-shadow:none}
+.page:has(#link) .plist+p{border:2px dashed rgba(242,193,78,.35);border-radius:10px;padding:16px;text-align:center;font:700 15px var(--num);color:var(--dim)!important;background:rgba(0,0,0,.18)}
+/* this game: expansion toggles sit on their own little rows */
+.page:has(#link) .panel>.row:has(.seg){justify-content:space-between;flex-wrap:nowrap;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.page:has(#link) .panel>.row:has(.seg)>span:first-child{min-width:0;font-weight:700;line-height:1.2}
+.page:has(#link) .panel>.row:has(.seg)>span:first-child small{display:block;font-size:12.5px;margin-top:2px}
+.page:has(#link) .panel>p{margin:0}
+.page:has(#link) .seg{flex:none;border-color:rgba(242,193,78,.4);background:rgba(0,0,0,.25)}
+.page:has(#link) .seg button{padding:8px 13px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#ffe2a0,#e9a63a);color:#2a1a04}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;padding:24px 2px max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(8,20,28,0),rgba(8,20,28,.96) 36%);flex-wrap:nowrap}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:17px}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#3b3a2e;color:#a59d7e;box-shadow:inset 0 0 0 1px rgba(242,193,78,.25)}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:54px;padding:0 18px}
+.page:has(#link)>.err:empty{display:none}
 @media(max-width:400px){.bar .dd{display:none}}@media(max-width:600px){.bev{display:none}[data-k=cities]{white-space:nowrap;padding:4px 8px;min-width:0}.resource-name{display:none}.resbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;overflow:visible}.resbar .res{justify-content:center;padding:3px 6px 3px 3px}.actions>.btn{font-size:12px;padding:7px 10px}.choice-buttons{max-height:150px}.dock .status{font-size:13px}}
 </style>
 </head>

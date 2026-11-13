@@ -272,6 +272,54 @@ td:first-child,th:first-child{text-align:left}
 #app .sheetbody,#app input,#app #link,#app code{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* no visible scrollbars anywhere (scrolling still works) */ *{scrollbar-width:none} *::-webkit-scrollbar{display:none;width:0;height:0}
 .tutlink{display:block;margin:0 16px 8px;padding:9px 12px;border-radius:10px;background:rgba(217,167,74,.12);border:1px solid rgba(217,167,74,.4);color:var(--brass-2);font-family:var(--num);font-weight:800;text-decoration:none;font-size:14px}
+/* ---------- lobby: a noble's table. Scoped to the page holding the invite link.
+   Room code = a noble tile (portrait fading into dark wood, gold token pinned to the corner);
+   each player = a face-up mine card with its own ore art. */
+.page:has(#link){gap:18px;padding-bottom:0}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:6px!important;margin:14px 6px 4px;padding:20px 22px 46px;border-radius:14px;
+  background:linear-gradient(90deg,#1b110a 0%,#1b110ae6 46%,#1b110a40 78%,#1b110a00 100%),url(art/nob06@2x.webp) right center/auto 100% no-repeat,#1b110a;
+  border:2px solid #7b5a33;box-shadow:inset 0 0 0 4px #1b110a,inset 0 0 0 5px rgba(217,167,74,.45),0 22px 50px rgba(0,0,0,.7);transform:rotate(-1.4deg)}
+.page:has(#link)>.hero .eyebrow{color:var(--brass-2);text-shadow:0 1px 3px #000}
+.page:has(#link)>.hero .title{font-size:clamp(60px,19vw,88px)!important;letter-spacing:.08em!important;line-height:.9;color:#fff3da;text-shadow:0 2px 0 #6b4a1c,0 0 26px rgba(217,167,74,.55),0 4px 14px #000;
+  border-bottom:3px solid var(--brass);padding-bottom:4px}
+.page:has(#link)>.hero p{text-align:left!important;max-width:30ch;color:#e3d2b8!important;font-size:15px!important;line-height:1.35;text-shadow:0 1px 4px #000}
+.page:has(#link)>.hero p b{color:var(--brass-2)}
+.page:has(#link)>.hero::before{content:"";position:absolute;right:-12px;top:-16px;width:62px;height:62px;border-radius:50%;background:url(art/tok-gold.webp) center/122% no-repeat;
+  box-shadow:0 8px 16px rgba(0,0,0,.65),0 0 0 2px #2a1a05;transform:rotate(14deg)}
+.page:has(#link)>.hero::after{content:"Splendor · Room";position:absolute;left:22px;bottom:16px;font:400 15px/1 var(--display);letter-spacing:.06em;color:var(--brass)}
+.page:has(#link) .panel{background:linear-gradient(180deg,rgba(48,32,21,.9),rgba(36,24,16,.9));border-color:#5a3e26}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+/* players: a face-up mine card each, ore art across the top */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;padding:6px 2px 4px}
+.page:has(#link) .plist li{--art:url(art/sil11.webp);position:relative;overflow:hidden;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;min-height:172px;padding:10px 11px 10px;
+  border-radius:10px;background:#21160f;border:1px solid #6b4b2e;box-shadow:0 10px 22px rgba(0,0,0,.6),inset 0 0 0 1px rgba(243,212,138,.08)}
+.page:has(#link) .plist li::before{content:"";position:absolute;inset:0 0 auto 0;height:62%;background:var(--art) center/cover;z-index:0}
+.page:has(#link) .plist li::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 34%,#21160f 64%);z-index:0}
+.page:has(#link) .plist li>*{position:relative;z-index:1}
+.page:has(#link) .plist li:nth-child(6n+2){--art:url(art/cob11.webp)}.page:has(#link) .plist li:nth-child(6n+3){--art:url(art/mal11.webp)}
+.page:has(#link) .plist li:nth-child(6n+4){--art:url(art/cin11.webp)}.page:has(#link) .plist li:nth-child(6n+5){--art:url(art/iro11.webp)}.page:has(#link) .plist li:nth-child(6n){--art:url(art/nob01.webp)}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.5deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.2deg)}
+.page:has(#link) .plist .av{position:absolute;top:9px;left:9px;width:30px;height:30px;font-size:14px;border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 6px #000}
+.page:has(#link) .plist li>span[style*="flex"]{flex:none!important;width:100%;overflow-wrap:anywhere;font:400 21px/1.05 var(--display);color:#fff3da;text-shadow:0 1px 3px #000}
+.page:has(#link) .plist li .muted{font:500 13px var(--body);font-style:italic;color:var(--dim)}
+.page:has(#link) .plist .badge{display:inline-block;margin-top:4px;vertical-align:2px;font-size:9.5px;box-shadow:0 1px 0 #7c5a1d}
+.page:has(#link) .plist .dot{position:absolute;top:12px;right:11px;width:10px;height:10px;box-shadow:0 0 0 2px #1b110a,0 0 10px var(--good)}.page:has(#link) .plist .dot.off{box-shadow:0 0 0 2px #1b110a}
+.page:has(#link) .plist .btn.ghost{min-height:0;padding:2px 0;border:0;background:none;font-size:12px;color:var(--dim);text-decoration:underline;text-underline-offset:2px}
+/* the empty seat still to fill */
+.page:has(#link) .plist+p{border:2px dashed #5a3e26;border-radius:10px;padding:16px;text-align:center;font:400 17px var(--display);color:var(--dim)!important;background:rgba(0,0,0,.18)}
+/* "This table" reads like a merchant's ledger */
+.page:has(#link) .setup{gap:0;margin:0}.page:has(#link) .setup dd{padding-left:14px!important}
+.page:has(#link) .setup dt,.page:has(#link) .setup dd{padding:7px 0;border-bottom:1px dashed rgba(217,167,74,.22)}
+.page:has(#link) .setup dd{color:var(--brass-2);text-align:right}
+.page:has(#link) .seg{border-color:#7b5a33;background:rgba(0,0,0,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.page:has(#link) .seg button{padding:8px 13px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--brass-2),var(--brass));box-shadow:inset 0 -2px 0 #7c5a1d}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;flex-wrap:nowrap;margin-top:-6px;padding:24px 4px max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(20,13,9,0),var(--bg) 38%)}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:18px;font-family:var(--display);font-weight:400;letter-spacing:.06em}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:54px;padding:0 18px;background:rgba(20,13,9,.9)}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-family:var(--display);font-size:17px}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#3d2c1d;color:#9b8466;box-shadow:inset 0 0 0 1px #5a3e26,0 3px 0 #22170f}
 </style>
 </head>
 <body>

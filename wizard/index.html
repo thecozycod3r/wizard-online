@@ -321,6 +321,50 @@ td:first-child,th:first-child{text-align:left}
 #app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app .sheetbody,#app input,#app #link,#app code{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* no visible scrollbars anywhere (scrolling still works) */ *{scrollbar-width:none} *::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* ---------- lobby: the room code is a gilded Wizard card laid on the table, every player a little tarot card. Scoped to the page holding the invite link. */
+.page:has(#link){gap:18px;padding-bottom:0}
+.page:has(#link)>*{flex-shrink:0}
+.page:has(#link)>.hero{position:relative;flex:none;align-items:flex-start;text-align:left;gap:4px!important;margin:12px 8px 4px;padding:24px 24px 50px;overflow:hidden;border-radius:14px;transform:rotate(-1.3deg);
+  background:linear-gradient(90deg,#0b1233 0%,#0b1233 46%,rgba(11,18,51,.55) 72%,rgba(11,18,51,.2) 100%),url("cards/card-back@2x.webp") right -40px center/62% auto no-repeat,#0b1233;
+  box-shadow:inset 0 0 0 1px var(--gold-dim),inset 0 0 0 6px #0b1233,inset 0 0 0 7px rgba(227,195,117,.55),0 0 40px rgba(227,195,117,.12),0 24px 50px rgba(0,0,0,.7)}
+.page:has(#link)>.hero .eyebrow{color:var(--gold);letter-spacing:.32em;font-weight:700}
+.page:has(#link)>.hero .title{font-size:clamp(58px,18vw,88px)!important;letter-spacing:.08em!important;line-height:1!important;margin:4px 0 8px!important;color:#f6e7bf;
+  text-shadow:0 0 24px rgba(227,195,117,.45),0 2px 0 #6e5622;padding-bottom:8px;border-bottom:1px solid rgba(227,195,117,.5)}
+.page:has(#link)>.hero p{text-align:left!important;color:#cfc6ae!important;font-size:15.5px!important;max-width:30ch}
+.page:has(#link)>.hero p b{color:var(--ink)}
+.page:has(#link)>.hero::before{content:"✦  W  ✦";position:absolute;top:16px;right:22px;font:700 13px/1 var(--caps);letter-spacing:.2em;color:var(--gold);text-shadow:0 0 10px rgba(0,0,0,.9)}
+.page:has(#link)>.hero::after{content:"Wizard · the table";position:absolute;left:24px;bottom:18px;font:700 14px/1 var(--display);letter-spacing:.06em;color:var(--gold-dim)}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0}.share .btn{flex:none}
+/* players: one tarot card per seat */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px;padding:6px 2px}
+.page:has(#link) .plist li{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px;min-height:158px;padding:28px 8px 12px;border-radius:11px;
+  background:radial-gradient(120% 80% at 50% 0%,#1d2a66 0%,#111a44 55%,#0a1030 100%);
+  box-shadow:inset 0 0 0 1px var(--gold-dim),inset 0 0 0 4px #0d1438,inset 0 0 0 5px rgba(227,195,117,.4),0 12px 24px rgba(0,0,0,.55)}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.8deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.5deg)}
+.page:has(#link) .plist li::before{content:"✦";position:absolute;top:9px;left:0;right:0;font-size:12px;line-height:1;color:var(--gold);opacity:.85}
+.page:has(#link) .plist .av{width:44px;height:44px;font-size:19px;box-shadow:0 0 0 2px #0d1438,0 0 0 3px var(--gold),0 0 18px rgba(227,195,117,.35)}
+.page:has(#link) .plist li>span[style*="flex"]{flex:none!important;width:100%;overflow-wrap:break-word;font:700 15.5px/1.2 var(--caps);letter-spacing:.01em;color:var(--ink)}
+.page:has(#link) .plist li .muted{display:block;font:italic 400 14px/1.3 var(--body);letter-spacing:0;color:var(--ink-dim)}
+.page:has(#link) .plist .badge{display:table;margin:7px auto 0}
+.page:has(#link) .plist .dot{position:absolute;top:11px;right:11px;width:8px;height:8px;box-shadow:0 0 0 2px #111a44,0 0 8px var(--ok)}
+.page:has(#link) .plist .dot.off{box-shadow:0 0 0 2px #111a44}
+.page:has(#link) .plist .btn.ghost{margin-top:auto;min-height:0;padding:2px 0;border:0;background:transparent;box-shadow:none;color:var(--gold-dim);font:italic 400 14px var(--body);letter-spacing:0;text-decoration:underline;text-underline-offset:3px}
+.page:has(#link) .plist+p{border:1.5px dashed rgba(227,195,117,.35);border-radius:11px;padding:16px;text-align:center;font:italic 400 17px var(--body);color:var(--ink-dim)!important}
+/* settings */
+.page:has(#link) .chipbtn{background:rgba(8,11,28,.4)}
+.page:has(#link) .chipbtn[aria-pressed="true"]{border-color:rgba(227,195,117,.6);background:linear-gradient(180deg,rgba(227,195,117,.12),rgba(227,195,117,.03))}
+.page:has(#link) .chipbtn img{box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.page:has(#link) .seg{border-color:rgba(227,195,117,.4);background:rgba(8,11,28,.4)}
+.page:has(#link) .seg button{padding:8px 13px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#f0d48d,#c9a24a);color:#1b1505;font-weight:700}
+.page:has(#link) #rounds{border-color:rgba(227,195,117,.4)!important}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="guide"]){position:sticky;bottom:0;z-index:5;flex-wrap:nowrap;margin:0;padding:24px 4px max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(8,11,28,0),#080b1c 40%)}
+.page:has(#link)>.row:has([data-act="guide"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:17px;letter-spacing:.14em}
+.page:has(#link)>.row:has([data-act="guide"]) .btn[data-act="guide"]{min-height:54px;padding-inline:18px}
+.page:has(#link)>.row:has([data-act="guide"])>.muted{flex:1;text-align:center;font-style:italic}
+.page:has(#link)>.row:has([data-act="guide"]) .btn[data-act="start"][disabled]{opacity:1;background:linear-gradient(180deg,#3a3523,#2b2719);color:rgba(240,232,212,.45);box-shadow:inset 0 0 0 1px rgba(227,195,117,.25)}
 </style>
 </head>
 <body>

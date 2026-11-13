@@ -50,6 +50,44 @@
 .reveal-r details{font-size:13px;color:var(--dim);margin-top:4px}
 .pts{font-weight:800;color:var(--gold-2)}
 .hist .h{flex-direction:row;align-items:center;gap:10px}
+/* ---------- lobby: the briefing. Room code is typed on a manila case file with a TOP SECRET stamp; each player is an agent's index card. Scoped to the page holding the invite link. */
+.page:has(#link){gap:18px;padding-bottom:0;overflow-x:hidden;counter-reset:agent}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:4px!important;margin:30px 6px 6px;padding:20px 22px 22px;border-radius:4px 12px 12px 12px;color:#2b2214;
+  background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(170deg,#e6cf98 0%,#d6b878 60%,#c7a564 100%);
+  box-shadow:inset 0 0 0 1px rgba(80,55,20,.35),inset 0 -14px 26px rgba(120,80,20,.18),0 24px 48px rgba(0,0,0,.7);transform:rotate(-1.3deg)}
+.page:has(#link)>.hero::before{content:"CASE FILE";position:absolute;left:0;top:-24px;height:25px;padding:0 18px 0 14px;display:flex;align-items:center;border-radius:8px 14px 0 0;
+  font:400 12px/1 var(--display);letter-spacing:.14em;color:#4a3a1e;background:linear-gradient(180deg,#ead6a4,#e6cf98);box-shadow:inset 1px 1px 0 rgba(80,55,20,.3),inset -1px 0 0 rgba(80,55,20,.3)}
+.page:has(#link)>.hero::after{content:"TOP SECRET";position:absolute;right:16px;top:18px;padding:5px 9px 3px;border:3px solid rgba(178,34,34,.78);border-radius:5px;
+  font:400 15px/1 var(--display);letter-spacing:.12em;color:rgba(178,34,34,.82);transform:rotate(9deg);mix-blend-mode:multiply}
+.page:has(#link)>.hero .eyebrow{color:#6b5328;font-family:var(--display);font-weight:400;letter-spacing:.16em}
+.page:has(#link)>.hero .title{font:400 clamp(58px,18vw,86px)/1 var(--display)!important;letter-spacing:.12em!important;margin:2px 0 4px!important;color:#1d1810;text-shadow:1px 1px 0 rgba(0,0,0,.18)}
+.page:has(#link)>.hero p{text-align:left!important;font:500 14.5px/1.4 var(--body)!important;color:#4f3f24!important;max-width:430px;padding-top:10px;border-top:1.5px dashed rgba(80,55,20,.4)}
+.page:has(#link)>.hero p b{color:#1d1810}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+/* players: one agent index card each */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:12px;padding:6px 2px 2px}
+.page:has(#link) .plist li{counter-increment:agent;position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:116px;padding:30px 12px 10px;border-radius:4px;color:#22201a;
+  background:linear-gradient(#f2ecdc 0 22px,transparent 22px),repeating-linear-gradient(180deg,#f2ecdc 0 21px,#b9cfd6 21px 22px),#f2ecdc;
+  box-shadow:inset 0 22px 0 -20px #d9534f,0 10px 22px rgba(0,0,0,.55);font:400 18px/1.15 var(--display)}
+.page:has(#link) .plist li::before{content:"AGENT 00" counter(agent);position:absolute;left:12px;top:8px;font:800 10px/1 var(--body);letter-spacing:.16em;color:#9a8f78}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.6deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.4deg)}
+.page:has(#link) .plist li>span[style*="flex"]{flex:none!important;width:100%;overflow-wrap:break-word}
+.page:has(#link) .plist li .muted{color:#857a64;font-size:14px}
+.page:has(#link) .plist .av{width:30px;height:30px;border-radius:4px;font:400 16px/1 var(--display);color:#1d1810;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.35);filter:saturate(.75)}
+.page:has(#link) .plist .dot{position:absolute;top:8px;right:10px;width:8px;height:8px;background:#2fa36b;box-shadow:0 0 0 2px #f2ecdc}.page:has(#link) .plist .dot.off{background:#b5ad9b}
+.page:has(#link) .plist .badge{display:inline-block;font:400 11px/1 var(--display);letter-spacing:.12em;padding:3px 5px 2px;border-radius:3px;border:2px solid #b22222;background:transparent;color:#b22222;transform:rotate(-4deg);vertical-align:2px}
+.page:has(#link) .plist .btn.ghost{margin-top:auto;min-height:0;padding:2px 0;border:0;background:transparent;color:#8d826b;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.page:has(#link) .plist+p{border:2px dashed rgba(255,179,71,.35);border-radius:6px;padding:16px;text-align:center;font:400 15px var(--display);letter-spacing:.04em;color:var(--dim)!important;background:rgba(0,0,0,.18)}
+/* settings: amber segment buttons */
+.page:has(#link) .seg{border-color:rgba(255,179,71,.38);background:rgba(0,0,0,.25)}
+.page:has(#link) .seg button{padding:7px 12px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2b1a05;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;margin:0;padding:24px 0 max(14px,env(safe-area-inset-bottom));flex-wrap:nowrap;background:linear-gradient(to bottom,rgba(6,16,21,0),rgba(6,16,21,.96) 38%)}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:18px;font-family:var(--display);font-weight:400;letter-spacing:.08em}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+.page:has(#link)>.err:empty{display:none}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#16323b;color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 </head>
 <body>

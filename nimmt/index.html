@@ -59,6 +59,41 @@
 @keyframes flipin{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
 .hist{display:flex;flex-direction:column;gap:10px} .hist .h{background:var(--bg2);border-radius:12px;padding:10px 12px;display:flex}
 .hist .h .crown{width:24px;height:18px}
+/* ---------- lobby: the room code is a 55 card (five red bull heads), every player is a numbered card from the deck. Scoped to the page holding the invite link. */
+.page:has(#link){--heads:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 17'%3E%3Cg transform='translate(0)'%3E%3Cpath d='M3 4 Q1 1 4 1 Q5 3 7 4 Q10 3 13 4 Q15 3 16 1 Q19 1 17 4 Q19 6 17 9 Q16 15 10 16 Q4 15 3 9 Q1 6 3 4 Z' fill='%23ff6b5e' stroke='%231b1730' stroke-width='1'/%3E%3Ccircle cx='7.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Ccircle cx='12.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Cellipse cx='10' cy='12.5' rx='3' ry='1.8' fill='%231b1730' opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(22)'%3E%3Cpath d='M3 4 Q1 1 4 1 Q5 3 7 4 Q10 3 13 4 Q15 3 16 1 Q19 1 17 4 Q19 6 17 9 Q16 15 10 16 Q4 15 3 9 Q1 6 3 4 Z' fill='%23ff6b5e' stroke='%231b1730' stroke-width='1'/%3E%3Ccircle cx='7.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Ccircle cx='12.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Cellipse cx='10' cy='12.5' rx='3' ry='1.8' fill='%231b1730' opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(44)'%3E%3Cpath d='M3 4 Q1 1 4 1 Q5 3 7 4 Q10 3 13 4 Q15 3 16 1 Q19 1 17 4 Q19 6 17 9 Q16 15 10 16 Q4 15 3 9 Q1 6 3 4 Z' fill='%23ff6b5e' stroke='%231b1730' stroke-width='1'/%3E%3Ccircle cx='7.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Ccircle cx='12.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Cellipse cx='10' cy='12.5' rx='3' ry='1.8' fill='%231b1730' opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(66)'%3E%3Cpath d='M3 4 Q1 1 4 1 Q5 3 7 4 Q10 3 13 4 Q15 3 16 1 Q19 1 17 4 Q19 6 17 9 Q16 15 10 16 Q4 15 3 9 Q1 6 3 4 Z' fill='%23ff6b5e' stroke='%231b1730' stroke-width='1'/%3E%3Ccircle cx='7.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Ccircle cx='12.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Cellipse cx='10' cy='12.5' rx='3' ry='1.8' fill='%231b1730' opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(88)'%3E%3Cpath d='M3 4 Q1 1 4 1 Q5 3 7 4 Q10 3 13 4 Q15 3 16 1 Q19 1 17 4 Q19 6 17 9 Q16 15 10 16 Q4 15 3 9 Q1 6 3 4 Z' fill='%23ff6b5e' stroke='%231b1730' stroke-width='1'/%3E%3Ccircle cx='7.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Ccircle cx='12.5' cy='8' r='1.2' fill='%231b1730'/%3E%3Cellipse cx='10' cy='12.5' rx='3' ry='1.8' fill='%231b1730' opacity='.55'/%3E%3C/g%3E%3C/svg%3E");--head:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 17'%3E%3Cpath d='M3 4 Q1 1 4 1 Q5 3 7 4 Q10 3 13 4 Q15 3 16 1 Q19 1 17 4 Q19 6 17 9 Q16 15 10 16 Q4 15 3 9 Q1 6 3 4 Z'/%3E%3C/svg%3E");gap:18px;padding-bottom:0;counter-reset:seat}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:8px!important;background:var(--heads) right 18px top 18px/96px auto no-repeat,#fbf8f1;color:#1b1730;border:4px solid #ff6b5e;border-radius:18px;padding:20px 18px 44px;margin:8px 6px 6px;transform:rotate(-1.6deg);box-shadow:0 0 0 1px rgba(0,0,0,.25),0 24px 50px rgba(0,0,0,.65)}
+.page:has(#link)>.hero .eyebrow{color:#c2412f;font-size:11px;letter-spacing:.2em}
+.page:has(#link)>.hero .title{align-self:stretch;font:800 clamp(56px,18vw,84px)/1 var(--display)!important;letter-spacing:.08em!important;color:#1b1730;text-shadow:none;background:rgba(255,107,94,.2);border-radius:12px;padding:12px 14px 10px;margin:4px 0 2px!important}
+.page:has(#link)>.hero p{text-align:left!important;color:#5a4640!important;font-weight:600;font-size:14px!important;line-height:1.38;max-width:440px}
+.page:has(#link)>.hero p b{color:#1b1730}
+.page:has(#link)>.hero::before{content:"6 nimmt!";position:absolute;left:18px;bottom:15px;font:800 13px/1 var(--display);letter-spacing:-.01em;color:#1b1730}
+.page:has(#link)>.hero::after{content:"55";position:absolute;right:18px;bottom:13px;font:800 15px/1 var(--display);color:#1b1730}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+/* players: one numbered card each, the border in that card's bull colour */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px 12px;padding:6px 2px 2px}
+.page:has(#link) .plist li{--c:#ff6b5e;counter-increment:seat;position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:118px;padding:12px 12px 30px;background:linear-gradient(to top,color-mix(in srgb,var(--c) 22%,#fbf8f1) 0 34%,#fbf8f1 34%);color:#1b1730;border:3px solid var(--c);border-radius:12px;box-shadow:0 10px 22px rgba(0,0,0,.5);font:800 18px/1.1 var(--display);letter-spacing:-.02em}
+.page:has(#link) .plist li:nth-child(5n+2){--c:#6fd3ff}.page:has(#link) .plist li:nth-child(5n+3){--c:#ffd34d}.page:has(#link) .plist li:nth-child(5n+4){--c:#c9b8ff}.page:has(#link) .plist li:nth-child(5n){--c:#ff3dc8}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.8deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.4deg)}
+.page:has(#link) .plist li::before{content:counter(seat);position:absolute;left:12px;bottom:8px;font:800 14px/1 var(--display);color:#1b1730}
+.page:has(#link) .plist li::after{content:"";position:absolute;right:12px;bottom:9px;width:18px;height:15px;background:var(--c);-webkit-mask:var(--head) center/contain no-repeat;mask:var(--head) center/contain no-repeat;filter:drop-shadow(0 0 .5px #1b1730)}
+.page:has(#link) .plist li>span[style*="flex"]{overflow-wrap:anywhere;width:100%;flex:none!important}
+.page:has(#link) .plist li .muted{color:#7a6a63;font-size:13px;font-weight:600;letter-spacing:0}
+.page:has(#link) .plist .av{width:28px;height:28px;font-size:13px;box-shadow:0 0 0 2px #fbf8f1,0 0 0 3.5px #1b1730}
+.page:has(#link) .plist .dot{position:absolute;top:14px;right:12px;width:10px;height:10px;background:#3fbf5f;box-shadow:0 0 0 3px #fbf8f1,0 0 8px #3fbf5f}.page:has(#link) .plist .dot.off{background:#bbb;box-shadow:0 0 0 3px #fbf8f1}
+.page:has(#link) .plist .badge{background:#1b1730;color:var(--gold);vertical-align:3px}
+.page:has(#link) .plist .btn.ghost{position:absolute;left:30px;bottom:6px;color:#7a6a63;border:0;min-height:0;padding:2px 4px;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:2px;background:transparent;letter-spacing:0}
+.page:has(#link) .plist+p{border:2px dashed rgba(255,255,255,.22);border-radius:12px;padding:16px;text-align:center;font-weight:700;font-size:15px;color:var(--dim)!important;background:repeating-linear-gradient(45deg,rgba(255,107,94,.06) 0 8px,transparent 8px 16px)}
+/* settings */
+.page:has(#link) .seg{border-radius:999px;background:rgba(0,0,0,.25);padding:2px;flex:none}
+.page:has(#link) .seg button{border-radius:999px;padding:6px 11px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#ffd99a,#ff9b3d);color:#2a0f04;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;margin:0;padding:24px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(29,11,9,0),var(--bg) 38%);flex-wrap:nowrap}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:17px}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+.page:has(#link)>.row:has([data-act="rules"])+.err:empty{display:none}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#4a2a20;color:#a88878;box-shadow:0 3px 0 #2a120e;border:1px solid rgba(255,255,255,.08)}
+@media (min-width:700px){.page:has(#link)>.hero{transform:rotate(-.9deg)}}
 @media (min-width:700px){.rows{--nw:70px}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>

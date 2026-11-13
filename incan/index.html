@@ -390,6 +390,51 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 @media (orientation:landscape) and (max-height:540px){ .choice{min-height:84px} .choice .pa{width:46px;height:46px} }
 @media (prefers-reduced-motion:reduce){ body::before,.pc.new,.pc.a::before,.choice.torch .pa,.hz .h.warn .pa,.fan .c,.fx-banner .rays,.fx-banner .img.gate,.vign,.status.you{animation:none!important} }
 /* no visible scrollbars anywhere (scrolling still works) */ *{scrollbar-width:none} *::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* ---------- lobby: the room code is a golden temple card, every explorer gets a tent at camp. Scoped to the page holding the invite link. */
+.page:has(#link){gap:18px;padding-bottom:0;overflow-x:hidden}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:6px!important;margin:10px 10px 8px;padding:22px 22px 46px;border-radius:16px;transform:rotate(-1.4deg);
+  background:linear-gradient(160deg,rgba(14,26,18,.80) 0%,rgba(10,20,14,.93) 55%,rgba(8,14,10,.98) 100%),url("art/temple@2x.webp?v=1") 70% 30%/cover;
+  border:2px solid #b8892c;box-shadow:inset 0 0 0 5px rgba(10,20,14,.9),inset 0 0 0 6px rgba(242,193,78,.55),inset 0 0 40px rgba(242,193,78,.12),0 24px 50px rgba(0,0,0,.75),0 0 40px rgba(242,193,78,.12)}
+.page:has(#link)>.hero .eyebrow{color:var(--gold);letter-spacing:.28em;font-size:11.5px}
+.page:has(#link)>.hero .title{font:900 clamp(56px,18vw,84px)/1 var(--display)!important;letter-spacing:.1em!important;text-shadow:none;
+  background:linear-gradient(180deg,#fff3c4 0%,#ffd76a 42%,#c48a1e 78%,#ffe39a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #5a3c08) drop-shadow(0 8px 16px rgba(0,0,0,.6));
+  padding-bottom:10px;border-bottom:2px solid rgba(242,193,78,.55);width:100%}
+.page:has(#link)>.hero p{text-align:left!important;color:#d8d2b8!important;font-size:15px!important;line-height:1.35;max-width:440px}
+.page:has(#link)>.hero p b{color:var(--gold-2)}
+.page:has(#link)>.hero::after{content:"Incan Gold";position:absolute;left:22px;bottom:17px;font:900 13px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.page:has(#link)>.hero::before{content:"◆ Temple I–V";position:absolute;right:20px;bottom:17px;font:800 10.5px/1 var(--num);letter-spacing:.16em;text-transform:uppercase;color:rgba(242,193,78,.6)}
+.page:has(#link)>.panel>.eyebrow{font-family:var(--display);font-weight:900;font-size:12.5px;letter-spacing:.2em}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px;background:rgba(6,14,9,.7);border-color:rgba(242,193,78,.25)}.share .btn{flex:none}
+/* players: one tent at camp per explorer */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:14px;padding:4px 2px}
+.page:has(#link) .plist li{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;min-height:142px;padding:12px 12px 11px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(10,20,14,.05) 0%,rgba(10,20,14,.35) 34%,#10201a 70%),url("art/camp@2x.webp?v=1") center 22%/cover;
+  border:1px solid rgba(242,193,78,.55);box-shadow:inset 0 0 0 3px rgba(10,20,14,.85),inset 0 0 0 4px rgba(242,193,78,.28),0 12px 24px rgba(0,0,0,.6);
+  font:800 18px/1.15 var(--num);color:var(--ink)}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.5deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.2deg)}
+.page:has(#link) .plist li>span[style*="flex"]{overflow-wrap:anywhere;width:100%;flex:none!important;text-shadow:0 1px 3px #000}
+.page:has(#link) .plist li .muted{font:600 14px var(--body);color:#c8c3a6;text-shadow:none}
+.page:has(#link) .plist .av{position:absolute;top:11px;left:11px;width:32px;height:32px;font-size:14px;box-shadow:0 0 0 2px #10201a,0 0 0 3.5px var(--gold),0 4px 10px rgba(0,0,0,.6)}
+.page:has(#link) .plist .dot{position:absolute;top:14px;right:13px;width:10px;height:10px;background:#7ff0a4;box-shadow:0 0 0 3px rgba(10,20,14,.85),0 0 10px #7ff0a4}
+.page:has(#link) .plist .dot.off{background:#777;box-shadow:0 0 0 3px rgba(10,20,14,.85)}
+.page:has(#link) .plist .badge{display:inline-block;margin-top:4px;background:linear-gradient(180deg,var(--gold-2),var(--gold));vertical-align:2px;box-shadow:0 2px 0 #8a6a22}
+.page:has(#link) .plist .btn.ghost{color:var(--dim);border:0;min-height:0;padding:2px 0;font:700 12px var(--num);letter-spacing:.02em;text-decoration:underline;text-underline-offset:2px;align-self:flex-start;background:transparent;box-shadow:none}
+.page:has(#link) .plist+p{border:2px dashed rgba(242,193,78,.35);border-radius:12px;padding:16px;text-align:center;font:600 15.5px/1.35 var(--body);color:var(--dim)!important;background:rgba(6,14,9,.35)}
+/* this expedition: setup reads like a carved tablet, timer like gold coins */
+.page:has(#link) .setup{background:rgba(6,14,9,.45);border:1px solid rgba(242,193,78,.2);border-radius:12px;padding:12px 14px;gap:6px 14px}
+.page:has(#link) .setup dt{font-family:var(--display);font-size:12.5px;font-weight:700;letter-spacing:.06em;align-self:center}
+.page:has(#link) .setup dd{color:var(--gold-2)}
+.page:has(#link) .seg{border-color:rgba(242,193,78,.4);background:rgba(6,14,9,.5)}
+.page:has(#link) .seg button{padding:8px 13px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-2),var(--gold));box-shadow:inset 0 -2px 0 #b8892c}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;padding:24px 2px max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(11,22,16,0),#0b1610 36%);flex-wrap:nowrap}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:17px;letter-spacing:.06em}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#3a3820;color:#9a9270;box-shadow:inset 0 0 0 1px rgba(242,193,78,.25)}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:54px;padding:0 18px;background:rgba(6,14,9,.8)}
+.page:has(#link)>.err:empty{display:none}
 </style>
 </head>
 <body>

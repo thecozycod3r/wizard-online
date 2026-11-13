@@ -64,6 +64,41 @@ b.red{color:#ff9a9d} b.blue{color:#9ab9ff}
 .rt{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:12px;border:1px solid var(--line);font-size:14px} .rt.red{background:rgba(229,72,77,.1)} .rt.blue{background:rgba(62,123,250,.1)}
 .rp{display:flex;align-items:center;gap:4px;flex-wrap:wrap} .rp.on{font-weight:800}
 @media (min-width:700px){.board{gap:8px;max-width:max(420px,calc((100dvh - 300px) * 1.42));margin-inline:auto}}   /* short wide screens (a 1280×720 laptop): the whole 5×5 board fits above the dock */
+/* ---------- lobby: the room code is a codename card off the table, agents are word cards, stamped TOP SECRET. Scoped to the page holding the invite link. */
+.page:has(#link){gap:18px;padding-bottom:0}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:8px!important;margin:14px 8px 8px;padding:20px 18px 40px;border-radius:14px;color:#1d1a14;transform:rotate(-1.6deg);
+  background:radial-gradient(120% 80% at 20% 0%,#f7eedb 0%,var(--paper) 55%,#e2d3b2 100%);box-shadow:0 4px 0 #b9a77f,0 26px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.5)}
+.page:has(#link)>.hero .eyebrow{color:#7a5a12;font:700 12px/1 var(--display);letter-spacing:.22em;text-transform:uppercase}
+.page:has(#link)>.hero .title{align-self:stretch;font:700 clamp(54px,18vw,84px)/1 var(--display)!important;letter-spacing:.12em!important;color:#1d1a14;text-align:center;background:#fbf7ee;border-radius:8px;padding:12px 8px 8px;box-shadow:inset 0 2px 0 rgba(0,0,0,.08),inset 0 0 0 2px #d9c9a3}
+.page:has(#link)>.hero p{text-align:left!important;color:#5d5442!important;font:500 14px/1.4 var(--body)!important;max-width:440px}
+.page:has(#link)>.hero p b{color:#1d1a14}
+.page:has(#link)>.hero::before{content:"TOP SECRET";position:absolute;top:16px;right:14px;padding:4px 9px 3px;border:2.5px solid var(--red);border-radius:5px;color:var(--red);font:700 13px/1 var(--display);letter-spacing:.14em;transform:rotate(7deg);opacity:.85;mix-blend-mode:multiply}
+.page:has(#link)>.hero::after{content:"CODENAMES · FIELD OP";position:absolute;left:18px;bottom:14px;font:700 10px/1 var(--display);letter-spacing:.22em;color:#9a8a66}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+/* players: one agent word-card each */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px 12px;padding:6px 2px 2px}
+.page:has(#link) .plist li{position:relative;flex-direction:column;align-items:flex-start;gap:8px;min-height:104px;padding:12px 12px 10px;border-radius:10px;color:#1d1a14;background:var(--paper);
+  box-shadow:0 3px 0 #b9a77f,0 12px 24px rgba(0,0,0,.45);font:500 20px/1.05 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.5deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.2deg)}
+.page:has(#link) .plist li::before{content:"AGENT";font:700 9px/1 var(--display);letter-spacing:.24em;color:#9a8a66;order:1}
+.page:has(#link) .plist .av{order:0;width:28px;height:28px;font-size:13px;box-shadow:0 0 0 2px #fbf7ee}
+.page:has(#link) .plist li>span[style*="flex"]{order:2;flex:none!important;width:100%;overflow-wrap:anywhere;background:#fbf7ee;border-radius:6px;padding:6px 7px 4px;box-shadow:inset 0 0 0 1.5px #d9c9a3}
+.page:has(#link) .plist li .muted{color:#8b7f66;font:500 12px var(--body);text-transform:none;letter-spacing:0}
+.page:has(#link) .plist .badge{display:inline-block;background:transparent;color:var(--red);border:2px solid var(--red);font:700 10px/1 var(--display);letter-spacing:.14em;padding:3px 5px 2px;transform:rotate(-4deg);vertical-align:2px}
+.page:has(#link) .plist .dot{position:absolute;top:14px;right:12px;width:9px;height:9px;background:#3aa457;box-shadow:0 0 0 3px var(--paper),0 0 8px #3aa457}.page:has(#link) .plist .dot.off{background:#a79b80;box-shadow:0 0 0 3px var(--paper)}
+.page:has(#link) .plist .btn.ghost{all:unset;order:3;cursor:pointer;color:#8b7f66;font:600 12px var(--body);text-decoration:underline;text-underline-offset:2px;text-transform:none;letter-spacing:0}
+.page:has(#link) .plist+p{border:2px dashed rgba(239,228,204,.3);border-radius:10px;padding:16px;text-align:center;font:500 15px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)!important}
+/* settings */
+.page:has(#link) .panel .eyebrow{font-family:var(--display);font-weight:700;letter-spacing:.22em}
+.page:has(#link) .seg{border-color:rgba(239,228,204,.25);border-radius:10px;background:rgba(0,0,0,.25)}
+.page:has(#link) .seg button{font-family:var(--display);font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:var(--paper);color:#1d1a14;box-shadow:inset 0 -2px 0 #b9a77f}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;margin:0;padding:24px 4px max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(11,13,18,0),#0b0d12 38%);flex-wrap:nowrap}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font:700 19px/1 var(--display);letter-spacing:.14em;text-transform:uppercase}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:54px}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]:disabled{opacity:1;filter:none;background:#3a3628;color:#9b927a;box-shadow:inset 0 0 0 1px rgba(242,193,78,.25);cursor:not-allowed}
 </style>
 </head>
 <body>

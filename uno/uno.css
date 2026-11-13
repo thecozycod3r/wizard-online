@@ -180,3 +180,90 @@ body.mercy .fx-welcome{background:radial-gradient(ellipse at 50% 40%,rgba(90,10,
 @media (prefers-reduced-motion:reduce){ body::before,.drawpile.can,.unotag,.pend,.btn.catch,.btn.unobtn.pulse,#table.flipping,.fan .c,.hand .card{animation:none!important} }
 
 .tutlink{display:block;margin:0 16px 8px;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold-2);font-weight:800;text-decoration:none;font-size:14px}
+
+/* ---------- lobby (the room you wait in while friends join). Scoped to the page holding the invite link.
+   Flip: the room code is a card with a light side and a dark side. No Mercy: a cracked black-and-red Draw-10 slab. */
+.page:has(#link){gap:18px;padding-bottom:0}
+.page:has(#link)>*{flex:none}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:6px!important;margin:10px 6px 4px;border-radius:18px;padding:22px 22px 68px;overflow:hidden;isolation:isolate}
+.page:has(#link)>.hero .title{font-size:clamp(60px,19vw,86px)!important;line-height:.95!important;letter-spacing:.06em!important;font-style:italic;font-weight:800}
+.page:has(#link)>.hero p{text-align:left!important;max-width:440px;font-size:14px!important;font-weight:600;line-height:1.35}
+.page:has(#link)>.hero::before,.page:has(#link)>.hero::after{position:absolute;pointer-events:none;font-family:var(--display);font-weight:800}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;padding:4px 2px}
+.page:has(#link) .plist li{position:relative;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-height:112px;padding:12px 12px 10px;border-radius:12px;font:800 19px/1.1 var(--display);letter-spacing:-.02em}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.8deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.5deg)}
+.page:has(#link) .plist li>span[style*="flex"]{overflow-wrap:anywhere;width:100%;flex:none!important}
+.page:has(#link) .plist li .muted{font-size:13px;font-weight:700;letter-spacing:0}
+.page:has(#link) .plist .av{width:28px;height:28px;font-size:13px;box-shadow:0 0 0 2px #fff}
+.page:has(#link) .plist .dot{position:absolute;top:14px;right:12px;width:9px;height:9px}
+.page:has(#link) .plist .badge{vertical-align:3px}
+.page:has(#link) .plist .btn.ghost{border:0;min-height:0;padding:2px 0;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:2px;align-self:flex-start;background:transparent;box-shadow:none}
+.page:has(#link) .plist+p{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;font-weight:700;font-size:15px}
+.page:has(#link) .seg{border-radius:999px;padding:3px;gap:2px;background:rgba(0,0,0,.25)}
+.page:has(#link) .seg button{border-radius:999px;padding:6px 12px;font-weight:800}
+.page:has(#link) .seg button[disabled]:not([aria-pressed="true"]){opacity:.6}
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;margin-top:-8px;padding:24px 4px max(14px,env(safe-area-inset-bottom));flex-wrap:nowrap;background:linear-gradient(to bottom,transparent,var(--bg) 45%)}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:18px;border-radius:14px}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+.page:has(#link)>.row:has([data-act="rules"]) [data-act="rules"]{min-height:54px;border-radius:14px;background:var(--bg2)}
+.page:has(#link)>.err:last-child:empty{display:none}
+
+/* Flip: light side on top, the dark side curling in along the bottom */
+body.flip .page:has(#link)>.hero{background:linear-gradient(160deg,#fffdf4,#ffeeb0);color:#14102a;border:5px solid #fff;transform:rotate(-1.5deg);
+  box-shadow:0 0 0 1px rgba(0,0,0,.08),0 24px 50px rgba(0,0,0,.6),0 0 60px rgba(246,194,28,.18)}
+body.flip .page:has(#link)>.hero .eyebrow{color:#e5322d}
+body.flip .page:has(#link)>.hero .title{color:#14102a;text-shadow:4px 4px 0 #f6c21c}
+body.flip .page:has(#link)>.hero p{color:#4a4366!important}
+body.flip .page:has(#link)>.hero p b{color:#14102a}
+body.flip .page:has(#link)>.hero::before{content:"↻  DARK SIDE";z-index:-1;left:-2px;right:-2px;bottom:-2px;height:62px;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 18px 13px;
+  font-size:11px;letter-spacing:.22em;color:#ff9ccb;background:linear-gradient(100deg,#2a0f4a,#120a24 55%,#3a0f3a);clip-path:polygon(0 52%,100% 0,100% 100%,0 100%);
+  box-shadow:inset 0 0 30px rgba(255,61,154,.35)}
+body.flip .page:has(#link)>.hero::after{content:"UNO FLIP";left:20px;bottom:13px;font-size:12px;letter-spacing:.14em;color:#fff;font-style:italic}
+body.flip .page:has(#link) .plist li:nth-child(odd){background:linear-gradient(160deg,#fffdf4,#ffeeb0);color:#14102a;box-shadow:inset 0 0 0 3px #fff,0 10px 22px rgba(0,0,0,.5)}
+body.flip .page:has(#link) .plist li:nth-child(even){background:linear-gradient(160deg,#2a1450,#0f0a20);color:#fbf7ff;box-shadow:inset 0 0 0 2px #ff3d9a,0 10px 22px rgba(0,0,0,.5),0 0 18px rgba(255,61,154,.25)}
+body.flip .page:has(#link) .plist li:nth-child(odd) .muted{color:#7a7296}
+body.flip .page:has(#link) .plist li:nth-child(even) .muted{color:#c9a8e8}
+body.flip .page:has(#link) .plist li:nth-child(even) .badge{background:#ff3d9a;color:#fff}
+body.flip .page:has(#link) .plist li:nth-child(odd) .btn.ghost{color:#7a7296}
+body.flip .page:has(#link) .plist li:nth-child(even) .btn.ghost{color:#c9a8e8}
+body.flip .page:has(#link) .plist li:nth-child(odd) .dot{box-shadow:0 0 0 3px #fff,0 0 8px var(--good)}
+body.flip .page:has(#link) .plist li:nth-child(even) .dot{box-shadow:0 0 0 3px #1a0f33,0 0 8px var(--good)}
+body.flip .page:has(#link) .plist .dot{background:#2fbf63}
+body.flip .page:has(#link) .plist .dot.off{background:#9a94b0}
+body.flip .page:has(#link) .plist+p{border-color:rgba(255,229,138,.35);background:linear-gradient(100deg,rgba(255,229,138,.06),rgba(255,61,154,.06));color:var(--gold-2)!important}
+body.flip .page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(100deg,#ffe58a,#f6c21c 55%,#ff6fb1);color:#1c1306}
+body.flip .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{background:linear-gradient(100deg,#ffe58a,#f6c21c 50%,#ff6fb1);box-shadow:0 4px 0 #8a3a6a,0 10px 26px rgba(255,61,154,.3)}
+
+/* No Mercy: cracked red slab, black border, a hazard band and a "+10" stamped in the corner */
+body.mercy .page:has(#link)>.hero{background:linear-gradient(180deg,rgba(14,2,2,.55),rgba(14,2,2,.88) 70%),url("art/mercy-back@2x.webp?v=2") center 40%/cover;color:#fff;border:3px solid #ff2a1a;border-radius:14px;transform:rotate(1.4deg);
+  box-shadow:0 0 0 4px #0b0202,0 26px 56px rgba(0,0,0,.75),0 0 60px rgba(255,42,26,.28)}
+body.mercy .page:has(#link)>.hero .eyebrow{color:#fff;background:#ff2a1a;padding:5px 8px 4px;border-radius:3px;letter-spacing:.2em}
+body.mercy .page:has(#link)>.hero .title{color:#fff;font-weight:800;text-transform:uppercase;text-shadow:0 0 18px #ff2a1a,3px 4px 0 #6b0000}
+body.mercy .page:has(#link)>.hero p{color:#f3cfc8!important}
+body.mercy .page:has(#link)>.hero p b{color:#fff}
+body.mercy .page:has(#link)>.hero::before{content:"NO MERCY";z-index:-1;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;padding-left:20px;font-size:15px;letter-spacing:.18em;font-style:italic;color:#fff;text-shadow:0 2px 0 #000,0 0 10px #000;
+  background:linear-gradient(90deg,#0b0202 0 46%,transparent 62%),repeating-linear-gradient(-45deg,#ff2a1a 0 14px,#0b0202 14px 28px);border-top:3px solid #ff2a1a}
+body.mercy .page:has(#link)>.hero::after{content:"+10";top:10px;right:16px;font-size:50px;font-style:italic;line-height:1;color:rgba(255,42,26,.55);text-shadow:0 0 18px rgba(255,42,26,.6);transform:rotate(8deg)}
+body.mercy .page:has(#link) .plist li{background:linear-gradient(170deg,#1c0505,#0a0101);color:#fff;border-radius:8px;box-shadow:inset 0 0 0 2px #ff2a1a,0 10px 22px rgba(0,0,0,.6)}
+body.mercy .page:has(#link) .plist li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;border-radius:0 0 8px 8px;background:repeating-linear-gradient(-45deg,#ff2a1a 0 6px,transparent 6px 12px)}
+body.mercy .page:has(#link) .plist li{padding-bottom:16px}
+body.mercy .page:has(#link) .plist li .muted{color:#d49a90}
+body.mercy .page:has(#link) .plist .badge{background:#ff2a1a;color:#fff}
+body.mercy .page:has(#link) .plist .btn.ghost{color:#ff9a88}
+body.mercy .page:has(#link) .plist .dot{background:#3ddc6e;box-shadow:0 0 0 3px #150303,0 0 8px #3ddc6e}
+body.mercy .page:has(#link) .plist .dot.off{background:#6a4a46;box-shadow:0 0 0 3px #150303}
+body.mercy .page:has(#link) .plist+p{border-color:rgba(255,42,26,.55);border-radius:8px;color:#ff9a88!important;background:rgba(255,42,26,.05)}
+body.mercy .page:has(#link){--dim:#d6b2aa}
+body.mercy .page:has(#link) .panel{border-color:rgba(255,42,26,.28);border-radius:12px}
+body.mercy .page:has(#link) .eyebrow{color:#ff5a3c}
+body.mercy .page:has(#link) .seg{border-radius:6px}
+body.mercy .page:has(#link) .seg button{border-radius:4px}
+body.mercy .page:has(#link) .seg button[aria-pressed="true"]{background:#ff2a1a;color:#fff}
+body.mercy .page:has(#link) .btn:not(.ghost){background:linear-gradient(180deg,#ff5a3c,#d41a0c);color:#fff;box-shadow:0 4px 0 #5a0505,0 10px 26px rgba(255,42,26,.3);text-transform:uppercase;letter-spacing:.06em}
+body.mercy .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{border-radius:8px;font-style:italic;font-size:19px}
+body.mercy .page:has(#link)>.row:has([data-act="rules"]) [data-act="rules"]{border-radius:8px}
+/* disabled Start (not enough players yet): solid and muted, never see-through over the sticky bar */
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;box-shadow:none;cursor:default}
+body.flip .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{background:#2c2550;color:#8f87ad;border:1px dashed #4a4270;box-shadow:none}
+body.mercy .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{background:#2a0c0a;color:#8a5a52;border:1px dashed #5a1d16;box-shadow:none}

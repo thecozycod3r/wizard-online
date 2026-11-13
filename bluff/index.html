@@ -70,6 +70,43 @@
 .hist{display:flex;flex-direction:column;gap:8px} .hist .h{background:var(--bg2);border-radius:12px;padding:8px 12px;display:flex;flex-direction:row;align-items:center;gap:10px} .hist .pl{width:18px;color:var(--gold-2)}
 .fan .c .pcard,.fx-welcome .wl-fan .c .pcard,.fx-welcome .wl-fan>.pcard{--cw:100%}
 .pcard.back{background:linear-gradient(135deg,#3a1846,#140a1c)}
+/* ---------- lobby: the room code is a velvet card with the masquerade back peeking through, every player is a face-up playing card with a suit. Scoped to the page holding the invite link. */
+.page:has(#link){gap:18px;padding-bottom:0}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:6px!important;color:var(--ink);background:linear-gradient(100deg,#1c1626 0 46%,rgba(28,22,38,.82) 62%,rgba(28,22,38,.25)),url("/bluff/art/bluff-back@2x.webp?v=1") right -30px center/auto 135% no-repeat,#1c1626;border:2px solid var(--gold);border-radius:18px;padding:22px 20px 46px;margin:8px 6px 6px;transform:rotate(-1.6deg);box-shadow:inset 0 0 0 5px #1c1626,inset 0 0 0 6px rgba(227,176,75,.55),0 24px 50px rgba(0,0,0,.7)}
+.page:has(#link)>.hero .eyebrow{color:var(--gold-2);letter-spacing:.22em}
+.page:has(#link)>.hero .title{font:900 clamp(58px,18vw,86px)/1 var(--display)!important;letter-spacing:.06em!important;color:var(--gold-2);text-shadow:0 3px 0 #6b4a12,0 10px 30px rgba(0,0,0,.7);margin:2px 0 6px!important}
+.page:has(#link)>.hero p{text-align:left!important;color:#d9cfe3!important;font-size:14px!important;line-height:1.38;max-width:62%;text-shadow:0 1px 6px #000}
+.page:has(#link)>.hero p b{color:#fff}
+.page:has(#link)>.hero::before{content:"Bluff";position:absolute;left:20px;bottom:16px;font:900 italic 16px/1 var(--display);color:var(--gold-2)}
+.page:has(#link)>.hero::after{content:"\2660\FE0E  \2665\FE0E  \2663\FE0E  \2666\FE0E";position:absolute;right:20px;bottom:16px;font:700 14px/1 var(--body);letter-spacing:.12em;color:var(--gold)}
+@media (max-width:380px){.page:has(#link)>.hero p{max-width:none}}
+/* players: a face-up card each, suit in the corners */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px 12px;padding:6px 2px 2px}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.8deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.4deg)}
+.page:has(#link) .plist li>span[style*="flex"]{overflow-wrap:anywhere;width:100%;flex:none!important}
+.page:has(#link) .plist .av{width:28px;height:28px;font-size:13px}
+.page:has(#link) .plist .btn.ghost{position:absolute;right:10px;bottom:7px;border:0;min-height:0;padding:2px 4px;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:2px;background:transparent;letter-spacing:0}
+.page:has(#link) .plist li{--s:"\2660\FE0E";--sc:#1c1626;position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:118px;padding:12px 12px 30px 30px;background:#f8f2e4;color:#1c1626;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 0 0 5px #f8f2e4,inset 0 0 0 6px rgba(227,176,75,.6),0 10px 22px rgba(0,0,0,.55);font:900 19px/1.1 var(--display)}
+.page:has(#link) .plist li:nth-child(4n+2){--s:"\2665\FE0E";--sc:#c21d4a}.page:has(#link) .plist li:nth-child(4n+3){--s:"\2663\FE0E";--sc:#1f6b5e}.page:has(#link) .plist li:nth-child(4n){--s:"\2666\FE0E";--sc:#c21d4a}
+.page:has(#link) .plist li::before{content:var(--s);position:absolute;left:10px;top:10px;font:700 17px/1 var(--body);color:var(--sc)}
+.page:has(#link) .plist li::after{content:var(--s);position:absolute;left:10px;bottom:8px;font:700 13px/1 var(--body);color:var(--sc);transform:rotate(180deg)}
+.page:has(#link) .plist li .muted{color:#7a6e80;font:600 13px var(--body)}
+.page:has(#link) .plist .av{box-shadow:0 0 0 2px #f8f2e4,0 0 0 3.5px #1c1626}
+.page:has(#link) .plist .dot{position:absolute;top:14px;right:12px;width:10px;height:10px;background:#2fb6a3;box-shadow:0 0 0 3px #f8f2e4,0 0 8px #2fb6a3}.page:has(#link) .plist .dot.off{background:#bbb;box-shadow:0 0 0 3px #f8f2e4}
+.page:has(#link) .plist .badge{background:#1c1626;color:var(--gold-2);vertical-align:3px}
+.page:has(#link) .plist .btn.ghost{color:#7a6e80}
+.page:has(#link) .plist+p{border:2px dashed rgba(227,176,75,.35);border-radius:12px;padding:16px;text-align:center;font-weight:700;font-size:15px;color:var(--dim)!important;background:rgba(58,24,70,.25)}
+.page:has(#link) .deal{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+.page:has(#link) .seg{border-radius:999px;background:rgba(0,0,0,.28);padding:2px;flex:none}
+.page:has(#link) .seg button{border-radius:999px;padding:6px 11px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#f6d58a,#c98e2c);color:#2a1604;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;margin:0;padding:24px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(11,18,20,0),var(--bg) 38%);flex-wrap:nowrap}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:17px}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+.page:has(#link)>.row:has([data-act="rules"])+.err:empty{display:none}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#3a3046;color:#9c90a8;box-shadow:0 3px 0 #1c1626;border:1px solid rgba(255,255,255,.08)}
+@media (min-width:700px){.page:has(#link)>.hero{transform:rotate(-.9deg)}}
 @media (prefers-reduced-motion:reduce){ .hc{transition:none} }
 </style>
 <script type="module">import { CSS } from "../drinks/cards.js"; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);</script>

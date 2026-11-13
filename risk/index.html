@@ -88,6 +88,43 @@ body{background:radial-gradient(ellipse at 50% 0%,#0f2c31 0%,#061215 70%)}
 }
 @media (prefers-reduced-motion:reduce){ .pulse,.dash,.march,.pv.pop circle{animation:none} }
 .riskhand{margin:12px 0;padding:10px;border:1px solid #ffffff30;border-radius:10px;font-size:13px}.riskcards{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.riskcards .scard{position:relative;width:96px;height:140px;padding:0;border:1px solid #f3d48a66;border-radius:9px;overflow:hidden;background:#08140f;color:#fff;cursor:pointer;font:inherit;text-align:left;transition:transform .15s}.scard:disabled{cursor:default}.scard:not(:disabled):hover{transform:translateY(-3px)}.sc-art{position:absolute;inset:0;background:center 60%/cover no-repeat}.sc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#08140fd9 0,#08140f40 45%,#08140fee 78%)}.sc-shape{position:absolute;left:10%;top:6%;width:80%;height:38%;filter:drop-shadow(0 2px 3px #000a)}.sc-txt{position:absolute;left:0;right:0;bottom:0;padding:5px 6px 6px;border-top:3px solid var(--ink);display:flex;flex-direction:column;gap:1px}.sc-txt b{font-size:11px;line-height:1.15}.sc-txt small{font-size:9.5px;opacity:.8}.riskcards [aria-pressed="true"]{outline:3px solid #f3d48a;transform:translateY(-4px)}@media(max-width:600px){.riskcards{flex-wrap:nowrap;overflow-x:auto;padding:5px 2px;touch-action:pan-x}.riskcards .scard{flex:0 0 76px;height:108px}.sc-txt b{font-size:10px}.sc-txt small{font-size:8.5px}}.riskhand select{max-width:100%;padding:8px}.riskhand summary{cursor:pointer}
+/* ---------- lobby: the room code is a sealed muster order on parchment, each commander flies a war banner. Scoped to the page holding the invite link. */
+.page:has(#link){gap:18px;padding-bottom:0}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:6px!important;margin:14px 8px 10px;padding:22px 20px 46px;border-radius:6px;color:#2b1d0c;transform:rotate(-1.5deg);
+  background:radial-gradient(130% 90% at 50% 40%,rgba(255,244,214,.0) 45%,rgba(120,72,22,.38) 100%),url("/risk/art/tex/parchment.webp") center/360px #e8cf98;box-shadow:0 26px 54px rgba(0,0,0,.65),inset 0 0 0 1px rgba(90,55,15,.35),inset 0 0 0 6px rgba(255,240,205,.18),inset 0 0 0 7px rgba(90,55,15,.3)}
+.page:has(#link)>.hero .eyebrow{color:#7b4d12;font:800 13px/1 var(--display);letter-spacing:.2em;text-transform:uppercase}
+.page:has(#link)>.hero .title{font:800 clamp(50px,16vw,84px)/1 var(--display)!important;letter-spacing:.08em!important;color:#2b1d0c;text-shadow:0 1px 0 rgba(255,240,200,.6);border-bottom:2px solid rgba(90,55,15,.45);padding-bottom:4px;padding-right:64px}
+.page:has(#link)>.hero p{text-align:left!important;color:#4e3817!important;font:500 14px/1.45 var(--body)!important;max-width:440px}
+.page:has(#link)>.hero p b{color:#2b1d0c}
+.page:has(#link)>.hero::before{content:"ORDERS OF MUSTER  ·  RISK";white-space:pre;position:absolute;left:20px;bottom:18px;font:800 10px/1 var(--display);letter-spacing:.18em;color:#7b4d12}
+.page:has(#link)>.hero::after{content:"✦";position:absolute;top:26px;right:20px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:24px/1 Georgia,serif;color:#ffd7c4;
+  background:radial-gradient(circle at 35% 30%,#d4545c,#8e1d28 62%,#5a0f17);box-shadow:0 0 0 4px rgba(142,29,40,.35),0 6px 12px rgba(60,10,10,.45),inset 0 -3px 6px rgba(0,0,0,.35);transform:rotate(12deg)}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px}.share .btn{flex:none}
+/* players: one war banner per commander */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px 12px;padding:6px 2px 2px}
+.page:has(#link) .plist li{position:relative;flex-direction:column;align-items:center;text-align:center;gap:8px;min-height:150px;padding:16px 12px 34px;border-radius:0;
+  background:linear-gradient(180deg,#14393f,#0c262b);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 20px),0 100%);font:800 18px/1.1 var(--display);color:var(--ink);
+  box-shadow:inset 0 0 0 2px rgba(217,164,65,.55),inset 0 4px 0 var(--gold);filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.4deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1.2deg)}
+.page:has(#link) .plist .av{width:40px;height:40px;font-size:17px;font-family:var(--display);box-shadow:0 0 0 2px #0c262b,0 0 0 4px var(--gold)}
+.page:has(#link) .plist li>span[style*="flex"]{flex:none!important;width:100%;overflow-wrap:anywhere}
+.page:has(#link) .plist li .muted{display:block;color:var(--dim);font:500 12px var(--body)}
+.page:has(#link) .plist .badge{display:inline-block;margin-top:4px;background:var(--gold);color:#231a05;font-family:var(--body)}
+.page:has(#link) .plist .dot{position:absolute;top:12px;right:12px;width:9px;height:9px;background:var(--good);box-shadow:0 0 8px var(--good)}.page:has(#link) .plist .dot.off{background:#56686a;box-shadow:none}
+.page:has(#link) .plist .btn.ghost{background:transparent;border:0;min-height:0;padding:0;color:var(--dim);font:600 12px var(--body);text-decoration:underline;text-underline-offset:2px}
+.page:has(#link) .plist+p{border:2px dashed rgba(217,164,65,.35);border-radius:10px;padding:16px;margin:0;text-align:center;font:800 15px var(--display);letter-spacing:.06em;color:var(--dim)!important}
+/* settings */
+.page:has(#link) .panel .eyebrow{font-family:var(--display);letter-spacing:.2em}
+.page:has(#link) .panel:has([data-k="timer"])>p:first-of-type{font-family:var(--display);font-size:17px;color:var(--gold-2)}
+.page:has(#link) .seg{border-color:rgba(217,164,65,.4);background:rgba(0,0,0,.25)}
+.page:has(#link) .seg button{padding:8px 13px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-2),var(--gold))}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;margin:0;padding:24px 4px max(14px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(6,18,21,0),#061215 38%);flex-wrap:nowrap}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font:800 19px/1 var(--display);letter-spacing:.08em}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:54px}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]:disabled{opacity:1;filter:none;background:#2a2a1e;color:#9c927a;box-shadow:inset 0 0 0 1px rgba(217,164,65,.3);cursor:not-allowed}
 </style>
 </head>
 <body>

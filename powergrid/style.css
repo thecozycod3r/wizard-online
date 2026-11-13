@@ -65,3 +65,47 @@ body{padding:0;background:#101f1b;font-size:14px}.btn{background:#d8c48b;color:#
 .map-tools .btn{min-height:30px;padding:5px 11px}.map-key{padding:3px 18px 5px}
 .player-strip{margin-bottom:7px}.pg-status{padding:8px 20px 6px}}
 .city-name.off{opacity:.45}
+
+/* ---------- lobby: the room code is a power-plant card fresh off the market, each company gets its own licence tile. Scoped to the page holding the invite link. */
+.page:has(#link){gap:18px;padding-bottom:0}
+.page:has(#link)>.hero{position:relative;align-items:flex-start;text-align:left;gap:8px!important;margin:10px 6px 6px;padding:20px 20px 52px;border-radius:9px;overflow:hidden;color:var(--ink);transform:rotate(-1.3deg);
+  background:linear-gradient(180deg,rgba(16,31,27,.2) 0%,rgba(23,42,33,.88) 55%,#172a21 78%),url(art/cover.webp) center 38%/cover #172a21;border:1px solid #50624a;box-shadow:0 0 0 1px #0c1915,0 24px 52px rgba(0,0,0,.6)}
+.page:has(#link)>.hero .eyebrow{color:var(--gold-2);font:700 11px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;text-shadow:0 1px 3px #000}
+.page:has(#link)>.hero .title{font:normal clamp(60px,19vw,92px)/.95 Georgia,serif!important;letter-spacing:.06em!important;color:#f0dfae;text-shadow:0 2px 0 #0c1915,0 10px 30px rgba(0,0,0,.6)}
+.page:has(#link)>.hero p{text-align:left!important;color:#c9d4c4!important;font-size:14px!important;line-height:1.45;max-width:440px}
+.page:has(#link)>.hero p b{color:#fff}
+.page:has(#link)>.hero::before{content:"⚡ POWER PLANT";position:absolute;top:18px;right:16px;padding:4px 8px;border-radius:4px;background:rgba(12,25,21,.75);border:1px solid #50624a;color:var(--gold);font:700 10px/1 var(--body);letter-spacing:.16em}
+.page:has(#link)>.hero::after{content:"POWER GRID  ·  ELEKTRO  ·  ROOM";white-space:pre;position:absolute;left:0;right:0;bottom:0;padding:10px 20px;background:#21362a;border-top:3px solid var(--gold);color:#e8ead8;font:700 10px/1 var(--body);letter-spacing:.2em}
+.share{flex-wrap:nowrap!important}.share code{flex:1 1 auto!important;min-width:0;font-size:13px;background:#102219;border-color:#3a5041}.share .btn{flex:none}
+/* players: one company licence tile each */
+.page:has(#link) .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;padding:4px 2px;counter-reset:co}
+.page:has(#link) .plist li{counter-increment:co;position:relative;flex-direction:column;align-items:flex-start;gap:9px;min-height:108px;padding:30px 12px 11px;border-radius:6px;background:#172a21;border:1px solid #50624a;
+  box-shadow:inset 0 -3px 0 var(--gold),0 12px 24px rgba(0,0,0,.45);font:normal 19px/1.1 Georgia,serif;color:#f0efd8}
+.page:has(#link) .plist li::before{content:"COMPANY " counter(co,decimal-leading-zero);position:absolute;left:0;right:0;top:0;padding:6px 12px;background:#24382b;border-bottom:1px solid #3a5041;color:var(--gold);font:700 9px/1 var(--body);letter-spacing:.2em}
+.page:has(#link) .plist li:nth-child(odd){transform:rotate(-1.2deg)}.page:has(#link) .plist li:nth-child(even){transform:rotate(1deg)}
+.page:has(#link) .plist .av{width:30px;height:30px;border-radius:5px;font-size:14px;box-shadow:0 0 0 2px #0c1915}
+.page:has(#link) .plist li>span[style*="flex"]{flex:none!important;width:100%;overflow-wrap:anywhere}
+.page:has(#link) .plist li .muted{color:#9db09c;font:13px var(--body)}
+.page:has(#link) .plist .badge{background:var(--gold);color:#14251b;vertical-align:3px;border-radius:3px}
+.page:has(#link) .plist .dot{position:absolute;top:6px;right:10px;width:9px;height:9px;background:#9ad3a0;box-shadow:0 0 8px #9ad3a0}.page:has(#link) .plist .dot.off{background:#56685a;box-shadow:none}
+.page:has(#link) .plist .btn.ghost{background:transparent;border:0;min-height:0;padding:0;color:#9db09c;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.page:has(#link) .plist+p{border:2px dashed #3a5041;border-radius:6px;padding:16px;margin:0;text-align:center;font:italic 16px Georgia,serif;color:var(--dim)!important}
+/* settings */
+.page:has(#link) .panel{border:1px solid #2f4a40;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.page:has(#link) .panel>.row.between>b{font:normal 19px Georgia,serif;color:#f0eedc}
+.page:has(#link) .seg{border-color:#435445;border-radius:5px;background:#102219}
+.page:has(#link) .seg button{padding:8px 13px}
+.page:has(#link) .seg button[aria-pressed="true"]{background:var(--gold);color:#14251b}
+.page:has(#link) .region-picks button{border-radius:4px;font-weight:600}
+.page:has(#link) .region-picks button[aria-pressed=true]{background:#2a3b2e;box-shadow:inset 0 0 0 1px var(--region),0 0 12px color-mix(in srgb,var(--region) 30%,transparent)}
+/* start bar stays reachable at the bottom */
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;margin:0 -24px;padding:24px 24px max(16px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(16,31,27,0),#101f1b 38%);flex-wrap:nowrap}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:52px;font:normal 20px Georgia,serif;letter-spacing:.02em}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:52px;padding-inline:18px}
+.page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
+@media(max-width:420px){.page:has(#link){padding-inline:14px}.page:has(#link)>.row:has([data-act="rules"]){margin:0 -14px;padding-inline:14px}}
+/* this page scrolls the document (html/#app height:auto), so let the sticky start bar bind to the viewport in the lobby */
+@media(max-width:900px){body:has(.page #link),.page:has(#link){overflow:visible}}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]:disabled{opacity:1;filter:none;background:#3a3f2c;color:#a3a58a;box-shadow:inset 0 0 0 1px rgba(216,196,139,.3);cursor:not-allowed}
+.page:has(#link) .region-picks{grid-template-columns:repeat(3,minmax(0,1fr))}.page:has(#link) .region-picks button{min-width:0;padding:10px 6px;overflow-wrap:anywhere}
+.page:has(#link)>*{flex-shrink:0}
