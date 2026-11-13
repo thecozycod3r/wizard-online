@@ -36,35 +36,117 @@
 .reveal .pcard{border-radius:8px}
 .reveal .pcard.lie{box-shadow:0 0 0 3px #ff4d6e,0 0 22px rgba(255,77,110,.7)}
 .reveal .pcard.true{box-shadow:0 0 0 3px #2fb6a3,0 0 18px rgba(47,182,163,.6)}
-/* middle of the table */
-.table-mid{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 14px}
-.claim{display:flex;flex-direction:column;align-items:center;text-align:center}
-.claim small{font-weight:800;font-size:11px;letter-spacing:.22em;color:var(--dim)}
-.claim b{font-family:var(--display);font-weight:900;font-size:clamp(28px,8vw,40px);line-height:1.05;color:var(--gold-2);text-shadow:0 2px 14px rgba(0,0,0,.6)}
-.claim .cap{font-size:12px;font-weight:700;color:var(--dim);margin-top:2px} .claim .cap.over{color:#ff8fa3}
-.pile{position:relative;width:min(56vw,230px);height:clamp(100px,30vw,140px);display:grid;place-items:center;--cw:clamp(58px,17vw,80px)}
-.pile .pcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translate(calc(var(--i) * 1.5px),calc(var(--i) * -1.2px)) rotate(var(--rot))}
-.pilecount{font-weight:700;font-size:13px;color:var(--dim)}
-.trail{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;font-size:13px;color:var(--dim);max-width:520px}
-.trail span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 9px} .trail b{color:var(--ink)} .trail i{font-style:normal;opacity:.5}
-.chips{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-.chip.lastby{border-color:#b34a8c}
-/* the dock: rank picker, buttons, hand */
+/* ---------- the card room (redesign): a felt oval under a hanging lamp, smoke in the light, players on poker chips round the rail ---------- */
+body{background:
+  radial-gradient(60% 38% at 50% 34%,rgba(255,196,120,.16),transparent 70%),
+  radial-gradient(40% 22% at 22% 62%,rgba(170,160,190,.07),transparent 70%),
+  radial-gradient(46% 20% at 80% 22%,rgba(170,160,190,.08),transparent 70%),
+  radial-gradient(120% 90% at 50% 40%,#21151c 0%,#120c12 55%,#07050a 100%) fixed,var(--bg)}
+.scroll{display:flex;padding-bottom:0}
+.room{position:relative;flex:1;width:100%;max-width:760px;margin:0 auto;min-height:max(250px,100%);container-type:size;overflow:hidden;
+  --rx:min(38vw,290px);--ry:min(36%,230px);--seat:clamp(66px,19vw,92px);--tok:clamp(40px,11.5vw,54px)}
+.room.n7,.room.n8{--rx:min(39.5vw,300px);--ry:min(38%,240px)}
+/* the lamp's cone of light and a lazy drift of smoke above the table (static) */
+.room::before{content:"";position:absolute;left:50%;top:0;width:min(130vw,820px);height:100%;transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(48% 52% at 50% 46%,rgba(255,206,140,.13),rgba(255,206,140,.04) 60%,transparent 72%);z-index:0}
+.room::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.55;
+  background:radial-gradient(30% 9% at 30% 20%,rgba(210,200,220,.09),transparent 70%),radial-gradient(26% 7% at 70% 30%,rgba(210,200,220,.08),transparent 70%),radial-gradient(34% 8% at 58% 78%,rgba(210,200,220,.06),transparent 70%)}
+.felt{position:absolute;left:50%;top:50%;z-index:1;transform:translate(-50%,-50%);width:calc(var(--rx) * 1.62);height:min(calc(var(--ry) * 1.62),calc(100% - 104px));border-radius:50%;
+  background:radial-gradient(60% 55% at 50% 42%,#1f7466 0%,#145247 45%,#0b3530 80%,#082824 100%);
+  box-shadow:0 0 0 9px #3b1d12,0 0 0 10.5px #c9963e,0 0 0 15px #26110a,0 0 0 16px rgba(201,150,62,.4),0 30px 60px rgba(0,0,0,.8),inset 0 0 60px rgba(0,0,0,.55),inset 0 10px 30px rgba(0,0,0,.4)}
+/* baize texture and a gold printed line like a real card table */
+.felt::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:.35;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px)}
+.felt .rail{position:absolute;inset:8% 7%;border-radius:50%;border:1.5px solid rgba(227,176,75,.28);pointer-events:none}
+.felt-mid{position:absolute;inset:12% 10%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.4vh,10px);text-align:center;z-index:2}
+.claim{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:100%}
+.claim small{font-weight:800;font-size:clamp(10px,2.8vw,11.5px);letter-spacing:.2em;color:#bfe3d9;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.claim b{font-family:var(--display);font-weight:900;font-size:clamp(24px,min(9vw,9.5cqh),46px);line-height:1;color:var(--gold-2);text-shadow:0 2px 0 #6b4a12,0 6px 18px rgba(0,0,0,.65);white-space:nowrap}
+.claim b .x{color:#fff}
+.claim b.nr{font-size:clamp(17px,min(5.6vw,6cqh),28px);white-space:normal;line-height:1.08;text-wrap:balance}
+.claim .cap{font-size:clamp(10.5px,2.9vw,12px);font-weight:700;color:#bfe3d9;margin-top:4px;opacity:.9} .claim .cap.over{color:#ffb3c0;opacity:1}
+/* the pile: a messy heap of face-down cards, newest on top */
+.pile{position:relative;width:calc(var(--cw) * 2.1);height:calc(var(--cw) * 1.75);display:grid;place-items:center;--cw:clamp(34px,min(12.5vw,12cqh),62px);flex:none}
+.pile .pcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(var(--rot));box-shadow:0 2px 3px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.35)}
+.pile .pcard.top{box-shadow:0 0 0 2px #ff6a7f,0 0 18px rgba(255,61,110,.55),0 4px 8px rgba(0,0,0,.5)}
+.pile .ghostpile{width:var(--cw);aspect-ratio:2/3;border-radius:8px;border:2px dashed rgba(191,227,217,.28)}
+.pilen{position:absolute;right:-4px;top:-2px;z-index:30;min-width:28px;height:28px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font:800 14px/1 var(--num);color:#2a1604;
+  background:radial-gradient(circle at 40% 30%,#fff1c4,#e3b04b 60%,#a8741f);box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,248,220,.5)}
+.pilecount{font-weight:700;font-size:clamp(10.5px,2.9vw,12px);color:#bfe3d9;opacity:.8}
+/* players: a poker chip each, seated round the rail; you at the bottom */
+.chips.seats{display:block;position:absolute;inset:0;pointer-events:none;z-index:4}
+.chips .chip.seat{border:0;box-shadow:none;background:none;border-radius:0}
+.seat{position:absolute;left:calc(50% + cos(var(--a)) * var(--rx));top:calc(50% + sin(var(--a)) * min(calc(var(--ry) * 1.02),calc(50% - 50px)));transform:translate(-50%,-50%);
+  width:var(--seat);min-height:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;pointer-events:auto}
+.seat .tok{position:relative;width:var(--tok);height:var(--tok);flex:none;border-radius:50%;display:grid;place-items:center;
+  background:repeating-conic-gradient(from 8deg,#f7f0e4 0 14deg,var(--c) 14deg 45deg);box-shadow:0 5px 0 rgba(0,0,0,.45),0 8px 14px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.2)}
+.seat .av{width:72%;height:72%;border-radius:50%;display:grid;place-items:center;font:900 clamp(17px,5vw,23px)/1 var(--display);color:#1c1626;
+  background:radial-gradient(circle at 40% 32%,#fff,var(--c) 75%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -3px 6px rgba(0,0,0,.25)}
+.seat .crown{position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:26px;height:19px;filter:drop-shadow(0 2px 3px #000)}
+/* cards in hand: a little card back with the count */
+.seat .val{position:absolute;right:-12px;bottom:-6px;display:flex;align-items:center;gap:0;font:800 12.5px/1 var(--num);color:#fff;background:#1a0f20;border:1.5px solid rgba(227,176,75,.7);border-radius:7px;padding:3px 5px 3px 3px;box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.seat .val i{width:9px;height:13px;border-radius:2px;margin-right:4px;background:linear-gradient(135deg,#7a2f8c,#2a0f36);box-shadow:inset 0 0 0 1px rgba(246,213,138,.7)}
+.seat .badge{position:absolute;top:-8px;left:-14px;right:auto}
+.seat .nm{max-width:100%;font:800 clamp(12px,3.4vw,14px)/1.12 var(--num);color:var(--ink);padding:3px 8px;border-radius:8px;background:rgba(10,6,12,.82);border:1px solid rgba(227,176,75,.22);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.seat .sub{display:block;font:700 clamp(10px,2.8vw,11.5px)/1.15 var(--num);color:var(--dim)}
+.seat .tmr{position:static;display:block;margin-top:1px;background:none;border:0;padding:0;line-height:1.1}
+.seat.me .sub{color:var(--gold-2)}
+.seat.me .nm{border-color:rgba(246,213,138,.8);background:rgba(44,30,8,.88)}
+/* whose turn: the chip lifts into the lamp light with a gold halo */
+.seat.turn .tok{box-shadow:0 0 0 3px #f6d58a,0 0 22px 6px rgba(246,213,138,.55),0 8px 14px rgba(0,0,0,.6)}
+.seat.turn{transform:translate(-50%,-50%) translateY(-3px)}
+.seat.turn .nm{border-color:#f6d58a;color:#fff}
+/* the player whose play is still callable: a suspicious red ring */
+.seat.lastby .tok{box-shadow:0 0 0 3px #ff4d6e,0 0 18px 4px rgba(255,61,110,.5),0 8px 14px rgba(0,0,0,.6)}
+.seat.lastby .sub{color:#ffb3c0}
+.seat.lastby.turn .tok{box-shadow:0 0 0 3px #f6d58a,0 0 0 6px #ff4d6e,0 8px 14px rgba(0,0,0,.6)}
+@container (max-height:430px){ .seat{--tok:clamp(36px,10.5vw,46px)} .seat .sub{display:none} .pilecount{display:none} .claim .cap{margin-top:2px} }
+@container (max-height:340px){ .claim small{display:none} }
+@media (min-width:700px){ .room{--rx:min(34vw,300px)} }
+/* the reveal: a face-down hand flips one card at a time, then a verdict stamp slams down */
+.callfx{gap:12px}
+.callfx .caller{font:900 clamp(24px,7vw,36px)/1 var(--display);color:#fff;text-shadow:0 0 18px rgba(255,61,110,.7),0 3px 8px #000;animation:callin .45s cubic-bezier(.2,1.5,.4,1) both}
+.callfx .reveal{position:relative;gap:8px;--cw:clamp(58px,17vw,84px);perspective:700px;margin:4px 0}
+.flipc{width:var(--cw);aspect-ratio:2/3;flex:none}
+.fc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:fcflip .5s cubic-bezier(.3,1.2,.5,1) var(--d) both}
+.fc-in>.pcard{position:absolute;inset:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px}
+.fc-in>.fc-f{transform:rotateY(180deg)}
+.flipc.lie .fc-f{box-shadow:0 0 0 3px #ff4d6e,0 0 22px rgba(255,77,110,.7)}
+.flipc.true .fc-f{box-shadow:0 0 0 3px #2fb6a3,0 0 18px rgba(47,182,163,.6)}
+@keyframes fcflip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.stamp{position:absolute;left:50%;top:50%;z-index:2;padding:4px 16px;font:900 clamp(30px,9vw,44px)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;border:4px solid currentColor;border-radius:10px;
+  background:rgba(10,6,12,.55);transform:translate(-50%,-50%) rotate(-12deg);animation:stamp .35s cubic-bezier(.3,1.6,.5,1) var(--d) both;text-shadow:0 2px 6px #000}
+.stamp.lie{color:#ff5a76;box-shadow:0 0 30px rgba(255,61,110,.5)} .stamp.true{color:#5fe0c8;box-shadow:0 0 30px rgba(47,182,163,.45)}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(2.6);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
+@keyframes callin{from{transform:scale(.6);opacity:0}}
+.callfx .t.sm,.callfx .l{animation:fadein .3s var(--d) both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){ .fc-in,.stamp,.callfx .caller,.callfx .t.sm,.callfx .l{animation-duration:.01s!important;animation-delay:0s!important} }
+/* the dock: a leather rail at the table's edge — rank picker, buttons, hand */
+.dock{background:linear-gradient(180deg,rgba(38,20,14,.96),rgba(16,9,10,.97));border-color:rgba(201,150,62,.45);box-shadow:0 -1px 0 rgba(246,213,138,.25) inset,0 -12px 30px rgba(0,0,0,.6)}
+.dock.callable{border-color:rgba(255,77,110,.6)}
 .handn{margin-left:auto;font-size:12px;font-weight:700}
 .actions{align-items:center}
 .actions .btn{flex:1 1 auto;min-height:48px}
+.actions .btn.ghost{flex:0 1 auto;min-width:84px}
+.btn.bluff{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.btn.bluff .bl{font:900 20px/1 var(--display);letter-spacing:.03em}
+.btn.bluff .on{font:700 11px/1 var(--num);opacity:.85;letter-spacing:.02em}
+.btn.bluff.wide{flex:1 1 100%;min-height:54px}
+.btn.bluff.wide .bl{font-size:23px}
 .ranks{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;width:100%}
-.rk{all:unset;cursor:pointer;text-align:center;font-family:var(--display);font-weight:900;font-size:17px;padding:8px 0;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
-.rk.on{background:var(--gold);color:#2a1604;border-color:var(--gold)}
+.rk{all:unset;cursor:pointer;text-align:center;font-family:var(--display);font-weight:900;font-size:17px;padding:0;min-height:40px;line-height:40px;border-radius:9px;background:#f8f2e4;color:#1c1626;box-shadow:0 2px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.12)}
+.rk.on{background:linear-gradient(180deg,#f6d58a,#c98e2c);color:#2a1604;transform:translateY(-2px);box-shadow:0 0 0 2px #fff3c8,0 4px 10px rgba(227,176,75,.5)}
 @media (max-width:520px){ .ranks{grid-template-columns:repeat(7,minmax(0,1fr))} }
-.hand{display:flex;flex-direction:column;gap:0;padding:12px 4px 4px;--cw:clamp(46px,13vw,62px)}
+.hand{display:flex;flex-direction:column;gap:0;padding:14px 4px 4px;--cw:clamp(46px,13vw,62px)}
 .hrow{display:flex;justify-content:center;min-width:0}
 .hrow .hc+.hc{margin-left:min(4px,calc((100% - var(--n) * var(--cw)) / (var(--n) - 1)))}
 .hrow+.hrow{margin-top:calc(var(--cw) * -1)}
-
-.hc{all:unset;cursor:pointer;flex:none;border-radius:9px;transition:transform .15s}
+.hc{all:unset;cursor:pointer;flex:none;border-radius:9px;transition:transform .15s;transform:translateY(calc(var(--k,0) * var(--k,0) * .9px)) rotate(calc(var(--k,0) * 1.6deg));transform-origin:50% 120%}
+.hc .pcard{box-shadow:0 4px 8px rgba(0,0,0,.45)}
 .hc[disabled]{cursor:default}
-.hc.on{transform:translateY(-10px)} .hc.on .pcard{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(227,176,75,.6);border-radius:8px}
+.hc.on{transform:translateY(-14px) rotate(calc(var(--k,0) * 1.6deg))} .hc.on .pcard{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(227,176,75,.6);border-radius:8px}
 .hand.pickable .hc.match .pcard{box-shadow:0 0 0 2px rgba(47,182,163,.8);border-radius:8px}
 .hand.pickable .hc.on.match .pcard{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(227,176,75,.6)}
 .hist{display:flex;flex-direction:column;gap:8px} .hist .h{background:var(--bg2);border-radius:12px;padding:8px 12px;display:flex;flex-direction:row;align-items:center;gap:10px} .hist .pl{width:18px;color:var(--gold-2)}
@@ -107,6 +189,7 @@
 .page:has(#link)>.row:has([data-act="rules"])+.err:empty{display:none}
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#3a3046;color:#9c90a8;box-shadow:0 3px 0 #1c1626;border:1px solid rgba(255,255,255,.08)}
 @media (min-width:700px){.page:has(#link)>.hero{transform:rotate(-.9deg)}}
+@media (max-height:600px){ .hand{--cw:clamp(38px,11.5vw,48px);padding-top:10px} .actions .btn{min-height:44px} }
 @media (prefers-reduced-motion:reduce){ .hc{transition:none} }
 </style>
 <script type="module">import { CSS } from "../drinks/cards.js"; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);</script>

@@ -27,6 +27,7 @@ const T = startTable({
   game, scores, podium, effect, onAct,
   onView: (v, prev, ctx) => {
     if (!prev || prev.seq !== v.seq) pick.sel = pick.sel.filter(c => v.hand.includes(c));
+    if (!v.waiting.includes(ctx.S.me)) pick.sel = [];
     if (!v.waiting.includes(ctx.S.me) || v.rank !== null) pick.rank = null;
   },
 });
@@ -36,49 +37,64 @@ function leaderOf(v) {
   const min = Math.min(...v.players.map(p => p.cards)), top = v.players.filter(p => p.cards === min);
   return top.length === 1 ? top[0].id : null;
 }
+// a cheap stable pseudo-random from a number: the pile's mess stays put between renders
+const jit = (i, k) => (((i + 1) * (k * 7919 + 104729)) % 997) / 997;
+// the smoky card room: a felt oval under a lamp, players seated round it on poker chips, you at the bottom,
+// the face-down pile in the middle growing as people lie, and the claim on the table in big gold type
 function game(ctx) {
-  const v = ctx.V(), { S } = ctx, lead = leaderOf(v);
-  const chips = v.players.map((p, i) => {
-    const put = v.plays.filter(x => x.pid === p.id).reduce((s, x) => s + x.count, 0), last = v.lastBy === p.id;
-    return `<div class="chip ${v.waiting.includes(p.id) ? "turn" : ""} ${p.id === S.me ? "me" : ""} ${last ? "lastby" : ""}" data-pid="${p.id}">${p.id === lead ? ctx.CROWN : ""}
-      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
-      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}<span class="sub">${put ? `${put} down` : p.caught ? `caught ${p.caught}×` : "&nbsp;"}</span></span>
-      <span class="val" title="Cards in hand">🂠 ${p.cards}</span>${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
+  const v = ctx.V(), { S } = ctx, lead = leaderOf(v), n = v.players.length, mi = Math.max(0, v.me);
+  const lp = v.plays.at(-1), over = v.phase === "gameOver";
+  const seats = v.players.map((p, i) => {
+    const put = v.plays.filter(x => x.pid === p.id).reduce((s, x) => s + x.count, 0), last = !over && v.lastBy === p.id;
+    const ang = 90 + ((i - mi + n) % n) * 360 / n, me = p.id === S.me, turn = v.waiting.includes(p.id), bot = S.bots?.includes(p.id);
+    const sub = over ? (v.result.winners[0] === p.id ? "out first!" : `${p.cards} left`) : last ? `just played ${lp.count}` : put ? `${put} down` : p.caught ? `caught ${p.caught}×` : "";
+    return `<div class="chip seat ${turn ? "turn" : ""} ${me ? "me" : ""} ${last ? "lastby" : ""} ${p.id === lead ? "lead" : ""}" data-pid="${p.id}" style="--a:${ang}deg;--c:${ctx.SEAT[i]}">
+      <span class="tok"><span class="av">${esc(p.name[0]?.toUpperCase())}</span>${p.id === lead ? ctx.CROWN : ""}
+        <span class="val" title="Cards in hand"><i></i>${p.cards}</span>${bot ? `<span class="badge bot">BOT</span>` : ""}</span>
+      <span class="nm">${esc(p.name)}${sub || me ? `<span class="sub">${sub || "you"}</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></span></div>`;
   }).join("");
   const claimed = v.plays.reduce((s, x) => s + x.count, 0), cap = 4 * v.decks;
-  const pile = v.phase === "gameOver" ? `<div class="table-mid"><div class="claim"><small>GAME OVER</small><b>${esc(ctx.nameOf(v.result.winners[0]))} ${v.result.winners[0] === S.me ? "win" : "wins"}!</b><span class="cap">out of cards first</span></div></div>` : `<div class="table-mid">
-      <div class="claim">${v.rank === null ? `<small>NEW ROUND</small><b>${v.turn === S.me ? "You name" : `${esc(ctx.nameOf(v.turn))} names`} the rank</b>` : `<small>CLAIMING</small><b>${plural(v.rank)}</b><span class="cap ${claimed > cap ? "over" : ""}">${claimed} of ${cap} claimed</span>`}</div>
-      <div class="pile" id="pile">${v.pileCount ? Array.from({ length: Math.min(v.pileCount, 14) }, (_, i) => back("", `style="--i:${i};--rot:${((i * 37) % 23) - 11}deg"`)).join("") : `<span class="muted">Pile is empty</span>`}</div>
-      ${v.pileCount || v.cleared ? `<div class="pilecount">${v.pileCount ? `${v.pileCount} card${v.pileCount === 1 ? "" : "s"} in the pile` : ""}${v.pileCount && v.cleared ? " · " : ""}${v.cleared ? `${v.cleared} cleared away so far` : ""}</div>` : ""}
-      ${v.plays.length ? `<div class="trail">${v.plays.map(x => `<span>${esc(ctx.nameOf(x.pid))} <b>${x.count}</b></span>`).join("<i>→</i>")}</div>` : ""}
+  let claim;
+  if (over) claim = `<small>GAME OVER</small><b>${esc(ctx.nameOf(v.result.winners[0]))} ${v.result.winners[0] === S.me ? "win" : "wins"}!</b><span class="cap">out of cards first</span>`;
+  else if (v.rank === null) claim = `<small>NEW ROUND</small><b class="nr">${v.turn === S.me ? "You name" : `${esc(ctx.nameOf(v.turn))} names`} the rank</b>`;
+  else claim = `<small>${lp ? `${esc(ctx.nameOf(lp.pid)).toUpperCase()} CLAIMS` : "CLAIMING"}</small><b>${lp ? `<span class="x">${lp.count} ×</span> ` : ""}${plural(v.rank)}</b><span class="cap ${claimed > cap ? "over" : ""}">${claimed} of ${cap} ${plural(v.rank).toLowerCase()} claimed${claimed > cap ? " — someone's lying" : ""}</span>`;
+  const shown = Math.min(v.pileCount, 22);
+  const pile = Array.from({ length: shown }, (_, i) => back(i === shown - 1 && v.canCall ? "top" : "", `style="--rot:${Math.round(jit(i, 3) * 70 - 35)}deg;--dx:${Math.round(jit(i, 5) * 34 - 17)}px;--dy:${Math.round(jit(i, 11) * 22 - 11)}px"`)).join("");
+  const mid = `<div class="felt-mid">
+      <div class="claim">${claim}</div>
+      <div class="pile ${v.pileCount ? "" : "empty"}" id="pile">${pile || `<span class="ghostpile"></span>`}${v.pileCount ? `<span class="pilen">${v.pileCount}</span>` : ""}</div>
+      ${!over && (v.pileCount || v.cleared) ? `<div class="pilecount">${v.pileCount ? `${v.pileCount} face down` : "pile is empty"}${v.cleared ? ` · ${v.cleared} cleared` : ""}</div>` : ""}
     </div>`;
   return `<div id="table">${ctx.topBar(`<span class="rnd"><small>DECKS</small>${v.decks}</span>`)}
-    <div class="scroll">${pile}<div class="chips">${chips}</div></div>${dock(v, ctx)}</div>`;
+    <div class="scroll"><div class="room n${n}"><div class="felt"><div class="rail"></div>${mid}</div><div class="chips seats">${seats}</div></div></div>${dock(v, ctx)}</div>`;
 }
 function dock(v, ctx) {
   const mine = ctx.myTurn(), timer = mine ? ` <span class="tmr big" data-tmr="${ctx.S.me}"></span>` : "", n = pick.sel.length;
+  const lp = v.plays.at(-1), callBtn = (cls = "") => `<button class="btn bluff ${cls}" data-act="call" data-at="${v.callAt}"><span class="bl">Bluff!</span><span class="on">${esc(ctx.nameOf(lp.pid))}'s ${lp.count}</span></button>`;
   let status, actions = "";
   if (v.phase === "gameOver") { status = `${esc(ctx.nameOf(v.result.winners[0]))} ${v.result.winners[0] === ctx.S.me ? "are" : "is"} out of cards!`; actions = `<button class="btn big" data-act="over">Results</button>`; }
-  else if (!mine) status = v.rank === null ? `${esc(ctx.nameOf(v.turn))} is starting a round…` : `${esc(ctx.nameOf(v.turn))}'s turn — bluff, play or pass`;
+  else if (!mine) {
+    if (v.canCall) { status = `${esc(ctx.nameOf(lp.pid))} put down ${lp.count} “${plural(v.rank)}” — believe it?`; actions = callBtn("wide"); }
+    else status = v.rank === null ? `${esc(ctx.nameOf(v.turn))} is starting a round…` : lp && lp.pid === ctx.S.me ? `Your ${lp.count} “${plural(v.rank)}” are down — anyone can call` : `${esc(ctx.nameOf(v.turn))}'s turn — play or pass`;
+  }
   else if (v.rank === null) {
     const r = pick.rank;
     status = r ? `Pick 1–${E.MAX_PLAY} cards to play as ${plural(r)}` : "You start: name a rank, then pick your cards";
     actions = `<div class="ranks">${E.RANKS.map(x => `<button class="rk ${r === x ? "on" : ""}" data-act="rank" data-r="${x}">${RANK_TXT(x)}</button>`).join("")}</div>
-      <button class="btn" data-act="play" ${r && n ? "" : "disabled"}>Play ${n || ""} as ${r ? plural(r) : "…"}</button>`;
+      <button class="btn primary" data-act="play" ${r && n ? "" : "disabled"}>Play ${n || ""} as ${r ? plural(r) : "…"}</button>`;
   } else {
-    const lp = v.plays.at(-1);
-    status = v.canCall ? `${esc(ctx.nameOf(lp.pid))} put down ${lp.count} “${plural(v.rank)}”` : `${esc(ctx.nameOf(lp.pid))}'s ${lp.count} “${plural(v.rank)}” stood — play or pass`;
-    actions = `${v.canCall ? `<button class="btn bluff" data-act="call">Bluff!</button>` : ""}
-      <button class="btn" data-act="play" ${n ? "" : "disabled"}>Play ${n || ""} as ${plural(v.rank)}</button>
+    status = v.canCall ? `${esc(ctx.nameOf(lp.pid))} put down ${lp.count} “${plural(v.rank)}”` : `${esc(ctx.nameOf(lp.pid))}'s ${lp.count} “${plural(v.rank)}” — play or pass`;
+    actions = `${v.canCall ? callBtn() : ""}
+      <button class="btn primary" data-act="play" ${n ? "" : "disabled"}>Play ${n || ""} as ${plural(v.rank)}</button>
       <button class="btn ghost" data-act="pass">Pass</button>`;
   }
   const hand = v.hand.slice().sort((a, b) => rankOf(a) - rankOf(b) || (a < b ? -1 : 1));
   // the whole hand always fits: at most 10 cards a row, overlapping sideways, and the rows overlap so each card shows its corner
   const per = Math.ceil(hand.length / Math.max(1, Math.ceil(hand.length / 10)));
   const rows = Array.from({ length: Math.ceil(hand.length / per) }, (_, i) => hand.slice(i * per, (i + 1) * per));
-  const cardBtn = c => `<button class="hc ${pick.sel.includes(c) ? "on" : ""} ${v.rank && rankOf(c) === v.rank ? "match" : ""}" data-act="card" data-card="${c}" ${mine ? "" : "disabled"}>${face(c)}</button>`;
-  const handHtml = `<div class="hand ${mine ? "pickable" : ""}">${rows.map(r => `<div class="hrow" style="--n:${r.length}">${r.map(cardBtn).join("")}</div>`).join("")}</div>`;
-  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span><span class="muted handn">${v.hand.length} in hand${n ? ` · ${n} picked` : ""}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}${handHtml}</div>`;
+  const cardBtn = (c, k, m) => `<button class="hc ${pick.sel.includes(c) ? "on" : ""} ${v.rank && rankOf(c) === v.rank ? "match" : ""}" style="--k:${(k - (m - 1) / 2).toFixed(1)}" data-act="card" data-card="${c}" ${mine ? "" : "disabled"}>${face(c)}</button>`;
+  const handHtml = `<div class="hand ${mine ? "pickable" : ""}">${rows.map(r => `<div class="hrow" style="--n:${r.length}">${r.map((c, k) => cardBtn(c, k, r.length)).join("")}</div>`).join("")}</div>`;
+  return `<div class="dock ${mine ? "mine" : ""} ${!mine && v.canCall ? "callable" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span><span class="muted handn">${v.hand.length} in hand${n ? ` · ${n} picked` : ""}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}${handHtml}</div>`;
 }
 function onAct(a, el, ctx) {
   const v = ctx.V();
@@ -94,7 +110,7 @@ function onAct(a, el, ctx) {
     pick.sel = []; pick.rank = null; ctx.room.act(act); return true;
   }
   if (a === "pass") { pick.sel = []; ctx.room.act({ type: "pass" }); return true; }
-  if (a === "call") { pick.sel = []; ctx.room.act({ type: "call" }); return true; }
+  if (a === "call") { if (!v.canCall) return true; if (ctx.myTurn()) pick.sel = []; ctx.room.act({ type: "call", at: +el.dataset.at }); return true; }
   return undefined;
 }
 function effect(last, v, prev, ctx) {
@@ -103,16 +119,17 @@ function effect(last, v, prev, ctx) {
     for (let i = 0; i < last.count; i++) ctx.fly(back(), chip(last.pid), pileR(), { w: 34, h: 51, delay: i * 90, rot: (i - 1) * 9 });
     setTimeout(() => ctx.tag(chip(last.pid), `${last.count} × ${RANK_TXT(last.rank)}`, ""), 120);
     if (last.lead) ctx.tag(ctx.rectOf(".claim"), plural(last.rank), "good", 200);
-    if (!last.left) ctx.showFx(`<div class="t">Last cards down!</div><div class="l">${who(last.pid)} ${last.pid === ctx.S.me ? "have" : "has"} nothing left — call it or let it stand</div>`, 1800);
+    if (!last.left) ctx.showFx(`<div class="t">Last cards down!</div><div class="l">${who(last.pid)} ${last.pid === ctx.S.me ? "have" : "has"} nothing left — anyone can call it</div>`, 1800);
   }
   if (last.kind === "pass") ctx.tag(chip(last.pid), "Pass", "");
   if (last.clear) ctx.showFx(`<div class="t">Everyone passed</div><div class="l">${last.clear.count} cards cleared away · ${who(last.clear.by)} start${last.clear.by === ctx.S.me ? "" : "s"} a new round</div>`, 1700);
   if (last.kind === "call") {
-    const cards = last.cards.map((c, i) => face(c, `flip ${rankOf(c) === last.rank ? "true" : "lie"}`, `style="animation-delay:${i * .12}s"`)).join("");
-    const head = last.lie ? "Caught bluffing!" : "No bluff!";
+    // the dramatic bit: the called cards land face down, flip one by one, then the verdict is stamped across them
+    const cards = last.cards.map((c, i) => `<div class="flipc ${rankOf(c) === last.rank ? "true" : "lie"}" style="--d:${0.35 + i * 0.22}s"><div class="fc-in">${back("fc-b")}${face(c, "fc-f")}</div></div>`).join("");
+    const stampAt = (0.35 + last.cards.length * 0.22 + 0.35).toFixed(2);
     const line = last.lie ? `${who(last.liar)} lied about ${plural(last.rank)} · takes ${last.count} card${last.count === 1 ? "" : "s"}` : `${who(last.liar)} told the truth · ${who(last.pid)} take${last.pid === ctx.S.me ? "" : "s"} ${last.count} card${last.count === 1 ? "" : "s"}`;
-    ctx.showFx(`<div class="reveal">${cards}</div><div class="t">${who(last.pid)}: “Bluff!”</div><div class="t sm">${head}</div><div class="l">${line}</div>`, 2600, last.lie ? "good" : "bad");
-    setTimeout(() => { ctx.tag(chip(last.taker), `+${last.count} 🂠`, "bad"); if (last.taker === ctx.S.me) ctx.shake(); }, 2500);
+    ctx.showFx(`<div class="caller">${who(last.pid)}: “Bluff!”</div><div class="reveal">${cards}<div class="stamp ${last.lie ? "lie" : "true"}" style="--d:${stampAt}s">${last.lie ? "Liar!" : "True"}</div></div><div class="t sm" style="--d:${stampAt}s">${last.lie ? "Caught bluffing!" : "No bluff!"}</div><div class="l" style="--d:${stampAt}s">${line}</div>`, 3200, `callfx ${last.lie ? "good" : "bad"}`);
+    setTimeout(() => { ctx.tag(chip(last.taker), `+${last.count} 🂠`, "bad"); if (last.taker === ctx.S.me) ctx.shake(); }, 3100);
   }
 }
 function scores(ctx) {

@@ -47,23 +47,40 @@ function claimText(v, ctx, t) {
   return `${who(ctx, t.actor)} ${what}`;
 }
 
+function purse(n, big = false) {   // a little stack of real coins with the count stamped on the top one
+  const k = Math.min(n, big ? 12 : 9);
+  return `<span class="purse ${big ? "big" : ""}" style="--n:${Math.max(k, 1)}" title="${n} coin${n === 1 ? "" : "s"}">${Array.from({ length: Math.max(k, 1) }, (_, i) => `<i class="${n ? "" : "none"}" style="--k:${i}"></i>`).join("")}<b>${n}</b></span>`;
+}
+function seat(v, ctx, p, i) {
+  const { S } = ctx, t = v.T, me = p.id === S.me, n = v.players.length, mi = Math.max(0, v.me);
+  const ang = 90 + ((i - mi + n) % n) * 360 / n, sin = a => Math.sin(a * Math.PI / 180);
+  // stretch the far side of the oval so the top seats sit at the top of the table whatever the head count
+  const up = Math.max(...v.players.map((_, j) => -sin(90 + j * 360 / n))), y = sin(ang) < 0 && up > 0 ? sin(ang) / up : sin(ang);
+  // face only for cards already turned up (or everything at the end); never a hidden card, even my own, on the table
+  const face = c => c.r && (c.up || v.phase === "gameOver");
+  const cards = p.cards.map((c, k) => `<span class="m ${c.up ? "up" : ""}" style="--t:${(k - (p.cards.length - 1) / 2) * 12}deg">${face(c) ? `<img src="${ART(c.r)}" alt="${RN(c.r)}">` : ""}</span>`).join("");
+  const aim = t && (t.target === p.id || t.blocker === p.id);
+  return `<div class="chip seat ${v.turn === p.id ? "turn" : ""} ${me ? "me" : ""} ${p.alive ? "" : "out"} ${aim ? "aim" : ""} ${p.name.length > 8 ? "long" : ""}" data-pid="${p.id}" style="--a:${ang}deg;--y:${y.toFixed(3)}">
+      <span class="hand">${cards}${purse(p.coins)}</span>
+      <span class="nm"><span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span><span class="pn">${esc(p.name)}</span>${fac(p.faction)}${p.alive ? "" : `<span class="sub">out</span>`}</span>
+      ${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
+}
 function game(ctx) {
-  const v = ctx.V(), { S } = ctx, t = v.T;
-  const chips = v.players.map((p, i) => `<div class="chip ${v.turn === p.id ? "turn" : ""} ${p.id === S.me ? "me" : ""} ${p.alive ? "" : "out"} ${t && (t.target === p.id || t.blocker === p.id) ? "aim" : ""}" data-pid="${p.id}">
-      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
-      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""} ${fac(p.faction)}<span class="sub">${p.alive ? "" : "out · "}${coin(p.coins)}</span></span>
-      <span class="mini">${p.cards.map(c => `<span class="m ${c.up ? "up" : ""}" title="${c.up ? RN(c.r) : "hidden"}">${c.up ? `<img src="${ART(c.r)}" alt="${RN(c.r)}">` : ""}</span>`).join("")}</span>
-      ${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`).join("");
-  let mid = `<div class="claim idle"><span class="muted">${v.phase === "gameOver" ? "" : `${esc(ctx.nameOf(v.turn))} ${v.turn === S.me ? "are" : "is"} choosing an action…`}</span></div>`;
+  const v = ctx.V(), { S } = ctx, t = v.T, n = v.players.length;
+  const seats = v.players.map((p, i) => seat(v, ctx, p, i)).join("");
+  const lastLine = v.log.length ? logLine(v.log.at(-1), ctx) : "";
+  let mid = `<div class="claim idle"><span class="seal">♛</span><div class="ct">${v.phase === "gameOver" ? `<b>${esc(ctx.nameOf(v.result.winners[0]))}</b> ${v.result.winners[0] === S.me ? "rule" : "rules"} the court` : `<b>${esc(ctx.nameOf(v.turn))}</b> ${v.turn === S.me ? "are" : "is"} choosing an action…`}${lastLine && v.phase !== "gameOver" ? `<div class="wl">${lastLine}</div>` : ""}</div></div>`;
   if (t) {
     const blk = t.blocker ? `<div class="blk">🛡 ${esc(ctx.nameOf(t.blocker))} ${t.blocker === S.me ? "block" : "blocks"} as the <b>${RN(t.blockAs)}</b></div>` : "";
-    const left = v.waiting.length && (v.phase === "respond" || v.phase === "blockRespond") ? `<div class="muted wl">Waiting on ${v.waiting.map(p => esc(ctx.plainName(p))).join(", ")}</div>` : "";
-    mid = `<div class="claim">${t.claim ? card(t.claim, "small") : ""}<div class="ct"><div class="eyebrow">${esc(E.ACT[t.type].label)}</div><div>${claimText(v, ctx, t)}</div>${blk}${left}</div>${t.blockAs ? card(t.blockAs, "small") : ""}</div>`;
+    const left = v.waiting.length && (v.phase === "respond" || v.phase === "blockRespond") ? `<div class="wl">Waiting on ${v.waiting.map(p => esc(ctx.plainName(p))).join(", ")}</div>` : "";
+    const cards = t.claim || t.blockAs ? `<div class="claimcards">${t.claim ? card(t.claim, "small") : ""}${t.blockAs ? card(t.blockAs, "small block") : ""}</div>` : `<span class="seal act">${t.type === "coup" ? "⚔" : "🪙"}</span>`;
+    mid = `<div class="claim ${t.blockAs ? "blocked" : ""}">${cards}<div class="ct"><div class="eyebrow">${esc(E.ACT[t.type].label)}</div><div>${claimText(v, ctx, t)}</div>${blk}${left}</div></div>`;
   }
   const facts = `<span class="rnd"><small>COURT</small>${v.deckN}</span>${v.settings.factions === "on" ? `<span class="rnd"><small>RESERVE</small>${v.reserve}</span>` : ""}`;
-  const log = v.log.slice(-5).reverse().map(e => `<li>${logLine(e, ctx)}</li>`).filter(x => x !== "<li></li>").join("");
+  const log = v.log.slice(-6).reverse().map(e => `<li>${logLine(e, ctx)}</li>`).filter(x => x !== "<li></li>").join("");
   return `<div id="table">${ctx.topBar(facts)}
-    <div class="scroll">${mid}<div class="chips">${chips}</div>${log ? `<ul class="log">${log}</ul>` : ""}</div>${dock(v, ctx)}</div>`;
+    <div class="scroll"><div class="court n${n}"><div class="felt"><div class="felt-in">${mid}</div></div><div class="chips">${seats}</div></div>
+      ${log ? `<ul class="log"><li class="lh">Court record</li>${log}</ul>` : ""}</div>${dock(v, ctx)}</div>`;
 }
 function logLine(e, ctx) {
   const n = p => who(ctx, p, true), N = p => who(ctx, p);
@@ -85,18 +102,18 @@ function dock(v, ctx) {
   const { S } = ctx, me = v.players[v.me], t = v.T, mine = ctx.myTurn(), timer = mine ? ` <span class="tmr big" data-tmr="${S.me}"></span>` : "";
   let status = "", actions = "";
   const myCards = (sel = "") => `<div class="mycards">${v.mine.map((c, i) => card(c.r, `${c.up ? "dead" : ""} ${sel && !c.up ? "pickable" : ""}`, sel && !c.up ? `data-act="${sel}" data-i="${i}" role="button" tabindex="0"` : "")).join("")}</div>`;
-  let cards = me ? myCards() : "";
+  let cards = me ? myCards() : "", tiny = false;
   if (v.phase === "action" && mine) {
     const c = me.coins;
     if (pick.type) {
       const tg = v.players.filter(p => aimable(v, me, p.id, pick.type) || (pick.type === "convert" && p.id === me.id));
       status = pick.type === "convert" ? "Convert who? (yourself: 1 coin · someone else: 2)" : `${E.ACT[pick.type].label} — pick a player`;
-      actions = `<div class="targets">${tg.map(p => `<button class="btn ghost small" data-act="tgt" data-t="${p.id}">${esc(p.id === me.id ? "Me" : p.name)}${p.id === me.id ? "" : ` · ${p.coins}🪙`}</button>`).join("")}<button class="btn ghost small" data-act="unpick">Back</button></div>`;
+      actions = `<div class="targets">${tg.map(p => `<button class="tgt" data-act="tgt" data-t="${p.id}"><span class="av" style="background:${ctx.SEAT[v.players.indexOf(p)]}">${esc(p.name[0]?.toUpperCase())}</span><span class="tn">${esc(p.id === me.id ? "Me" : p.name)}</span>${p.id === me.id ? "" : purse(p.coins)}</button>`).join("")}<button class="btn ghost small back" data-act="unpick">Back</button></div>`; tiny = true;
     } else {
-      status = c >= 10 ? "10 coins — you must launch a Coup" : "Your turn — pick an action (you may bluff any character)";
+      status = c >= 10 ? "10 coins — you must launch a Coup" : "Your turn — pick an action"; tiny = true;
       const has = r => v.mine.some(x => !x.up && x.r === r);
       const anyAim = type => v.players.some(p => aimable(v, me, p.id, type));
-      const B = (type, sub, ok = true) => `<button class="act ${has(E.ACT[type].claim === "SWAP" ? v.roles[3] : E.ACT[type].claim) ? "true" : ""}" data-act="do" data-a="${type}" ${ok && (c < 10 || type === "coup") ? "" : "disabled"}><b>${E.ACT[type].label}</b><small>${sub}</small></button>`;
+      const B = (type, sub, ok = true) => `<button class="act a-${type} ${has(E.ACT[type].claim === "SWAP" ? v.roles[3] : E.ACT[type].claim) ? "true" : ""}" data-act="do" data-a="${type}" ${ok && (c < 10 || type === "coup") ? "" : "disabled"}><b>${E.ACT[type].label}</b><small>${sub}</small></button>`;
       const swap = v.roles[3];
       actions = `<div class="acts">${[
         B("income", "+1 coin"), B("aid", "+2 · Duke blocks"), B("coup", "Pay 7", c >= 7 && anyAim("coup")),
@@ -129,7 +146,9 @@ function dock(v, ctx) {
     const w = v.waiting.map(p => esc(ctx.plainName(p))).join(", ");
     status = !me?.alive ? "You're out — watch the court tear itself apart" : t ? { respond: `Waiting on ${w}`, blockRespond: `Waiting on ${w}`, lose: `${w} is choosing a card to lose`, exchange: `${w} is exchanging cards`, examineShow: `${w} is picking a card to show`, examineDecide: `${w} is deciding` }[v.phase] || "" : `${esc(ctx.nameOf(v.turn))} is choosing`;
   }
-  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span><span class="me-coins">${me ? coin(me.coins) : ""}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}${cards}</div>`;
+  if (tiny && cards) cards = cards.replace('class="mycards"', 'class="mycards tiny"');
+  const head = `<div class="dockhead">${tiny ? cards : ""}<span class="status ${mine ? "you" : ""}">${status}${timer}</span><span class="me-coins">${me ? purse(me.coins, true) : ""}</span></div>`;
+  return `<div class="dock ${mine ? "mine" : ""} ph-${v.phase}">${head}${actions ? `<div class="actions">${actions}</div>` : ""}${tiny ? "" : cards}</div>`;
 }
 function onAct(a, el, ctx) {
   const v = ctx.V();

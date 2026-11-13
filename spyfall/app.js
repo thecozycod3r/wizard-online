@@ -28,27 +28,40 @@ const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math
 const leftOf = v => (v.phase === "play" ? v.deadline - Date.now() : v.phase === "vote" && !v.vote?.final ? v.left ?? 0 : 0);
 setInterval(() => { const v = T.V(); const el = document.querySelector(".sclock b"); if (v && el) { const l = leftOf(v); el.textContent = mmss(l); el.parentElement.classList.toggle("low", v.phase === "play" && l < 60000); } }, 250);
 
-function secret(v) {
-  if (!v.you) return `<div class="secret"><p class="muted">You're watching this round.</p></div>`;
-  if (!ui.peek) return `<button class="secret closed" data-act="peek"><img src="${ART("back")}" alt=""><span>Tap to see your card<small>keep it hidden from the others</small></span></button>`;
-  if (v.you.spy) return `<button class="secret open spy" data-act="peek"><img src="${ART("spy")}" alt=""><span><b>You are the SPY</b><small>Work out where everyone is — without giving yourself away</small></span></button>`;
+function secret(v) {   // your card lies face down in the middle of the table — only a tap turns it over, and only on your phone
+  if (!v.you) return `<div class="secret watch"><span><b>Observer</b><small>You're watching this round</small></span></div>`;
+  if (!ui.peek) return `<button class="secret closed" data-act="peek"><img src="${ART("back")}" alt=""><span><em>Top secret</em><b>Your card</b><small>Tap to peek — keep it hidden</small></span></button>`;
+  if (v.you.spy) return `<button class="secret open spy" data-act="peek"><img src="${ART("spy")}" alt=""><span><em>Clearance: none</em><b>You are the spy</b><small>Work out where everyone is — and don't get caught</small></span></button>`;
   const l = LOC[v.you.loc];
-  return `<button class="secret open" data-act="peek"><img src="${ART("back")}" alt=""><span><i>${l.icon}</i><b>${esc(l.name)}</b><small>You are: ${esc(v.you.role)}</small></span></button>`;
+  return `<button class="secret open" data-act="peek"><span><em>Location</em><i>${l.icon}</i><b>${esc(l.name)}</b><small>Your role: <u>${esc(v.you.role)}</u></small></span></button>`;
+}
+function agent(v, ctx, p, i, ys) {
+  const { S } = ctx, me = p.id === S.me, n = v.players.length, mi = Math.max(0, v.me), ang = 90 + ((i - mi + n) % n) * 360 / n, o = v.outcome;
+  const asking = v.asker === p.id && v.phase === "play", sus = v.vote?.suspect === p.id;
+  const vote = v.vote && !sus && p.id in v.vote.votes ? `<span class="stamp ${v.vote.votes[p.id] ? "y" : "n"}">${v.vote.votes[p.id] ? "✓" : "✗"}</span>` : "";
+  const open = (v.phase === "roundOver" || v.phase === "gameOver") && o;   // roles only once the round's cards are turned over
+  const role = open ? (o.spy === p.id ? `<span class="role spy">SPY</span>` : o.roles[p.id] ? `<span class="role">${esc(o.roles[p.id])}</span>` : "") : "";
+  return `<div class="chip agent ${asking ? "turn" : ""} ${me ? "me" : ""} ${sus ? "aim" : ""} ${open && o.spy === p.id ? "wasspy" : ""} ${p.name.length > 8 ? "long" : ""}" data-pid="${p.id}" style="--a:${ang}deg;--y:${ys(ang).toFixed(3)}">
+      <span class="photo" style="--c:${ctx.SEAT[i]}"><span class="av"></span><span class="ini">${esc(p.name[0]?.toUpperCase())}</span>${asking ? `<span class="mic">🎤</span>` : ""}${sus ? `<span class="sus">SUSPECT</span>` : ""}${vote}</span>
+      <span class="nm"><span class="pn">${esc(p.name)}</span><span class="sub">${p.score} pt${p.score === 1 ? "" : "s"}${v.stopped.includes(p.id) && v.phase === "play" ? " · ⏸ used" : ""}</span></span>${role}
+      <span class="val">${asking ? "🎤" : ""}</span>
+      ${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
 }
 function game(ctx) {
-  const v = ctx.V(), { S } = ctx, me = v.players[v.me];
-  const chips = v.players.map((p, i) => `<div class="chip ${v.asker === p.id && v.phase === "play" ? "turn" : ""} ${p.id === S.me ? "me" : ""} ${v.vote?.suspect === p.id ? "aim" : ""}" data-pid="${p.id}">
-      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
-      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}<span class="sub">${p.score} pt${p.score === 1 ? "" : "s"}${v.stopped.includes(p.id) ? " · used their stop" : ""}</span></span>
-      <span class="val">${v.asker === p.id && v.phase === "play" ? "🎤" : v.vote ? (v.vote.suspect === p.id ? "🕵️" : p.id in v.vote.votes ? (v.vote.votes[p.id] ? "👍" : "👎") : "") : ""}</span>
-      ${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`).join("");
-  const spyMe = v.you?.spy;
+  const v = ctx.V(), { S } = ctx, me = v.players[v.me], n = v.players.length;
+  const sin = a => Math.sin(a * Math.PI / 180), up = Math.max(...v.players.map((_, j) => -sin(90 + j * 360 / n))), ys = a => (sin(a) < 0 && up > 0 ? sin(a) / up : sin(a));
+  const agents = v.players.map((p, i) => agent(v, ctx, p, i, ys)).join("");
+  const spyMe = v.you?.spy, over = v.phase === "roundOver" || v.phase === "gameOver";
   const locs = `<div class="locs ${spyMe ? "spyview" : ""}">${LOCATIONS.map(l => `<button class="lc ${ui.crossed.has(l.id) ? "x" : ""} ${!spyMe && v.you?.loc === l.id && ui.peek ? "here" : ""}" data-act="cross" data-l="${l.id}"><i>${l.icon}</i>${esc(l.name)}</button>`).join("")}</div>`;
-  let mid = "";
-  if (v.phase === "roundOver" || v.phase === "gameOver") mid = reveal(v, ctx);
+  const centre = over ? caseShut(v, ctx) : secret(v);
   return `<div id="table">${ctx.topBar(`<span class="rnd"><small>ROUND</small>${v.round}/${v.rounds}</span><span class="sclock"><small>${v.phase === "play" ? "CLOCK" : v.phase === "vote" && !v.vote?.final ? "STOPPED" : "TIME"}</small><b>${mmss(leftOf(v))}</b></span>`)}
-    <div class="scroll">${mid}${v.phase !== "roundOver" && v.phase !== "gameOver" ? secret(v) : ""}<div class="chips">${chips}</div>
-      <div class="eyebrow" style="margin:12px 2px 6px">Locations ${spyMe ? "· tap to cross off" : "· tap to cross off what it's not"}</div>${locs}</div>${dock(v, ctx, me)}</div>`;
+    <div class="scroll">${over ? reveal(v, ctx) : ""}<div class="room n${n}"><div class="desk"><div class="lamp"></div><div class="desk-in">${centre}</div></div><div class="chips">${agents}</div></div>
+      <section class="dossier"><div class="eyebrow">Possible locations <span>${spyMe ? "· tap to cross off" : "· tap to cross off what it's not"}</span></div>${locs}</section></div>${dock(v, ctx, me)}</div>`;
+}
+function caseShut(v, ctx) {   // after the round: the location card lies face up in the middle
+  const o = v.outcome; if (!o) return "";
+  const l = LOC[o.loc];
+  return `<div class="secret open shut"><span><em>It was</em><i>${l.icon}</i><b>${esc(l.name)}</b><small>Spy: <u>${esc(ctx.plainName(o.spy))}</u></small></span></div>`;
 }
 function reveal(v, ctx) {
   const o = v.outcome; if (!o) return "";
@@ -59,7 +72,7 @@ function reveal(v, ctx) {
     : o.how === "nobody" ? `Nobody was convicted — ${spy} ${o.spy === ctx.S.me ? "get" : "gets"} away.`
     : o.winner === "spy" ? `${spy} worked out the location!` : `${spy} guessed ${esc(LOC[o.guess]?.name || "")} — wrong!`;
   const pts = Object.entries(o.gain).map(([p, n]) => `${esc(ctx.nameOf(p))} +${n}`).join(" · ");
-  return `<div class="reveal-r ${o.winner}"><img src="${ART(o.winner === "spy" ? "spy" : "back")}" alt=""><div><div class="eyebrow">${o.winner === "spy" ? "The spy wins" : "The players win"}</div>
+  return `<div class="reveal-r ${o.winner}"><span class="verdict">${o.winner === "spy" ? "Spy escaped" : "Spy caught"}</span><img src="${ART(o.winner === "spy" ? "spy" : "back")}" alt=""><div><div class="eyebrow">${o.winner === "spy" ? "The spy wins" : "The players win"}</div>
     <h2>${l.icon} ${esc(l.name)}</h2><p>${line}</p><p class="muted">${pts}</p>
     <details><summary>Everyone's roles</summary>${Object.entries(o.roles).map(([p, r]) => `${esc(ctx.nameOf(p))}: ${esc(r)}`).join(" · ")}</details></div></div>`;
 }
@@ -67,7 +80,7 @@ function dock(v, ctx, me) {
   const { S } = ctx, mine = ctx.myTurn(), timer = mine ? ` <span class="tmr big" data-tmr="${S.me}"></span>` : "";
   let status = "", actions = "";
   const others = v.players.filter(p => p.id !== S.me);
-  const pickBtns = (act, list) => `<div class="targets">${list.map(p => `<button class="btn ghost small" data-act="${act}" data-t="${p.id}">${esc(p.name)}</button>`).join("")}${act === "accuse" && v.phase === "play" ? `<button class="btn ghost small" data-act="unpick">Back</button>` : ""}</div>`;
+  const pickBtns = (act, list) => `<div class="targets ${act}">${list.map(p => `<button class="tgt" data-act="${act}" data-t="${p.id}"><span class="av" style="background:${ctx.SEAT[v.players.indexOf(p)]}">${esc(p.name[0]?.toUpperCase())}</span><span class="tn">${esc(p.name)}</span></button>`).join("")}${act === "accuse" && v.phase === "play" ? `<button class="btn ghost small" data-act="unpick">Back</button>` : ""}</div>`;
   if (v.phase === "play") {
     if (ui.pick === "accuse") { status = "Stop the clock — who's the spy?"; actions = pickBtns("accuse", others); }
     else if (ui.pick === "guess") {
@@ -78,7 +91,7 @@ function dock(v, ctx, me) {
       const asking = v.asker === S.me;
       status = asking ? "Your question — ask someone out loud, then tap who you asked" : `${esc(ctx.nameOf(v.asker))} ${v.asker === S.me ? "are" : "is"} asking a question`;
       const askable = others.filter(p => p.id !== v.prevAsker || v.players.length <= 2);
-      actions = `${asking ? pickBtns("ask", askable) : ""}<div class="row" style="justify-content:center;width:100%">${v.stopped.includes(S.me) ? `<span class="muted" style="font-size:13px">You've used your clock stop this round</span>` : `<button class="btn reject" data-act="accuse-open">Stop the clock & accuse</button>`}${v.you?.spy ? `<button class="btn" data-act="guess-open">I know where we are!</button>` : ""}</div>`;
+      actions = `${asking ? pickBtns("ask", askable) : ""}<div class="row moves">${v.stopped.includes(S.me) ? `<span class="muted" style="font-size:13px">You've used your clock stop this round</span>` : `<button class="btn reject stampbtn" data-act="accuse-open">⏸ Stop the clock & accuse</button>`}${v.you?.spy ? `<button class="btn guessbtn" data-act="guess-open">I know where we are!</button>` : ""}</div>`;
     }
   } else if (v.phase === "vote") {
     const by = esc(ctx.nameOf(v.vote.by)), sus = v.vote.suspect === S.me ? "you" : esc(ctx.nameOf(v.vote.suspect));

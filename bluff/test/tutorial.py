@@ -61,7 +61,7 @@ def script(t):
         if v["canCall"] and "call" not in shown and (impossible or "follow" in shown or "lie" in shown):
             t.chapter("Call Bluff!"); cap_low(t)
             t.spot(".table-mid", 6)
-            why = f"{claimed} {plural(v['rank'])} are claimed and we hold {len(mine)} ourselves — there are only {4 * v['decks']}." if impossible else "Only you — the very next player — can call the last play. Once you play or pass, it stands."
+            why = f"{claimed} {plural(v['rank'])} are claimed and we hold {len(mine)} ourselves — there are only {4 * v['decks']}." if impossible else "Anyone at the table can call the latest play, on their turn or not — first call wins. It stands once the next cards go down."
             t.say("Think they lied?", why); t.unspot()
             cap_top(t)
             t.spot('[data-act="call"]', 6); t.say("Tap Bluff!", "Their cards are turned over. Caught lying: they pick up the whole pile. All true: you pick it up."); t.unspot()
@@ -97,7 +97,7 @@ def script(t):
     t.say("Keep an eye on the count", "With one deck there are only four of each rank. If more than that get claimed in a round, someone is lying.", ms=5200); t.hide()
     t.fast(moves=6, timeout=100)
     t.chapter("Winning")
-    t.say("Play your last cards — and survive", "Once the next player plays or passes instead of calling, you're out of cards and you win. If they call and you lied, you pick up the pile.")
+    t.say("Play your last cards — and survive", "Once the next player plays or passes and nobody has called, you're out of cards and you win. If anyone calls and you lied, you pick up the pile.")
     t.say("Out of time?", "When the clock runs out the game plays for you honestly, or passes. It never calls Bluff! for you. Leave mid-game and a bot takes your seat.")
     t.hide(); t.title("Bluff", "Keep a straight face", "Start a table, share the link, call their bluff", ms=3800)
 

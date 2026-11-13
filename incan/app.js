@@ -148,13 +148,15 @@ function motion(last, v) {
   }
 }
 
-function cardHtml(id, left = 0, extra = "") {
-  const c = E.cardOf(id);
+function cardHtml(id, left = 0, extra = "", st = "") {
+  const c = E.cardOf(id), sty = st ? ` style="${st}"` : "";
   // treasure card: what it added to the pot; dimmed once campers have taken its gems
-  if (c.kind === "treasure") return `<div class="pc t ${left ? "" : "banked"} ${extra}" data-id="${id}">${TREASURE}<span class="v">+${c.value}</span></div>`;
-  if (c.kind === "hazard") return `<div class="pc h ${extra}" data-id="${id}">${hazard(c.hazard)}</div>`;
-  return `<div class="pc a ${extra}" data-id="${id}">${artifact(id)}</div>`;
+  if (c.kind === "treasure") return `<div class="pc t ${left ? "" : "banked"} ${extra}" data-id="${id}"${sty}>${TREASURE}<span class="v">+${c.value}</span></div>`;
+  if (c.kind === "hazard") return `<div class="pc h ${extra}" data-id="${id}"${sty}>${hazard(c.hazard)}<span class="hn">${esc(E.HAZARD_NAME[c.hazard])}</span></div>`;
+  return `<div class="pc a ${extra}" data-id="${id}"${sty}>${artifact(id)}<span class="hn">${esc(c.name)}</span></div>`;
 }
+// a card's tilt on the trail: small, fixed per card so it doesn't wobble between renders
+const tilt = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 997; return ((h % 9) - 4) * 0.7; };
 
 function effect(last, v, prev) {
   if (last.kind === "turn") {
@@ -318,61 +320,97 @@ function viewLobby() {
 }
 
 function viewGame() {
-  const v = V(), P = me(), lead = leader(v);
-  const hz = E.HAZARDS.map(h => `<div class="h ${v.seen[h] ? "warn" : ""}" data-hz="${h}" title="${E.HAZARD_NAME[h]}">${hazard(h)}<small>${v.seen[h] ? "1 out!" : "safe"}</small>${v.gone[h] ? `<span class="gone">−${v.gone[h]}</span>` : ""}</div>`).join("");
+  const v = V(), P = me(), lead = leader(v), over = v.phase === "gameOver";
+  // the hazard frieze: five carved medallions over the corridor; one lights up once its hazard is on the trail
+  const hz = E.HAZARDS.map(h => `<div class="h ${v.seen[h] ? "warn" : ""}" data-hz="${h}" title="${E.HAZARD_NAME[h]}"><span class="hzm">${hazard(h)}</span><small>${v.seen[h] ? "1 out!" : "safe"}</small>${v.gone[h] ? `<span class="gone">−${v.gone[h]}</span>` : ""}</div>`).join("");
   // a card gets the deal animation once, the first time it shows up on this phone
   if (ui.dealtRound !== `${v.gameId}.${v.round}`) { ui.dealtRound = `${v.gameId}.${v.round}`; ui.dealt = new Set(); }
   const pot = potOf(v), shown = potNow(pot);
   const potBox = `<div class="potbox ${pot ? "" : "empty"}" id="pot"><span class="potart">${TREASURE}</span>
     <span class="pottxt"><small>THE POT</small><b class="potn">${shown}</b></span>
     <span class="potcap"><span class="potpile">${pile(pot, 8)}</span>${pot ? "Campers split it evenly · leftovers stay" : "Empty · treasure cards fill it"}</span></div>`;
-  const path = `<div class="pc temple">${TEMPLE}</div>` + v.path.map((s, i) => {
+  const lastId = v.path.at(-1)?.id;
+  const path = `<div class="pc temple" style="--r:-1.5deg">${TEMPLE}<span class="hn">Entrance</span></div>` + v.path.map(s => {
     const fresh = !ui.dealt.has(s.id); ui.dealt.add(s.id);
-    return cardHtml(s.id, s.left, fresh ? "new" : "");
+    return cardHtml(s.id, s.left, `${fresh ? "new" : ""} ${s.id === lastId && !over ? "latest" : ""}`, `--r:${tilt(s.id)}deg`);
   }).join("");
-  const ex = v.players.map((p, i) => {
-    const out = !p.inside, bot = S.bots?.includes(p.id), off = !S.online[p.id] && p.id !== S.me;
-    const sub = v.phase === "gameOver" ? `${p.points} points` : out ? "at camp" : v.phase === "decide" ? (p.decided ? "decided" : "deciding…") : "in the temple";
-    return `<div class="ex ${out ? "out" : ""} ${p.id === S.me ? "me" : ""}" data-pid="${p.id}">${p.id === lead ? CROWN : ""}${v.phase === "decide" && p.decided && p.inside ? `<span class="dec">READY</span>` : ""}
-      <span class="st">${out ? CAMP : TORCH}</span><span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted' style='font-weight:700'>(you)</span>" : ""}<span class="sub"><b class="pts">⛺${p.points ?? 0}</b> · ${esc(sub)}${bot ? "" : off ? " · away" : ""} <span class="tmr" data-tmr="${p.id}"></span></span></span>
-      ${bot ? `<span class="badge bot">BOT</span>` : ""}<span class="arts">${p.artifacts.map(a => artifact(a.id)).join("")}</span></div>`;
-  }).join("");
+  // explorers: torch-bearers still in the temple, tents back at camp. You come first in your group.
+  const seat = new Map(v.players.map((p, i) => [p.id, i]));
+  const order = v.players.slice().sort((a, b) => (b.id === S.me) - (a.id === S.me));
+  const token = p => {
+    const out = !p.inside, bot = S.bots?.includes(p.id), off = !S.online[p.id] && p.id !== S.me, mine = p.id === S.me;
+    const ready = v.phase === "decide" && p.decided && p.inside, thinking = v.phase === "decide" && !p.decided && p.inside;
+    const sub = over ? `${p.points} pts` : thinking ? "deciding…" : ready ? "ready" : out ? "at camp" : "inside";
+    return `<div class="ex ${out ? "out" : ""} ${mine ? "me" : ""} ${ready ? "ready" : ""} ${thinking ? "thinking" : ""}" data-pid="${p.id}" style="--c:${SEAT[seat.get(p.id)]}">${p.id === lead ? CROWN : ""}
+      <span class="tok"><span class="st">${out ? CAMP : TORCH}</span>${ready ? `<span class="dec" aria-label="ready">✓</span>` : ""}${bot ? `<span class="badge bot">BOT</span>` : ""}${mine ? `<span class="you">YOU</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></span>
+      <span class="nm">${esc(p.name)}<span class="sub"><b class="pts">⛺${p.points ?? 0}</b><span class="sx"> · ${esc(sub)}${bot || !off ? "" : " · away"}</span></span></span>
+      ${p.artifacts.length ? `<span class="arts">${p.artifacts.map(a => artifact(a.id)).join("")}</span>` : ""}</div>`;
+  };
+  const ins = order.filter(p => p.inside), outs = order.filter(p => !p.inside);
+  const lane = (cls, title, list, empty) => `<div class="lane ${cls}"><div class="lanehd"><span>${title}</span><b>${list.length}</b></div>
+    ${list.length ? `<div class="toks">${list.map(token).join("")}</div>` : `<div class="lanemt">${empty}</div>`}</div>`;
+  const pips = Array.from({ length: v.rounds }, (_, i) => `<i class="${i + 1 < v.round ? "done" : i + 1 === v.round ? "now" : ""}"></i>`).join("");
   return `<div id="table">
-    <div class="bar"><div class="info"><span class="rnd"><small>TEMPLE</small>${v.round} of ${v.rounds}</span>${S.net ? "" : `<span class="badge off">OFFLINE</span>`}</div>
+    <div class="bar"><div class="info"><span class="rnd"><small>TEMPLE</small>${v.round} of ${v.rounds}</span><span class="pips" aria-hidden="true">${pips}</span>${S.net ? "" : `<span class="badge off">OFFLINE</span>`}</div>
       <button class="btn ghost small" data-act="leave-ask" aria-label="Leave the game"><span aria-hidden="true">🚪</span><span class="lvt">Leave</span></button>
       <button class="btn ghost small" data-act="scores" aria-label="Scores"><span class="sci" aria-hidden="true">🏆</span><span class="sct">Scores</span></button>${rulesBtn("small")}</div>
     <div class="scroll"><div class="hz">${hz}</div>
-      ${v.phase === "gameOver" ? "" : potBox}
-      <div class="path" id="path">${path}</div>
-      <div class="exp">${ex}</div></div>
+      <section class="trail">${over ? "" : potBox}
+        <div class="path" id="path"><svg class="trailline" aria-hidden="true"><path d=""/></svg>${path}</div></section>
+      <section class="exp">${lane("in", over ? "Last in the temple" : "In the temple", ins, over ? "Everyone made it out" : "Nobody left inside")}${lane("camp", "Back at camp", outs, "Nobody yet · the fire's still warm")}</section></div>
     ${dock(v, P)}</div>`;
 }
 
 function dock(v, P) {
   const timer = waitingMe() ? ` <span class="tmr big" data-tmr="${S.me}"></span>` : "";
-  const mine = P ? `<div class="mine"><span>Tent <b>${P.tent ?? "?"}</b></span><span>Artifacts <b>${P.artifacts.length}</b></span></div>` : "";
-  let status = "", actions = "";
+  const mine = P ? `<div class="mine"><span class="mt"><span class="mi">${CAMP}</span><span><small>TENT</small><b>${P.tent ?? "?"}</b></span></span><span class="mt"><span><small>ARTIFACTS</small><b>${P.artifacts.length}</b></span></span></div>` : "";
+  let status = "", actions = "", held = "";
   const left = v.path.reduce((s, x) => s + x.left, 0);
   if (v.phase === "decide") {
     if (waitingMe()) {
       status = `Go deeper, or camp${left ? ` and split the pot of ${left}` : ""}?`;
-      actions = `<button class="choice torch" data-act="choose" data-go="1">${TORCH}Torch<small>go deeper</small></button><button class="choice camp" data-act="choose" data-go="0">${CAMP}Camp<small>bank it</small></button>`;
-    } else if (P?.inside) status = `You chose ${v.myChoice ? "the torch" : "camp"} · waiting for ${v.waiting.length} more`;
-    else status = `You're safe at camp · ${v.players.filter(p => p.inside).length} still exploring`;
+      actions = `<button class="choice torch" data-act="choose" data-go="1">${TORCH}<span class="cap"><b>Torch</b><small>go deeper</small></span></button><button class="choice camp" data-act="choose" data-go="0">${CAMP}<span class="cap"><b>Camp</b><small>${left ? "take your share" : "bank it"}</small></span></button>`;
+    } else if (P?.inside) {
+      status = `You chose ${v.myChoice ? "the torch" : "camp"} · waiting for ${v.waiting.length} more`;
+      held = `<span class="held ${v.myChoice ? "torch" : "camp"}">${v.myChoice ? TORCH : CAMP}</span>`;
+    } else {
+      status = `You're safe at camp · ${v.players.filter(p => p.inside).length} still exploring`;
+      held = `<span class="held camp">${CAMP}</span>`;
+    }
   } else if (v.phase === "roundOver") status = `Temple ${v.round} is over · the next one opens in a moment`;
   else if (v.phase === "gameOver") {
     const w = v.result.winners;
     status = w.includes(S.me) ? "You win!" : `${esc(w.map(plainName).join(" & "))} win${w.length === 1 ? "s" : ""}`;
     actions = `<button class="btn big" data-act="over">See the tents</button>`;
   }
-  return `<div class="dock" id="dock"><div class="dockhead"><span class="status ${waitingMe() ? "you" : ""}">${status}${timer}</span></div>${mine}${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
+  return `<div class="dock ${waitingMe() ? "mymove" : ""}" id="dock"><div class="dockhead">${held}<span class="status ${waitingMe() ? "you" : ""}">${status}${timer}</span>${mine}</div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
 }
 
+// lay the trail out like a path walked into the temple: left to right, then back the other way, a dotted line joining the cards
 function sizePath() {
   const p = document.getElementById("path"); if (!p) return;
-  const n = p.children.length, w = p.clientWidth, per = Math.max(5, Math.min(n, Math.floor(w / 58)));
-  const pw = Math.max(46, Math.min(innerWidth >= 700 ? 82 : 66, (w - (per - 1) * 6) / per));
+  const cards = [...p.querySelectorAll(":scope > .pc")], n = cards.length, w = p.clientWidth;
+  const wide = innerWidth >= 700, gap = wide ? 12 : 9, rg = wide ? 16 : 13, minW = wide ? 84 : 56, maxW = wide ? 112 : 76;
+  const per = Math.max(3, Math.floor((w + gap) / (minW + gap)));
+  const pw = Math.min(maxW, (w - (per - 1) * gap) / per), ph = pw * 7 / 5, rows = Math.ceil(n / per);
+  const full = per * pw + (per - 1) * gap, x0 = (w - full) / 2;
   p.style.setProperty("--pw", pw + "px");
+  p.style.gridTemplateColumns = `repeat(${per}, ${pw}px)`;
+  p.style.columnGap = gap + "px"; p.style.rowGap = rg + "px";
+  const pts = cards.map((el, i) => {
+    const r = Math.floor(i / per), c = i % per, col = r % 2 ? per - 1 - c : c;
+    el.style.gridArea = `${r + 1} / ${col + 1}`;
+    return [x0 + col * (pw + gap) + pw / 2, r * (ph + rg) + ph / 2, r];
+  });
+  const svg = p.querySelector(".trailline"); if (!svg) return;
+  svg.setAttribute("width", w); svg.setAttribute("height", rows * ph + (rows - 1) * rg);
+  let d = pts.length ? `M${pts[0][0]} ${pts[0][1]}` : "";
+  for (let i = 1; i < pts.length; i++) {
+    const [x, y, r] = pts[i], [px, py, pr] = pts[i - 1];
+    if (r === pr) d += ` L${x} ${y}`;
+    else { const out = pr % 2 ? -1 : 1, bx = px + out * (pw / 2 + gap * 1.2); d += ` C${bx} ${py} ${bx} ${y} ${x} ${y}`; }
+  }
+  svg.firstElementChild.setAttribute("d", d);
 }
 
 // ---------------------------------------------------------------- overlays
@@ -397,9 +435,11 @@ function scores() {
 }
 function podium() {
   const v = V(), r = v.result;
-  return `<div class="hist">${r.rows.map((row, i) => { const p = v.players.find(x => x.id === row.pid); return `<div class="h" style="flex-direction:row;align-items:center;gap:10px;${r.winners.includes(row.pid) ? "border:1px solid var(--gold);background:linear-gradient(90deg,rgba(242,193,78,.25),var(--bg2))" : ""}">
-      <span class="av" style="background:${SEAT[v.players.indexOf(p)]}">${i + 1}</span><b style="flex:1">${esc(nameOf(row.pid))}</b>${r.winners.includes(row.pid) ? CROWN : ""}
-      <span class="arts" style="display:flex;gap:2px">${p.artifacts.map(a => `<span style="width:22px;display:inline-block">${artifact(a.id)}</span>`).join("")}</span><b style="font-size:20px">${row.points}</b></div>`; }).join("")}</div>`;
+  // every tent opened in turn: rank, tent, gems, the artifacts carried out, the total
+  return `<div class="tents">${r.rows.map((row, i) => { const p = v.players.find(x => x.id === row.pid), win = r.winners.includes(row.pid); return `<div class="tentrow ${win ? "win" : ""}" style="--c:${SEAT[v.players.indexOf(p)]};animation-delay:${i * .08}s">
+      <span class="rk">${i + 1}</span><span class="tt">${CAMP}</span>
+      <span class="tn"><b>${esc(nameOf(row.pid))}</b>${win ? CROWN : ""}<small>${p.tent} in the tent${p.artifacts.length ? ` + ${p.artifacts.map(a => a.value).join(" + ")} artifacts` : ""}</small></span>
+      <span class="ta">${p.artifacts.map(a => `<span>${artifact(a.id)}</span>`).join("")}</span><b class="tp">${row.points}</b></div>`; }).join("")}</div>`;
 }
 
 // ---------------------------------------------------------------- input

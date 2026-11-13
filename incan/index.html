@@ -435,6 +435,182 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:54px;padding:0 18px;background:rgba(6,14,9,.8)}
 .page:has(#link)>.err:empty{display:none}
+
+/* ---------- the temple expedition (game screen redesign, Nov 2026) ----------
+   A torch-lit stone corridor: a carved hazard frieze over the doorway, the trail of turned cards
+   winding into the temple with the pot at its head, explorers as torch-bearers inside and tents at camp,
+   and the choice in your hand as two real cards: the Torch and the Tent. */
+:root{--stone:#2a2016;--stone-2:#3b2e20;--stone-hi:rgba(255,214,150,.10);--ember:#ff8a2a;--ember-2:#ffc061;--carve:rgba(0,0,0,.55);
+  --blocks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='108'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M0 1.5H180M0 37.5H180M0 73.5H180M46 1.5V37.5M124 1.5V37.5M12 37.5V73.5M88 37.5V73.5M152 37.5V73.5M58 73.5V108M140 73.5V108' stroke='%23000' stroke-opacity='.55' stroke-width='3'/%3E%3Cpath d='M0 4H180M0 40H180M0 76H180M49 4V37M127 4V37M15 40V73M91 40V73M155 40V73M61 76V108M143 76V108' stroke='%23ffd9a0' stroke-opacity='.07' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E")}
+/* the corridor: stone blocks lit by two wall torches, the dark doorway ahead */
+body:has(#table)::before{inset:0;transform:none;animation:none;filter:none;
+  background:radial-gradient(60% 38% at 50% -6%,rgba(0,0,0,.75),transparent 70%),
+    radial-gradient(42% 30% at -4% 24%,rgba(255,138,42,.34),transparent 70%),radial-gradient(42% 30% at 104% 24%,rgba(255,138,42,.30),transparent 70%),
+    radial-gradient(80% 30% at 50% 104%,rgba(255,150,60,.16),transparent 70%),
+    var(--blocks) center top/180px 108px,linear-gradient(180deg,#22190f,#17110a 60%,#100b06)}
+body:has(#table)::after{background:radial-gradient(130% 90% at 50% 40%,transparent 45%,rgba(6,4,2,.82))}
+body:has(#table){background:#120d08}
+#table{position:relative}
+/* top bar: temple number with five doorway pips */
+.bar .rnd small{color:var(--ember-2)}
+.pips{display:flex;gap:4px;align-items:flex-end}
+.pips i{width:9px;height:12px;border-radius:5px 5px 1px 1px;background:rgba(255,214,150,.14);box-shadow:inset 0 0 0 1px rgba(255,214,150,.22)}
+.pips i.done{background:linear-gradient(180deg,#c9a06a,#7a5a30);box-shadow:none}
+.pips i.now{background:linear-gradient(180deg,var(--ember-2),var(--ember));box-shadow:0 0 8px rgba(255,138,42,.8);height:15px}
+#table .bar .btn.ghost{background:rgba(20,14,8,.7);border-color:rgba(255,214,150,.22)}
+.scroll{padding:2px 0 12px;display:flex;flex-direction:column;gap:12px}
+
+/* hazard frieze: a carved lintel; medallions sit in recesses, lit ones glow like embers */
+.hz{position:relative;gap:4px;padding:9px 8px 8px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,214,150,.10),transparent 30%,rgba(0,0,0,.35)),var(--blocks) 30px 10px/180px 108px,linear-gradient(180deg,#4a3923,#2c2114);
+  box-shadow:inset 0 1px 0 rgba(255,224,170,.25),inset 0 -2px 0 rgba(0,0,0,.5),0 8px 18px rgba(0,0,0,.55);border:1px solid #1a1209}
+.hz .h{flex:1;max-width:none;background:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none!important;padding:0;gap:3px}
+.hz .hzm{display:block;width:42px;height:42px;border-radius:50%;padding:3px;background:radial-gradient(circle at 50% 35%,#1d150c,#0d0905);box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,224,170,.2)}
+.hz .h .pa{width:36px;height:36px;box-shadow:none;filter:grayscale(.85) brightness(.55) sepia(.3)}
+.hz .h.warn .hzm{background:radial-gradient(circle,#ff7a2a,#7a1e08);box-shadow:0 0 0 2px #ff6a3d,0 0 16px rgba(255,90,40,.75)}
+.hz .h.warn .pa{filter:none;box-shadow:none;animation:none}
+.hz .h small{font-size:10.5px;color:#cdb592;text-shadow:0 1px 0 #000;letter-spacing:.06em;text-transform:uppercase}
+.hz .h.warn small{color:#ffb39e}
+.hz .gone{top:-4px;right:calc(50% - 30px);background:#120c06;color:#e9d9bb;border:1px solid rgba(255,214,150,.3)}
+
+/* the trail: earthen temple floor, the pot at its head, cards winding inward */
+.trail{position:relative;border-radius:16px;padding:10px 8px 14px;
+  background:radial-gradient(90% 60% at 50% 0%,rgba(255,170,80,.10),transparent 70%),var(--blocks) -40px 0/150px 90px,linear-gradient(180deg,#2a1f14,#1c140c);
+  box-shadow:inset 0 0 0 1px rgba(255,214,150,.12),inset 0 14px 30px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.5)}
+.potbox{margin:0 0 10px;border-radius:12px;padding:6px 12px 6px 6px;background:linear-gradient(90deg,rgba(46,196,182,.20),rgba(10,8,5,.55) 70%);backdrop-filter:none;-webkit-backdrop-filter:none}
+.potbox.empty{background:rgba(10,8,5,.45);border-color:rgba(255,214,150,.14)}
+.potart{width:44px;height:44px}
+.potn{font-size:30px}
+.path{display:grid;justify-content:center;gap:13px 9px;padding:4px 0 2px;position:relative;perspective:none}
+.trailline{position:absolute;left:0;top:4px;overflow:visible;pointer-events:none}
+.trailline path{fill:none;stroke:#e8c58e;stroke-opacity:.42;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:.1 9;filter:drop-shadow(0 0 3px rgba(255,170,80,.45))}
+.pc{width:var(--pw,62px);rotate:var(--r,0deg);border-radius:8px;border:2px solid #6b5332;box-shadow:0 2px 0 rgba(0,0,0,.4),0 8px 16px rgba(0,0,0,.6);z-index:1}
+.pc .hn{position:absolute;left:0;right:0;bottom:3px;z-index:1;text-align:center;font:800 9.5px/1.1 var(--num);letter-spacing:.02em;color:#f7ead0;text-shadow:0 1px 2px #000,0 0 6px #000;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.path .pc .hn{display:var(--hn,block)}
+.pc.t .v{font-size:clamp(15px,calc(var(--pw,62px) * .3),26px)}
+.pc.temple{border-color:#c9a06a}
+.pc.latest{z-index:2;scale:1.07;box-shadow:0 0 0 2px rgba(255,227,154,.85),0 0 22px rgba(255,170,80,.55),0 10px 20px rgba(0,0,0,.7)}
+.pc.h.latest{box-shadow:0 0 0 2px #ff6a3d,0 0 24px rgba(255,90,40,.7),0 10px 20px rgba(0,0,0,.7)}
+.bigcard .pc{rotate:none}.bigcard .pc .hn{font-size:13px;bottom:6px}
+
+/* explorers: torch-bearers in the temple, tents at camp */
+.exp{display:flex;flex-direction:column;gap:10px}
+.lane{border-radius:16px;padding:8px 8px 10px;position:relative;overflow:hidden}
+.lane.in{background:linear-gradient(180deg,rgba(255,150,60,.10),transparent 40%),var(--blocks) 60px 20px/150px 90px,linear-gradient(180deg,#2c2115,#1b140c);box-shadow:inset 0 0 0 1px rgba(255,214,150,.12),0 10px 24px rgba(0,0,0,.5)}
+.lane.camp{background:linear-gradient(180deg,rgba(14,22,14,.55),rgba(10,14,8,.88) 70%),url("art/camp@2x.webp?v=1") center 62%/cover;box-shadow:inset 0 0 0 1px rgba(201,160,106,.3),0 10px 24px rgba(0,0,0,.5)}
+.lanehd{display:flex;align-items:center;gap:8px;padding:0 4px 6px;font:900 11.5px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ember-2)}
+.lane.camp .lanehd{color:#e8c58e}
+.lanehd b{font:800 11px/1 var(--num);padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.45);color:var(--ink);letter-spacing:0}
+.lanehd::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,214,150,.3),transparent)}
+.lanemt{padding:2px 4px 2px;font:italic 600 14px var(--body);color:#bfae8e}
+.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px 6px;padding-top:8px}
+.ex{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:2px 0 0;border-radius:14px;background:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;min-height:0;transition:opacity .4s}
+.ex.out{opacity:1;transform:none}
+.ex .tok{position:relative;width:56px;height:56px;flex:none}
+.ex .st{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--c),0 0 0 5px rgba(0,0,0,.55),0 8px 14px rgba(0,0,0,.6)}
+.ex:not(.out) .st{box-shadow:0 0 0 3px var(--c),0 0 0 5px rgba(0,0,0,.55),0 0 18px rgba(255,138,42,.55),0 8px 14px rgba(0,0,0,.6)}
+.ex.thinking .st{box-shadow:0 0 0 3px var(--c),0 0 0 5px rgba(0,0,0,.55),0 8px 14px rgba(0,0,0,.6)}
+.ex.thinking .st .pa{filter:brightness(.8)}
+/* at camp the token becomes a tent */
+.ex.out .st{border-radius:0;box-shadow:none;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.ex.out .st .pa{clip-path:polygon(50% 9%,93% 96%,7% 96%);border-radius:0}
+.ex .crown{position:absolute;top:-13px;left:50%;margin-left:-13px;width:26px;height:19px;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.ex .dec{position:absolute;top:-3px;right:-6px;z-index:2;width:22px;height:22px;padding:0;border-radius:50%;display:grid;place-items:center;font:900 13px/1 var(--num);letter-spacing:0;background:radial-gradient(circle at 40% 35%,#b7f5c9,#2f9a5c);color:#062413;box-shadow:0 0 0 2px #10201a,0 3px 6px rgba(0,0,0,.6)}
+.ex .you{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);z-index:2;font:900 9.5px/1 var(--num);letter-spacing:.12em;padding:3px 6px 2px;border-radius:999px;background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#231a05;box-shadow:0 2px 5px rgba(0,0,0,.6)}
+.ex .badge.bot{position:absolute;top:-4px;left:-8px;z-index:2;font-size:9.5px}
+.ex .tok .tmr{position:absolute;bottom:-6px;right:-10px;z-index:2;background:#120c06;border:1px solid rgba(255,214,150,.35);padding:0 6px;border-radius:999px;font-size:11px;line-height:17px}
+.ex .tok .tmr.low{background:var(--red);border-color:var(--red)}
+.ex.me .tok .tmr{right:-14px;bottom:auto;top:-6px}
+.ex .nm{flex:none;width:100%;text-align:center;font:800 13.5px/1.15 var(--num);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.ex.me .nm{color:var(--gold-2)}
+.ex .sub{font-size:11.5px;color:#cdbb98;text-shadow:0 1px 2px #000}
+.ex .sub .pts{color:var(--gold-2)}
+.ex .sub .tmr{position:static}
+.ex.ready .sx{color:#9fe8b8}
+.ex .arts{display:flex;gap:2px;justify-content:center;margin-top:-1px}
+.ex .arts .pa{width:14px;height:20px;border-radius:3px;box-shadow:0 0 0 1px var(--gold),0 2px 4px rgba(0,0,0,.6)}
+.ex.glow{animation:glow 1.4s ease-out}
+.ex.hurt .st{animation:hurtst 1s ease-out}
+@keyframes hurtst{0%,40%{filter:brightness(1.6) sepia(1) hue-rotate(-30deg) saturate(3)}100%{}}
+.ex.hurt{animation:none}
+
+/* dock: a stone ledge; your two cards in hand */
+.dock{background:linear-gradient(180deg,rgba(255,214,150,.07),transparent 30%),var(--blocks) 0 0/150px 90px,linear-gradient(180deg,#30251a,#1a130b);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:1px solid rgba(255,214,150,.22);border-bottom:0;box-shadow:0 -12px 28px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,224,170,.25);padding:10px 12px 12px;gap:10px}
+.dock.mymove{border-color:rgba(255,170,80,.6);box-shadow:0 -12px 28px rgba(0,0,0,.75),0 -2px 22px rgba(255,138,42,.22),inset 0 1px 0 rgba(255,224,170,.35)}
+.dockhead{gap:10px}
+.status{font-size:15.5px;line-height:1.25}
+.mine{flex:none;gap:6px;font-size:12px}
+.mine .mt{display:flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:999px;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px rgba(255,214,150,.18)}
+.mine .mt:last-child{padding-left:9px}
+.mine .mi{width:24px;height:24px;border-radius:50%;overflow:hidden;flex:none}
+.mine .mt>span:last-child{display:flex;flex-direction:column;line-height:1}
+.mine small{font-size:9.5px;letter-spacing:.14em;color:#cdb592;font-weight:800}
+.mine b{font-size:16px;color:var(--gold-2)}
+.held{width:38px;height:38px;flex:none;border-radius:8px;overflow:hidden;rotate:-6deg;box-shadow:0 0 0 2px var(--ember),0 6px 12px rgba(0,0,0,.6)}
+.held.camp{box-shadow:0 0 0 2px var(--sand),0 6px 12px rgba(0,0,0,.6)}
+.actions{gap:14px;padding:2px 4px 0}
+.choice{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1;display:block;min-height:0;height:clamp(118px,17vh,150px);border-radius:14px;overflow:hidden;
+  border:3px solid #ffb15e;background:#1a120a;box-shadow:0 3px 0 #5a3a12,0 14px 24px rgba(0,0,0,.65);transition:transform .22s cubic-bezier(.3,1.4,.5,1),opacity .25s,box-shadow .3s}
+.choice.torch{rotate:-2.2deg;box-shadow:0 3px 0 #6a3a0a,0 0 26px rgba(255,138,42,.35),0 14px 24px rgba(0,0,0,.65)}
+.choice.camp{rotate:2.2deg;border-color:#d9b27a;box-shadow:0 3px 0 #5a4020,0 14px 24px rgba(0,0,0,.65)}
+.choice .pa{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none!important;object-fit:cover;animation:none!important}
+.choice.torch .pa{object-position:50% 30%}
+.choice.camp .pa{object-position:50% 45%}
+.choice::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(10,6,2,.92));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.choice.torch::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(60% 50% at 50% 20%,rgba(255,170,60,.35),transparent 70%);opacity:.6;animation:emb 2.8s ease-in-out infinite}
+@keyframes emb{50%{opacity:1}}
+.choice .cap{position:absolute;left:0;right:0;bottom:8px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1px}
+.choice .cap b{font:900 22px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#fff4dc;text-shadow:0 2px 6px #000,0 0 14px rgba(255,170,80,.5)}
+.choice.camp .cap b{text-shadow:0 2px 6px #000}
+.choice .cap small{font:800 12px/1.2 var(--num);color:#e9d9bb;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+.choice:active{transform:translateY(3px) scale(.98)}
+@media (hover:hover){.choice:hover{transform:translateY(-4px)}}
+.actions.picked .choice:not(.chosen){opacity:.25;transform:scale(.92)}
+.choice.chosen{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 3px var(--gold-2),0 0 34px rgba(242,193,78,.6),0 16px 28px rgba(0,0,0,.7)}
+.choice.chosen .pa{animation:none!important}
+
+/* banners read as a stone tablet */
+.fx-banner{background:linear-gradient(180deg,rgba(255,214,150,.08),transparent 30%),var(--blocks) 0 0/150px 90px,linear-gradient(180deg,rgba(48,37,26,.97),rgba(22,16,10,.97));border:1px solid rgba(255,214,150,.35);
+  box-shadow:inset 0 0 0 4px rgba(0,0,0,.4),inset 0 0 0 5px rgba(242,193,78,.3),0 30px 80px rgba(0,0,0,.8);backdrop-filter:none;-webkit-backdrop-filter:none}
+.fx-banner .l{background:rgba(0,0,0,.45)}
+.choices .c .i{border-color:rgba(255,214,150,.4)}
+
+/* game over: the tents are opened */
+.tents{display:flex;flex-direction:column;gap:9px}
+.tentrow{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px rgba(255,214,150,.14);animation:up .4s ease-out both}
+.tentrow.win{background:linear-gradient(90deg,rgba(242,193,78,.28),rgba(0,0,0,.25) 75%),url("art/camp@2x.webp?v=1") 30% 60%/cover;background-blend-mode:normal;box-shadow:inset 0 0 0 2px var(--gold),0 0 24px rgba(242,193,78,.25)}
+.tentrow .rk{width:22px;text-align:center;font:900 16px var(--display);color:#cdb592}
+.tentrow.win .rk{color:var(--gold-2)}
+.tentrow .tt{width:44px;height:40px;flex:none;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%);display:block}
+.tentrow .tt .pa{clip-path:polygon(50% 10%,92% 95%,8% 95%);border-radius:0}
+.tentrow .tn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.tentrow .tn b{font:800 17px var(--num);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tentrow .tn .crown{width:22px;height:16px;flex:none}
+.tentrow .tn small{font:600 12.5px var(--num);color:#cdbb98}
+.tentrow .ta{display:flex;gap:3px}.tentrow .ta span{width:18px;height:26px;display:block}.tentrow .ta .pa{border-radius:3px;box-shadow:0 0 0 1px var(--gold)}
+.tentrow .tp{font:900 24px var(--num);color:#fff;min-width:36px;text-align:right}
+.tentrow.win .tp{color:var(--gold-2);text-shadow:0 0 12px rgba(242,193,78,.6)}
+.sheet:has(.tents){background:linear-gradient(180deg,rgba(255,214,150,.06),transparent 20%),linear-gradient(180deg,#2a1f14,#17110a)}
+
+/* sizes */
+@media (max-width:360px){
+  .hz .hzm{width:36px;height:36px}.hz .h .pa{width:30px;height:30px}.hz .h small{font-size:10px}
+  .toks{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))} .ex .tok{width:48px;height:48px} .ex .nm{font-size:12.5px} .ex .sub{font-size:11px}
+  .choice{height:104px}.choice .cap b{font-size:19px}
+  .mine .mt:last-child{display:none} .status{font-size:14.5px}
+  .potn{font-size:26px} .potcap{font-size:11px}
+}
+@media (max-height:600px){ .choice{height:100px} .dock{gap:8px;padding-top:8px} }
+@media (min-width:700px){ .pc{--pw:auto} .toks{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))} .ex .tok{width:62px;height:62px} .choice{height:150px} }
+@media (min-width:980px){
+  .scroll{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;align-content:start;gap:14px}
+  .hz{grid-column:1/-1} .trail{grid-column:1} .exp{grid-column:2;grid-row:2}
+  .actions{max-width:620px;margin:0 auto;width:100%}
+  .dock{margin-bottom:10px}
+}
+@media (orientation:landscape) and (max-height:540px){ .choice{height:84px} .scroll{display:flex} }
+@media (prefers-reduced-motion:reduce){ .choice.torch::after,.tentrow{animation:none!important} .pc.latest{scale:1} }
 </style>
 </head>
 <body>
