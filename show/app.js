@@ -25,7 +25,7 @@ const pick = { sel: [], arm: 0, seqKey: null, endSeq: null, endAt: 0, counted: n
 
 const T = startTable({
   path: "show", letter: "L", engine: E, hook: "__show", title: "Show", prefix: "show-", min: E.MIN_PLAYERS, max: E.MAX_PLAYERS,
-  rules: RULES, defaults: { timer: 60, target: 100 }, timers: [[30, "30 s"], [60, "1 min"], [120, "2 min"]], eyebrow: "Table Night · Card game",
+  rules: RULES, defaults: { timer: 60, target: 100, snap: "on", slow: "penalty" }, timers: [[30, "30 s"], [60, "1 min"], [120, "2 min"]], eyebrow: "Table Night · Card game",
   blurb: `Five cards, lowest total wins. Drop a card or a set, draw one, and call <b>Show</b> when you think your hand is the lowest at the table. Hit the points limit and you're out — last one standing wins. ${E.MIN_PLAYERS}–${E.MAX_PLAYERS} players.`,
   confetti: ["#e3b04b", "#2fb67a", "#c21d4a", "#fff"],
   hero: () => `<div class="fan">${["1S", "JK", "2H"].map((id, i) => `<div class="c" style="--r:${(i - 1) * 12}deg;--y:${Math.abs(i - 1) * 10}px;--d:${i * .1}s">${face(id)}</div>`).join("")}</div>`,
@@ -36,6 +36,8 @@ const T = startTable({
     return `<div class="row" style="justify-content:space-between"><span>Points to be out</span>${ctx.seg("target", E.TARGETS.map(x => [x, String(x)]), t, host)}</div>
       <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:14px">Or any number, 20–1000</span>
         <input class="tgt" id="tgt" type="number" inputmode="numeric" min="20" max="1000" step="10" value="${t}" autocomplete="off" ${host ? "" : "disabled"} aria-label="Points to be out"></div>
+      <div class="row" style="justify-content:space-between"><span>Match anytime<small class="muted" style="display:block;font-size:12px">drop a match out of turn</small></span>${ctx.seg("snap", [["on", "On"], ["off", "Off"]], L.settings.snap === "off" ? "off" : "on", host)}</div>
+      <div class="row" style="justify-content:space-between${L.settings.snap === "off" ? ";opacity:.45" : ""}"><span>Too slow to match<small class="muted" style="display:block;font-size:12px">keep your card${L.settings.slow === "none" ? "" : " + draw 1"}</small></span>${ctx.seg("slow", [["penalty", "+1 card"], ["none", "No penalty"]], L.settings.slow === "none" ? "none" : "penalty", host && L.settings.snap !== "off")}</div>
       <p class="deal">${d === 1 ? "One deck + 1 Joker" : "Two decks + 2 Jokers"} with ${n} player${n > 1 ? "s" : ""} · <b>5 cards each</b> · out at <b>${t}</b></p>`;
   },
   game, scores, podium, effect, onAct, afterRender,
@@ -135,12 +137,12 @@ function dock(v, ctx) {
   const can = !mine && snapOk(v, ctx) ? snapCards(v) : [];
   const canPick = v.phase === "play" && meP?.status === "in" && (mine || can.length > 0);
   const cardBtn = c => `<button class="hc ${pick.sel.includes(c) ? "on" : ""} ${can.includes(c) ? "mt" : ""} ${E.cardValue(c, v.jokerRank) === 0 ? "zero" : ""}" data-act="card" data-card="${c}" ${canPick ? "" : "disabled"}>${face(c)}</button>`;
-  const handHtml = meP?.status === "in" && v.phase === "play" ? `<div class="hand ${canPick ? "pickable" : ""}" id="myhand">${hand.map(cardBtn).join("")}</div>` : "";
+  const handHtml = meP?.status === "in" && v.phase === "play" ? `<div class="hand ${canPick ? "pickable" : ""}" id="myhand" style="--n:${Math.max(5, hand.length)}">${hand.map(cardBtn).join("")}</div>` : "";
   const bar = mine ? `<div class="tbar"><i id="tbar"></i></div>` : "";
   return `<div class="dock ${mine ? "mine" : ""}">${bar}<div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}</span>${handHtml ? `<span class="muted handn">Your total <b>${v.total}</b></span>` : ""}</div>${actions ? `<div class="actions">${actions}</div>` : ""}${handHtml}</div>`;
 }
 // can I match the pile out of turn right now? (someone else's turn, the drop isn't matched yet and isn't mine)
-const snapOk = (v, ctx) => v.phase === "play" && !!v.top && v.canMatch !== false && v.dropBy !== ctx.S.me && v.turn !== ctx.S.me && v.players[v.me]?.status === "in";
+const snapOk = (v, ctx) => v.phase === "play" && v.rules?.snap !== false && !!v.top && v.canMatch !== false && v.dropBy !== ctx.S.me && v.turn !== ctx.S.me && v.players[v.me]?.status === "in";
 // my cards that match the top of the pile, as long as I'd keep one
 function snapCards(v) { const m = v.hand.filter(c => E.rankKey(c) === E.rankKey(v.top)); return m.length && m.length < v.hand.length ? m : m.slice(0, v.hand.length - 1); }
 function onAct(a, el, ctx) {
@@ -161,7 +163,7 @@ function onAct(a, el, ctx) {
   }
   if (a === "snap") {
     if (!pick.sel.length) return true;
-    ctx.room.act({ type: "snap", cards: pick.sel.slice() }); pick.sel = []; ctx.render(); return true;
+    ctx.room.act({ type: "snap", cards: pick.sel.slice(), drop: v.drop }); pick.sel = []; ctx.render(); return true;
   }
   if (a === "show") {
     if (Date.now() - pick.arm < 4000) { pick.arm = 0; pick.sel = []; ctx.room.act({ type: "show" }); return true; }
@@ -225,6 +227,12 @@ function effect(last, v, prev, ctx) {
     last.cards.forEach((c, i) => ctx.fly(face(c), from, pileR, { w: 46, h: 69, delay: i * 70, rot: (i - 1) * 10 }));
     ctx.flash("#pile", "ring", 300);
     ctx.tag(pileR, last.pid === ctx.S.me ? "You matched first!" : `${who(last.pid)} matched!`, "good", 330);
+  }
+  if (last.kind === "penalty") {
+    const to = chipR(ctx, last.pid);
+    if (last.got) ctx.fly(back(), rect(ctx, "#stock"), to, { w: 38, h: 57, delay: 120 });
+    ctx.tag(rect(ctx, `.chip[data-pid="${last.pid}"]`) || to, last.pid === ctx.S.me ? "Too slow! +1 card" : `${who(last.pid)} too slow +1`, "bad", 200);
+    if (last.pid === ctx.S.me) ctx.showFx(`<div class="t">Too slow!</div><div class="l">${who(last.by)} matched first · penalty card</div>`, 1400, "bad");
   }
   if (last.kind === "removed") ctx.showFx(`<div class="t">${who(last.pid)} removed</div><div class="l">Disconnected for over a minute · their cards went back into the stock</div>`, 2200, "bad");
   if (last.kind === "show") {

@@ -87,7 +87,7 @@ input.tgt:disabled{opacity:.5}
 .actions{align-items:center;flex-wrap:wrap}
 .actions .btn{flex:1 1 auto;min-height:48px}
 .actions .btn .mc{font-weight:900}
-.hand{display:flex;justify-content:center;gap:clamp(4px,1.6vw,10px);padding:14px 4px 6px;--cw:clamp(56px,16.5vw,86px)}
+.hand{display:flex;justify-content:center;gap:clamp(4px,1.6vw,10px);padding:14px 4px 6px;--n:5;--cw:min(clamp(56px,16.5vw,86px),calc((100vw - 24px - (var(--n) - 1) * 10px) / var(--n)))}
 .hc{all:unset;cursor:pointer;flex:none;border-radius:9px;transition:transform .18s;position:relative}
 .hc[disabled]{cursor:default}
 .hc.on{transform:translateY(-14px)} .hc.on .pcard{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(227,176,75,.6);border-radius:8px}

@@ -5,8 +5,10 @@
 // lowest total (ties included) scores 0, everyone else adds the difference; a wrong Show is a flat +20 for the caller only.
 // Reach the target total and you're out. Last player standing wins.
 // Match anytime: while it isn't your turn, you may drop card(s) of the rank on top of the pile, with no draw. Only the first match on
-// each drop goes through (the turn player's own match included); you always keep at least one card.
-// Actions: {type:"turn", cards:[ids], draw:"stock"|"pile"} · {type:"snap", cards:[ids]} (out of turn) · {type:"show"} · {type:"deal"} (between rounds, anyone; host's button / 20 s auto)
+// each drop goes through (the turn player's own match included); you always keep at least one card. Anyone who tried to match the
+// same drop but was too slow keeps their cards and takes a penalty card from the stock; the turn order never changes.
+// Both are table settings: settings.snap "on"|"off", settings.slow "penalty"|"none" (default on / penalty).
+// Actions: {type:"turn", cards:[ids], draw:"stock"|"pile"} · {type:"snap", cards:[ids], drop:n} (out of turn; drop = the drop number it aims at) · {type:"show"} · {type:"deal"} (between rounds, anyone; host's button / 20 s auto)
 // Card ids: "7H", "12S", "JK" (Joker); copies from a second deck get ".2" ("7H.2", "JK.2").
 import { fullDeck } from "../drinks/cards.js";
 
@@ -45,7 +47,9 @@ export function newGame(players, settings = {}) {
     hands: Object.fromEntries(players.map(p => [p.id, []])),
     round: 0, starter: Math.floor(Math.random() * n), turn: 0, stock: [], pile: [], jokerCard: null, jokerRank: null,
     phase: "play", result: null, history: [], last: null, winner: null,
-    drop: 0, dropBy: null, matched: -1, snaps: 0,   // the drop that can be matched, who made it, the last drop already matched, matches so far
+    drop: 0, dropBy: null, matched: -1, snaps: 0,   // the drop that can be matched, who made it, the last drop already matched, off-turn moves so far
+    matchLog: {},   // drop number -> { pid, rank, pen: [pids given a penalty] } for drops someone has matched
+    rules: { snap: settings.snap !== "off", penalty: settings.slow !== "none" },
   };
   deal(G, true);
   return G;
@@ -74,7 +78,7 @@ function deal(G, first = false) {
   let jc = cards.pop(); while (isJoker(jc)) { cards.unshift(jc); jc = cards.pop(); }
   G.jokerCard = jc; G.jokerRank = parseInt(jc, 10);
   G.pile = [{ pid: null, cards: [cards.pop()] }];
-  G.drop = (G.drop || 0) + 1; G.dropBy = null;
+  G.drop = (G.drop || 0) + 1; G.dropBy = null; G.matchLog = {};
   G.stock = cards;
   G.round++;
   if (!first) G.starter = nextActive(G, G.starter);
@@ -98,7 +102,7 @@ export function act(G, pid, a) {
     deal(G); G.seq++; return G;
   }
   if (G.phase !== "play") err("Wait for the next round.");
-  if (a.type === "snap") return snap(G, pid, a.cards);
+  if (a.type === "snap") return snap(G, pid, a.cards, a.drop);
   if (cur(G) !== pid) err("It's not your turn.");
   const h = G.hands[pid];
   if (a.type === "turn") {
@@ -115,6 +119,7 @@ export function act(G, pid, a) {
     let got = null;
     if (draw === "pile") { const d = G.pile.at(-1); got = d.cards.pop(); if (!d.cards.length) G.pile.pop(); }
     G.pile.push({ pid, cards: cards.slice() });
+    if (match) logMatch(G, G.drop || 0, pid, cards[0]);
     G.drop = (G.drop || 0) + 1; G.dropBy = pid;
     if (match) G.matched = G.drop;   // a match can't itself be matched
     G.last = { n: ++G.n, kind: "turn", pid, cards: cards.slice(), match, draw, took: draw === "pile" ? got : null, auto: !!a.auto };
@@ -131,21 +136,46 @@ export function act(G, pid, a) {
   return G;
 }
 
-// out of turn: drop card(s) matching the top of the pile; the first match on a drop wins, everyone after is too slow
-function snap(G, pid, cards) {
-  const h = G.hands[pid];
+const rulesOf = G => ({ snap: G.rules?.snap !== false, penalty: G.rules?.penalty !== false });
+function logMatch(G, d, pid, card) {
+  G.matchLog ||= {};
+  G.matchLog[d] = { pid, rank: rankKey(card), pen: [] };
+  for (const k of Object.keys(G.matchLog)) if (+k < d - 6) delete G.matchLog[k];
+}
+// out of turn: drop card(s) matching the top of the pile. The first match on a drop wins; anyone after who aimed at the same
+// drop keeps their cards and draws a penalty card (once per drop). The turn never moves.
+function snap(G, pid, cards, aim) {
+  const h = G.hands[pid], R = rulesOf(G);
+  if (!R.snap) err("Matching out of turn is off at this table.");
   if (G.status[pid] !== "in") err("You're not in this round.");
   if (cur(G) === pid) err("It's your turn: drop it as a match.");
   if (!Array.isArray(cards) || !cards.length) err("Pick cards to match.");
   if (new Set(cards).size !== cards.length || cards.some(c => typeof c !== "string" || !h.includes(c))) err("Match with cards from your own hand.");
+  if (new Set(cards.map(rankKey)).size !== 1) err("Match with cards of one rank.");
+  const d = Number.isInteger(aim) ? aim : G.drop || 0, won = G.matchLog?.[d];
+  if (won && won.pid !== pid && won.rank === rankKey(cards[0])) {
+    // too slow: someone already matched the drop this player went for
+    const who = G.players.find(p => p.id === won.pid)?.name || "someone";
+    if (!R.penalty) err(`Too slow: ${who} matched first.`);
+    if (won.pen.includes(pid)) err(`Too slow: ${who} matched first.`);
+    won.pen.push(pid);
+    refillStock(G); const got = G.stock.pop() ?? null;
+    if (got) h.push(got);
+    G.snaps = (G.snaps || 0) + 1;
+    G.last = { n: ++G.n, kind: "penalty", pid, by: won.pid, got: !!got };
+    G.seq++;
+    return G;
+  }
+  if (d !== (G.drop || 0)) err("The pile has moved on.");
   const top = topCard(G);
-  if (!top || cards.some(c => rankKey(c) !== rankKey(top))) err("Those cards don't match the pile any more.");
-  if (!matchOpen(G)) err(`Too slow: ${G.players.find(p => p.id === G.pile.at(-1).pid)?.name || "someone"} matched first.`);
+  if (!top || rankKey(cards[0]) !== rankKey(top)) err("Those cards don't match the pile.");
+  if (!matchOpen(G)) err("A match can't be matched.");
   if (G.dropBy === pid) err("You can't match your own drop.");
   if (cards.length >= h.length) err("Keep at least one card.");
   for (const c of cards) h.splice(h.indexOf(c), 1);
   G.pile.push({ pid, cards: cards.slice(), snap: true });
-  G.matched = G.drop || 0; G.snaps = (G.snaps || 0) + 1; G.misses[pid] = 0;
+  logMatch(G, d, pid, cards[0]);
+  G.matched = d; G.snaps = (G.snaps || 0) + 1; G.misses[pid] = 0;
   G.last = { n: ++G.n, kind: "snap", pid, cards: cards.slice() };
   G.seq++;
   return G;
@@ -203,10 +233,10 @@ export function viewFor(G, pid) {
   const reveal = G.phase !== "play";
   return {
     game: "show", gameId: G.gameId, seq: G.seq, phase: G.phase, round: G.round, target: G.target, decks: G.decks,
-    settings: { target: G.target }, me: idxOf(G, pid), waiting: waitingOn(G), turn: cur(G),
+    settings: { target: G.target, snap: rulesOf(G).snap ? "on" : "off", slow: rulesOf(G).penalty ? "penalty" : "none" }, me: idxOf(G, pid), waiting: waitingOn(G), turn: cur(G),
     jokerCard: G.jokerCard, jokerRank: G.jokerRank, stock: G.stock.length,
     pile: G.pile.map(d => ({ pid: d.pid, cards: d.cards.slice(), snap: !!d.snap })).slice(-3), top: topCard(G),
-    canMatch: matchOpen(G), dropBy: G.dropBy ?? null,
+    canMatch: matchOpen(G), dropBy: G.dropBy ?? null, drop: G.drop || 0, rules: rulesOf(G),
     hand: (G.hands[pid] || []).slice(), total: handTotal(G.hands[pid] || [], G.jokerRank),
     players: G.players.map(p => ({ id: p.id, name: p.name, score: G.score[p.id], status: G.status[p.id], cards: G.hands[p.id].length, misses: G.misses[p.id] })),
     history: G.history.map(h => ({ ...h, delta: { ...h.delta } })),
