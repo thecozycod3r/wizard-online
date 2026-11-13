@@ -91,6 +91,11 @@ input.tgt:disabled{opacity:.5}
 .hc{all:unset;cursor:pointer;flex:none;border-radius:9px;transition:transform .18s;position:relative}
 .hc[disabled]{cursor:default}
 .hc.on{transform:translateY(-14px)} .hc.on .pcard{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(227,176,75,.6);border-radius:8px}
+.hc.mt .pcard{box-shadow:0 0 0 3px #2fb67a,0 0 18px rgba(47,182,122,.75);border-radius:8px;animation:mtglow .9s ease-in-out infinite alternate}
+@keyframes mtglow{to{box-shadow:0 0 0 3px #5fe0a3,0 0 26px rgba(95,224,163,.95)}}
+.hc.mt.on .pcard{animation:none}
+.mtl{color:#5fe0a3}
+.btn.snap{background:linear-gradient(180deg,#5fe0a3,#1f9a62);color:#04140c;box-shadow:0 4px 0 #0e5a37;flex:1;font-weight:900}
 .hc.zero::after{content:"0";position:absolute;top:-8px;right:-6px;background:#2fb67a;color:#04140c;font-weight:900;font-size:12px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
 .hist .h{background:var(--bg2);border-radius:12px;padding:8px 12px;display:flex;flex-direction:row;align-items:center;gap:10px} .hist .pl{width:18px;color:var(--gold-2)}
 .fan .c .pcard,.fx-welcome .wl-fan .c .pcard,.fx-welcome .wl-fan>.pcard{--cw:100%}
@@ -142,7 +147,7 @@ input.tgt:disabled{opacity:.5}
 .page:has(#link)>.row:has([data-act="rules"])+.err:empty{display:none}
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#24402f;color:#8fa596;box-shadow:0 3px 0 #10241b;border:1px solid rgba(255,255,255,.08)}
 @media (min-width:700px){.page:has(#link)>.hero{transform:rotate(-.9deg)}}
-@media (prefers-reduced-motion:reduce){ .hc{transition:none} .pcard.flip,.btn.show.armed,.tbar.tick{animation:none} }
+@media (prefers-reduced-motion:reduce){ .hc{transition:none} .pcard.flip,.btn.show.armed,.tbar.tick,.hc.mt .pcard{animation:none} }
 </style>
 <script type="module">import { CSS } from "../drinks/cards.js"; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);</script>
 </head>

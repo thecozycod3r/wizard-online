@@ -4,7 +4,9 @@
 // player's drop. If what you drop matches the rank on top of the pile, you skip the draw. Or, instead, you call Show:
 // lowest total (ties included) scores 0, everyone else adds the difference; a wrong Show is a flat +20 for the caller only.
 // Reach the target total and you're out. Last player standing wins.
-// Actions: {type:"turn", cards:[ids], draw:"stock"|"pile"} · {type:"show"} · {type:"deal"} (between rounds, anyone; host's button / 20 s auto)
+// Match anytime: while it isn't your turn, you may drop card(s) of the rank on top of the pile, with no draw. Only the first match on
+// each drop goes through (the turn player's own match included); you always keep at least one card.
+// Actions: {type:"turn", cards:[ids], draw:"stock"|"pile"} · {type:"snap", cards:[ids]} (out of turn) · {type:"show"} · {type:"deal"} (between rounds, anyone; host's button / 20 s auto)
 // Card ids: "7H", "12S", "JK" (Joker); copies from a second deck get ".2" ("7H.2", "JK.2").
 import { fullDeck } from "../drinks/cards.js";
 
@@ -43,6 +45,7 @@ export function newGame(players, settings = {}) {
     hands: Object.fromEntries(players.map(p => [p.id, []])),
     round: 0, starter: Math.floor(Math.random() * n), turn: 0, stock: [], pile: [], jokerCard: null, jokerRank: null,
     phase: "play", result: null, history: [], last: null, winner: null,
+    drop: 0, dropBy: null, matched: -1, snaps: 0,   // the drop that can be matched, who made it, the last drop already matched, matches so far
   };
   deal(G, true);
   return G;
@@ -51,7 +54,9 @@ const idxOf = (G, pid) => G.players.findIndex(p => p.id === pid);
 const cur = G => G.players[G.turn].id;
 export const activeIds = G => G.players.filter(p => G.status[p.id] === "in").map(p => p.id);
 export const waitingOn = G => (G.phase === "play" ? [cur(G)] : []);
-export const timerKey = G => `${G.round}:${G.seq}`;
+// an out-of-turn match doesn't restart the turn player's clock
+export const timerKey = G => `${G.round}:${G.seq - (G.snaps || 0)}`;
+const matchOpen = G => G.matched !== (G.drop || 0);
 export const topCard = G => G.pile.at(-1)?.cards.at(-1) ?? null;
 // between rounds the table runner deals by itself if nobody has pressed "Deal next round" in 20 s
 export const pause = G => (G.phase === "roundEnd" ? { ms: DEAL_WAIT, action: { type: "deal" } } : null);
@@ -69,6 +74,7 @@ function deal(G, first = false) {
   let jc = cards.pop(); while (isJoker(jc)) { cards.unshift(jc); jc = cards.pop(); }
   G.jokerCard = jc; G.jokerRank = parseInt(jc, 10);
   G.pile = [{ pid: null, cards: [cards.pop()] }];
+  G.drop = (G.drop || 0) + 1; G.dropBy = null;
   G.stock = cards;
   G.round++;
   if (!first) G.starter = nextActive(G, G.starter);
@@ -92,6 +98,7 @@ export function act(G, pid, a) {
     deal(G); G.seq++; return G;
   }
   if (G.phase !== "play") err("Wait for the next round.");
+  if (a.type === "snap") return snap(G, pid, a.cards);
   if (cur(G) !== pid) err("It's not your turn.");
   const h = G.hands[pid];
   if (a.type === "turn") {
@@ -100,7 +107,7 @@ export function act(G, pid, a) {
     if (new Set(cards).size !== cards.length || cards.some(c => typeof c !== "string" || !h.includes(c))) err("Drop cards from your own hand.");
     if (new Set(cards.map(rankKey)).size !== 1) err("Drop one card, or several of the same rank.");
     // a match skips the draw, unless it would empty your hand: then you draw as usual
-    const top = topCard(G), match = !!top && rankKey(top) === rankKey(cards[0]) && cards.length < h.length;
+    const top = topCard(G), match = !!top && rankKey(top) === rankKey(cards[0]) && cards.length < h.length && matchOpen(G);
     const draw = match ? null : a.draw === "pile" ? "pile" : a.draw === "stock" ? "stock" : err("Draw from the stock or the pile.");
     if (draw === "pile" && !top) err("The pile is empty.");
     if (!a.auto) G.misses[pid] = 0;
@@ -108,6 +115,8 @@ export function act(G, pid, a) {
     let got = null;
     if (draw === "pile") { const d = G.pile.at(-1); got = d.cards.pop(); if (!d.cards.length) G.pile.pop(); }
     G.pile.push({ pid, cards: cards.slice() });
+    G.drop = (G.drop || 0) + 1; G.dropBy = pid;
+    if (match) G.matched = G.drop;   // a match can't itself be matched
     G.last = { n: ++G.n, kind: "turn", pid, cards: cards.slice(), match, draw, took: draw === "pile" ? got : null, auto: !!a.auto };
     if (draw === "stock") { refillStock(G); got = G.stock.pop() ?? null; if (!got) G.last.draw = null; }
     if (got) h.push(got);
@@ -118,6 +127,26 @@ export function act(G, pid, a) {
     G.misses[pid] = 0;
     callShow(G, pid);
   } else err("Unknown action.");
+  G.seq++;
+  return G;
+}
+
+// out of turn: drop card(s) matching the top of the pile; the first match on a drop wins, everyone after is too slow
+function snap(G, pid, cards) {
+  const h = G.hands[pid];
+  if (G.status[pid] !== "in") err("You're not in this round.");
+  if (cur(G) === pid) err("It's your turn: drop it as a match.");
+  if (!Array.isArray(cards) || !cards.length) err("Pick cards to match.");
+  if (new Set(cards).size !== cards.length || cards.some(c => typeof c !== "string" || !h.includes(c))) err("Match with cards from your own hand.");
+  const top = topCard(G);
+  if (!top || cards.some(c => rankKey(c) !== rankKey(top))) err("Those cards don't match the pile any more.");
+  if (!matchOpen(G)) err(`Too slow: ${G.players.find(p => p.id === G.pile.at(-1).pid)?.name || "someone"} matched first.`);
+  if (G.dropBy === pid) err("You can't match your own drop.");
+  if (cards.length >= h.length) err("Keep at least one card.");
+  for (const c of cards) h.splice(h.indexOf(c), 1);
+  G.pile.push({ pid, cards: cards.slice(), snap: true });
+  G.matched = G.drop || 0; G.snaps = (G.snaps || 0) + 1; G.misses[pid] = 0;
+  G.last = { n: ++G.n, kind: "snap", pid, cards: cards.slice() };
   G.seq++;
   return G;
 }
@@ -176,7 +205,8 @@ export function viewFor(G, pid) {
     game: "show", gameId: G.gameId, seq: G.seq, phase: G.phase, round: G.round, target: G.target, decks: G.decks,
     settings: { target: G.target }, me: idxOf(G, pid), waiting: waitingOn(G), turn: cur(G),
     jokerCard: G.jokerCard, jokerRank: G.jokerRank, stock: G.stock.length,
-    pile: G.pile.map(d => ({ pid: d.pid, cards: d.cards.slice() })).slice(-3), top: topCard(G),
+    pile: G.pile.map(d => ({ pid: d.pid, cards: d.cards.slice(), snap: !!d.snap })).slice(-3), top: topCard(G),
+    canMatch: matchOpen(G), dropBy: G.dropBy ?? null,
     hand: (G.hands[pid] || []).slice(), total: handTotal(G.hands[pid] || [], G.jokerRank),
     players: G.players.map(p => ({ id: p.id, name: p.name, score: G.score[p.id], status: G.status[p.id], cards: G.hands[p.id].length, misses: G.misses[p.id] })),
     history: G.history.map(h => ({ ...h, delta: { ...h.delta } })),
@@ -191,7 +221,7 @@ export function smartAction(G, pid) {
   if (!waitingOn(G).includes(pid)) return null;
   const h = G.hands[pid], top = topCard(G);
   const m = top ? h.filter(c => rankKey(c) === rankKey(top)) : [];
-  if (m.length && m.length < h.length) return { type: "turn", cards: m, auto: true };
+  if (m.length && m.length < h.length && matchOpen(G)) return { type: "turn", cards: m, draw: "stock", auto: true };   // no draw happens on a match
   if (m.length) return { type: "turn", cards: m, draw: "stock", auto: true };
   const hi = h.slice().sort((a, b) => cardValue(b, G.jokerRank) - cardValue(a, G.jokerRank) || rankNum(b) - rankNum(a))[0];
   return { type: "turn", cards: [hi], draw: "stock", auto: true };

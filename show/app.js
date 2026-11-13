@@ -84,7 +84,7 @@ function middle(v, ctx) {
   return `<div class="table-mid">
     <div class="felt">
       <div class="stack" id="stock" aria-label="Stock, ${v.stock} cards">${Array.from({ length: Math.min(4, Math.ceil(v.stock / 12) + 1) }, (_, i) => back("", `style="--i:${i}"`)).join("")}<span class="cnt">${v.stock}</span><span class="lbl">Stock</span></div>
-      <div class="openpile" id="pile">${under.map((c, i) => face(c, "under", `style="--i:${i}"`)).join("")}${top ? top.cards.map((c, i) => face(c, "top", `style="--j:${i - (top.cards.length - 1) / 2}"`)).join("") : ""}<span class="lbl">${top?.pid ? `${esc(ctx.nameOf(top.pid))} dropped` : "Open card"}</span></div>
+      <div class="openpile" id="pile">${under.map((c, i) => face(c, "under", `style="--i:${i}"`)).join("")}${top ? top.cards.map((c, i) => face(c, "top", `style="--j:${i - (top.cards.length - 1) / 2}"`)).join("") : ""}<span class="lbl">${top?.pid ? `${esc(ctx.nameOf(top.pid))} ${top.snap ? "matched ⚡" : "dropped"}` : "Open card"}</span></div>
       <div class="jok" id="jok" title="Joker rank this round">${face(v.jokerCard)}<span><small>JOKER</small><b>${RANK_TXT(v.jokerRank)}s = 0</b></span></div>
     </div></div>`;
 }
@@ -114,9 +114,16 @@ function dock(v, ctx) {
     status = ctx.room.isHost ? "Deal when everyone has seen the hands" : `Waiting for the host to deal · auto in <span id="dealin">${left}</span>s`;
     if (ctx.room.isHost) actions = `<button class="btn big" data-act="deal">Deal next round <span class="muted" id="dealin2">${left}s</span></button>`;
   } else if (meP?.status !== "in") status = meP?.status === "out" ? `You're out at ${meP.score} — watching the rest` : "You were removed for missing turns — watching";
-  else if (!mine) status = `${esc(ctx.nameOf(v.turn))}'s turn`;
+  else if (!mine) {
+    // out of turn: you may drop a match on the pile; the first one in wins
+    const sel = pick.sel, ok = n && snapOk(v, ctx) && sel.every(c => E.rankKey(c) === E.rankKey(v.top)) && n < v.hand.length;
+    const can = snapOk(v, ctx) ? snapCards(v) : [];
+    status = n ? (ok ? `Match! Drop ${n === 1 ? "it" : "them"} before anyone else` : sel.length >= v.hand.length ? "Keep at least one card" : "Out of turn, you can only drop a match")
+      : can.length ? `${esc(ctx.nameOf(v.turn))}'s turn · <b class="mtl">you can match the ${rankWord(v.top)}!</b>` : `${esc(ctx.nameOf(v.turn))}'s turn`;
+    if (ok) actions = `<button class="btn snap" data-act="snap">⚡ Match drop</button>`;
+  }
   else {
-    const top = v.top, rk = n ? E.rankKey(pick.sel[0]) : null, match = n && top && E.rankKey(top) === rk && n < v.hand.length;
+    const top = v.top, rk = n ? E.rankKey(pick.sel[0]) : null, match = n && top && E.rankKey(top) === rk && n < v.hand.length && v.canMatch !== false;
     status = n ? (match ? `Match! Drop ${n === 1 ? "it" : "them"} — no draw this turn` : `Drop ${n > 1 ? `${n} ${rankPlural(pick.sel[0])}` : `your ${rankWord(pick.sel[0])}`}, then draw`) : "Pick a card (or a set) to drop";
     const armed = Date.now() - pick.arm < 4000;
     actions = (match ? `<button class="btn" data-act="drop" data-draw="none">Drop · match</button>`
@@ -125,12 +132,17 @@ function dock(v, ctx) {
       + `<button class="btn show ${armed ? "armed" : ""}" data-act="show">${armed ? `Tap again · Show ${v.total}` : "Show"}</button>`;
   }
   const hand = v.hand.slice().sort((a, b) => E.cardValue(a, v.jokerRank) - E.cardValue(b, v.jokerRank) || E.rankNum(a) - E.rankNum(b));
-  const canPick = mine && v.phase === "play";
-  const cardBtn = c => `<button class="hc ${pick.sel.includes(c) ? "on" : ""} ${E.cardValue(c, v.jokerRank) === 0 ? "zero" : ""}" data-act="card" data-card="${c}" ${canPick ? "" : "disabled"}>${face(c)}</button>`;
+  const can = !mine && snapOk(v, ctx) ? snapCards(v) : [];
+  const canPick = v.phase === "play" && meP?.status === "in" && (mine || can.length > 0);
+  const cardBtn = c => `<button class="hc ${pick.sel.includes(c) ? "on" : ""} ${can.includes(c) ? "mt" : ""} ${E.cardValue(c, v.jokerRank) === 0 ? "zero" : ""}" data-act="card" data-card="${c}" ${canPick ? "" : "disabled"}>${face(c)}</button>`;
   const handHtml = meP?.status === "in" && v.phase === "play" ? `<div class="hand ${canPick ? "pickable" : ""}" id="myhand">${hand.map(cardBtn).join("")}</div>` : "";
   const bar = mine ? `<div class="tbar"><i id="tbar"></i></div>` : "";
   return `<div class="dock ${mine ? "mine" : ""}">${bar}<div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}</span>${handHtml ? `<span class="muted handn">Your total <b>${v.total}</b></span>` : ""}</div>${actions ? `<div class="actions">${actions}</div>` : ""}${handHtml}</div>`;
 }
+// can I match the pile out of turn right now? (someone else's turn, the drop isn't matched yet and isn't mine)
+const snapOk = (v, ctx) => v.phase === "play" && !!v.top && v.canMatch !== false && v.dropBy !== ctx.S.me && v.turn !== ctx.S.me && v.players[v.me]?.status === "in";
+// my cards that match the top of the pile, as long as I'd keep one
+function snapCards(v) { const m = v.hand.filter(c => E.rankKey(c) === E.rankKey(v.top)); return m.length && m.length < v.hand.length ? m : m.slice(0, v.hand.length - 1); }
 function onAct(a, el, ctx) {
   const v = ctx.V();
   if (a === "card") {
@@ -146,6 +158,10 @@ function onAct(a, el, ctx) {
     if (el.dataset.draw !== "none") act.draw = el.dataset.draw;
     else act.draw = "stock";   // the engine skips the draw on a match anyway
     pick.sel = []; pick.arm = 0; ctx.room.act(act); return true;
+  }
+  if (a === "snap") {
+    if (!pick.sel.length) return true;
+    ctx.room.act({ type: "snap", cards: pick.sel.slice() }); pick.sel = []; ctx.render(); return true;
   }
   if (a === "show") {
     if (Date.now() - pick.arm < 4000) { pick.arm = 0; pick.sel = []; ctx.room.act({ type: "show" }); return true; }
@@ -203,6 +219,12 @@ function effect(last, v, prev, ctx) {
     if (last.auto) ctx.tag(rect(ctx, `.chip[data-pid="${last.pid}"]`), "Time's up", "bad", 150);
     if (last.removed) ctx.showFx(`<div class="t">${who(last.removed)} removed</div><div class="l">Two missed turns in a row · their cards went back into the stock</div>`, 2200, "bad");
     if (last.reshuffled) ctx.tag(rect(ctx, "#stock"), "Reshuffled", "", 500);
+  }
+  if (last.kind === "snap") {
+    const from = chipR(ctx, last.pid), pileR = rect(ctx, "#pile");
+    last.cards.forEach((c, i) => ctx.fly(face(c), from, pileR, { w: 46, h: 69, delay: i * 70, rot: (i - 1) * 10 }));
+    ctx.flash("#pile", "ring", 300);
+    ctx.tag(pileR, last.pid === ctx.S.me ? "You matched first!" : `${who(last.pid)} matched!`, "good", 330);
   }
   if (last.kind === "removed") ctx.showFx(`<div class="t">${who(last.pid)} removed</div><div class="l">Disconnected for over a minute · their cards went back into the stock</div>`, 2200, "bad");
   if (last.kind === "show") {

@@ -8,6 +8,7 @@ export const RULES = (s = {}, n = 4) => {
     <h3>A turn</h3><ol><li><b>Drop</b> one card, or several cards of the same rank together (pairs and sets can always be dropped).</li>
       <li><b>Draw</b> one card: the top of the stock (face down), or the top card of the previous player's drop.</li></ol>
     <p><b>Match:</b> if what you drop matches the rank of the card on top of the pile, you skip the draw — your hand gets smaller. (If it would leave you with no cards, you draw as usual.)</p>
+    <p><b>Match anytime:</b> when it isn't your turn and you hold the rank on top of the pile, tap it and hit <b>⚡ Match drop</b>. It goes straight on the pile, no draw. Only the <b>first</b> match on each drop counts; anyone slower keeps their card. You can't match your own drop, a match can't be matched, and you always keep at least one card.</p>
     <p>Or, instead of dropping, call <b>Show</b>. It asks for a second tap, so you can't call it by accident.</p>
     <h3>Calling Show</h3><ul><li><b>You have the lowest total</b> (ties count): you, and anyone tied with you, score 0. Everyone else adds their total minus the lowest.</li>
       <li><b>Someone is lower than you:</b> a wrong Show. You take a flat <b>+${WRONG_SHOW}</b> and nobody else scores that round.</li></ul>`,
