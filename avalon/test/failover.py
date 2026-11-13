@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     phone = cr.new_context(**pw.devices["iPhone 13"]).new_page(); phone.on("pageerror", lambda e: errs.append(("phone", str(e))))
     phone.goto(link); phone.fill("#nm", "Dhruv"); phone.evaluate("document.fonts.ready.then(() => 0)"); phone.click("text=Join game")
     phone.wait_for_selector("text=Which player are you?", timeout=20000); phone.screenshot(path=SH + "claim.png")
-    phone.locator('li:has-text("Dhruv") [data-act="claim"]').click()
+    phone.locator('li:has-text("Dhruv") [data-act="claim"]').click(); phone.locator('li:has-text("Dhruv") [data-act="claim"]').click()   # claiming takes two taps
     phone.wait_for_selector(".bar", timeout=20000)
     print("phone took Dhruv's seat:", phone.evaluate("() => window.__ava.S.view.players[window.__ava.S.view.me].name"))
     lctx.set_offline(False)

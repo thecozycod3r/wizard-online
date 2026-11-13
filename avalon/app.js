@@ -27,7 +27,7 @@ const ui = { overlay: null, tab: "basics", pick: [], target: null, shownLast: nu
 let fxHold = 0;
 
 const room = createRoom({ letter: "A",
-  prefix: "ava-", engine: E, minPlayers: 5, maxPlayers: 10,
+  prefix: "ava-", engine: E, minPlayers: 5, maxPlayers: 10, guardSeats: true,
   defaults: { timer: 180, percival: false, morgana: false, mordred: false, oberon: false, lady: false },
   onUpdate: prev => onUpdate(prev), toast: m => toast(esc(m)),
 });
@@ -239,10 +239,10 @@ function viewLeft() {
 function viewClaim() {
   const seats = (S.lobby?.players || []).map((p, i) => `<li><span class="av" style="background:${SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
       <span style="flex:1">${esc(p.name)} <span class="muted" style="font-size:14px">${S.bots?.includes(p.id) ? "· a bot is playing" : p.online ? "· playing now" : "· away"}</span></span>
-      <button class="btn small" data-act="claim" data-pid="${p.id}">This is me</button></li>`).join("");
+      ${p.online && !S.bots?.includes(p.id) ? `<span class="muted" style="font-size:13px">in use</span>` : `<button class="btn small" data-act="claim" data-pid="${p.id}">${ui.claimArm === p.id && Date.now() - ui.claimAt < 5000 ? `Yes, I'm ${esc(p.name)}` : "This is me"}</button>`}</li>`).join("");
   return `<div class="page"><div class="hero"><div class="eyebrow">Game in progress</div><h1 class="title" style="font-size:44px">Rejoin</h1></div>
     <section class="panel"><div class="eyebrow">Which player are you?</div><ul class="plist">${seats}</ul>
-    <p class="muted" style="margin:0;font-size:15px">Your role and everything you know come with you. If that seat is open on another device, it moves here.</p><div class="err">${esc(S.error || S.status)}</div></section>
+    <p class="muted" style="margin:0;font-size:15px">Only tap <b>your own</b> name: that seat's secret role opens on this phone. Seats being played on another phone can't be taken.</p><div class="err">${esc(S.error || S.status)}</div></section>
     <div class="row" style="justify-content:center">${rulesBtn()}</div></div>`;
 }
 
@@ -469,7 +469,9 @@ $app.addEventListener("click", e => {
     case "copy": copy(); return;
     case "start": room.start(); return;
     case "kick": room.kick(el.dataset.pid); return;
-    case "claim": room.claim(el.dataset.pid); return;
+    case "claim":   // two taps, so nobody opens someone else's seat (and role) by accident
+      if (ui.claimArm === el.dataset.pid && Date.now() - ui.claimAt < 5000) { ui.claimArm = null; room.claim(el.dataset.pid); return; }
+      ui.claimArm = el.dataset.pid; ui.claimAt = Date.now(); render(); setTimeout(render, 5100); return;
     case "again": ui.overlay = null; room.backToLobby(); return;
     case "timer": room.settings({ timer: +el.dataset.v }); return;
     case "opt": room.settings({ [el.dataset.k]: !S.lobby.settings[el.dataset.k] }); return;

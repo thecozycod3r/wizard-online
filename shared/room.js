@@ -73,7 +73,7 @@ export function createRoom(cfg) {
   // ------------------------------------------------ running the table
   const snap = () => ({ code: H.code, epoch: H.epoch, n: H.n, hostPid: H.me, players: H.players, settings: H.settings, G: H.G,
     clock: H.clock ? { key: H.clock.key, left: Math.max(0, H.clock.deadline - Date.now()), total: (H.settings.timer || 60) * 1000, waiting: H.clock.waiting } : null,
-    note: H.note || null, bots: H.bots || [] });
+    note: H.note || null, bots: H.bots || [], online: H.players.filter(p => isOnline(p.id) && p.id !== H.silent).map(p => p.id) });
   const timerKey = G => (engine.timerKey ? engine.timerKey(G) : String(G.seq));
   function updateClock() {
     if (!H) return;
@@ -149,7 +149,7 @@ export function createRoom(cfg) {
   }
   function takeOver(from, why) {
     H = { ...structuredClone(from), me: S.me, epoch: from.epoch + 1 };
-    delete H.hostPid; delete H.clock;
+    delete H.hostPid; delete H.clock; H.silent = from.hostPid || null;
     if (from.clock) H.clock = { key: from.clock.key, waiting: from.clock.waiting, deadline: Date.now() + Math.max(4000, from.clock.left - (Date.now() - clockAt)) };
     if (why) toast(why);
     schedule(); broadcast();
@@ -161,6 +161,7 @@ export function createRoom(cfg) {
     if (!H || !m?.token) return;
     const name = String(m.name || "").trim().slice(0, 18) || "Player";
     let p = H.players.find(p => p.token === m.token);
+    if (p && p.id === H.silent) H.silent = null;   // the old runner said hello again: it's back
     if (!p && !H.G) {
       p = H.players.find(x => x.name.toLowerCase() === name.toLowerCase() && !isOnline(x.id) && x.id !== H.me);
       if (p) p.token = String(m.token).slice(0, 40);
@@ -173,13 +174,21 @@ export function createRoom(cfg) {
     } else if (!H.G) p.name = name;
     broadcast();
   }
+  // cfg.guardSeats (hidden-role games): mid-game, a seat that is being played on another device can't be taken over,
+  // so nobody can open someone else's seat (and see their secret role) by tapping the wrong name on the Rejoin screen.
+  // the device that ran the table before a takeover went silent: its seat counts as free even while its connection lingers
+  const seatBusy = pid => !!(cfg.guardSeats && H?.G && pid && !(H.bots || []).includes(pid) && pid !== H.silent && isOnline(pid));
+  const BUSY = "That seat is being played on another phone. Only take your own seat — if it is yours, close the game there and try again in a few seconds.";
   function onClaim(m) {
     const p = H?.players.find(p => p.id === m?.pid);
+    if (p && m.token && seatBusy(p.id) && p.token !== m.token) return BUS?.send("err", { token: m.token, msg: BUSY });
+    if (p && m.token && p.id === H.silent) H.silent = null;   // claimed by its new device: guarded again
     if (p && m.token) { p.token = String(m.token).slice(0, 40); H.bots = (H.bots || []).filter(x => x !== p.id); broadcast(); }
   }
   function onAct(m) {
     heard();
     const p = H?.players.find(p => p.token === m?.token);
+    if (p && p.id === H.silent) H.silent = null;   // it's back
     if (p) applyAct(p.id, m.a, m.retry);
   }
   function onState(st) {
@@ -203,6 +212,7 @@ export function createRoom(cfg) {
     if (m?.token !== ME?.token) return;
     toast(m.msg);
     if (S.mode === "connecting") { S.mode = "join"; S.error = m.msg; onUpdate(null); }
+    else if (S.mode === "claim") { S.status = ""; S.error = m.msg; onUpdate(S.view); }   // e.g. that seat is busy on another phone
   }
 
   function apply(st) {
@@ -215,7 +225,9 @@ export function createRoom(cfg) {
     S.me = mine?.id || null; S.isHost = !!H; S.bots = st.bots || [];
     if (mine) S.left = false;
     if (mine) { wasSeated = true; if (ME.pid !== mine.id) { ME.pid = mine.id; LS.set(meKey(), ME); BUS?.track({ pid: mine.id }); } }
-    S.lobby = { code: st.code, hostId: st.hostPid, settings: st.settings, players: st.players.map(p => ({ id: p.id, name: p.name, online: isOnline(p.id) })) };
+    // a device with no seat (the Rejoin screen) may not see the others' presence: it also trusts who the table says is online
+    const seen = id => isOnline(id) || (!mine && (st.online || []).includes(id));
+    S.lobby = { code: st.code, hostId: st.hostPid, settings: st.settings, players: st.players.map(p => ({ id: p.id, name: p.name, online: seen(p.id) })) };
     S.online = Object.fromEntries(st.players.map(p => [p.id, isOnline(p.id)]));
     if (pending && st.n > pending.n) pending = null;
     const prev = S.view;
@@ -240,10 +252,12 @@ export function createRoom(cfg) {
     // "Play again, same group": the host opened another game; follow with our name (a moment later, so its table is up first)
     BUS.on("move", m => { if (!H && ME && m?.path && m?.code) setTimeout(() => { location.href = `../${m.path}/?g=${m.code}&n=${encodeURIComponent(ME.name)}`; }, 1200); });
     BUS.onPresence(set => {
-      heard(); onlineSet = set;
+      heard(); const before = [...onlineSet].sort().join(); onlineSet = set;
+      // guarded tables re-share who is online at once, so a Rejoin screen frees a dropped seat straight away
+      if (cfg.guardSeats && H?.G && before !== [...set].sort().join()) broadcast(false);
       if (!last) return;
       S.online = Object.fromEntries(last.players.map(p => [p.id, isOnline(p.id)]));
-      S.lobby?.players.forEach(p => (p.online = isOnline(p.id)));
+      S.lobby?.players.forEach(p => (p.online = isOnline(p.id) || (!S.me && (last.online || []).includes(p.id))));
       onUpdate(S.view);
     });
     BUS.onStatus(ok => { S.net = ok; if (ok && !H && ME) BUS.send("hello", { token: ME.token, name: ME.name }); onUpdate(S.view); });
@@ -311,7 +325,7 @@ export function createRoom(cfg) {
     savedName: () => LS.get(meKey())?.name || null,
     lastName: () => LS.get("g4f-name") || "",
     claim(pid) {
-      if (H) { const p = H.players.find(p => p.id === pid); if (p) { p.token = ME.token; H.bots = (H.bots || []).filter(x => x !== pid); broadcast(); } return; }
+      if (H) { const p = H.players.find(p => p.id === pid); if (p && seatBusy(p.id) && p.token !== ME.token) { S.error = BUSY; return onUpdate(S.view); } if (p && p.id === H.silent) H.silent = null; if (p) { p.token = ME.token; H.bots = (H.bots || []).filter(x => x !== pid); broadcast(); } return; }
       BUS?.send("claim", { token: ME.token, pid }); S.status = "Taking your seat…"; onUpdate(S.view);
     },
     act(a) {
