@@ -299,8 +299,9 @@ function knightHtml(p, i) {
   else if (endRole) sub = E.ROLES[endRole].name;
   const tag = k ? (k.as === "evil" ? `<span class="know">EVIL</span>` : k.as === "assassin" ? `<span class="know">ASSASSIN</span>` : `<span class="know mer">MERLIN?</span>`) : "";
   const bot = S.bots?.includes(id), off = !S.online[id] && !me;
-  return `<button class="knight ${me ? "me" : ""} ${leader ? "leader" : ""} ${sel ? "picked" : ""} ${pickable ? "pickable" : ""}" data-pid="${id}" ${pickable ? `data-act="pick"` : `data-act="noop" tabindex="-1"`} aria-pressed="${sel}">
-    ${tag}<span class="av" style="background:${SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
+  const n = v.players.length, mi = Math.max(0, v.players.findIndex(x => x.id === S.me)), ang = 90 + ((i - mi + n) % n) * 360 / n;
+  return `<button style="--a:${ang}deg;--rot:${Math.round((((i * 37) % 7) - 3) * 0.8)}deg" class="knight ${p.name.length > 7 ? "long" : ""} ${me ? "me" : ""} ${leader ? "leader" : ""} ${sel ? "picked" : ""} ${pickable ? "pickable" : ""}" data-pid="${id}" ${pickable ? `data-act="pick"` : `data-act="noop" tabindex="-1"`} aria-pressed="${sel}">
+    ${tag}<span class="shield"><span class="av" style="background:${SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span></span>
     <span class="nm">${esc(p.name)}<span class="sub">${esc(sub)}${off && !bot ? " · away" : ""} <span class="tmr" data-tmr="${id}"></span></span></span>
     <span class="tags">${bot ? `<span class="badge bot">BOT</span>` : ""}${showVote ? `<span class="vchip ${lastP.votes[id] ? "y" : "n"}">${lastP.votes[id] ? "✓" : "✗"}</span>` : ""}${v.lady === id ? `<span class="tok" title="Lady of the Lake">${LADY}</span>` : ""}${leader ? CROWN : ""}${endRole ? `<span class="tok">${crest(endRole, E.ROLES[endRole].side)}</span>` : ""}</span></button>`;
 }
@@ -323,8 +324,9 @@ function viewGame() {
     <div class="bar"><div class="info"><span class="rnd"><small>QUEST</small>${Math.min(v.quest, 5)} of 5</span>${S.net ? "" : `<span class="badge off">OFFLINE</span>`}</div>
       <button class="btn ghost small" data-act="leave-ask" aria-label="Leave the game"><span aria-hidden="true">🚪</span><span class="lvt">Leave</span></button>
       <button class="btn ghost small" data-act="history" aria-label="History"><span class="sci" aria-hidden="true">📜</span><span class="sct">History</span></button>${rulesBtn("small")}</div>
-    <div class="scroll"><div class="track"><div class="quests">${quests}</div>${votes}</div>
-      <div class="knights">${v.players.map(knightHtml).join("")}</div></div>
+    <div class="scroll"><div class="stage n${v.players.length}">
+      <div class="rt"><div class="rt-in"><div class="track"><div class="qcap">${v.phase === "gameOver" ? "The tale is told" : `Quest ${Math.min(v.quest, 5)} · <b>${v.size || v.sizes[Math.min(v.quest, 5) - 1]}</b> knights${v.twoFails ? " · 2 Fails" : ""}`}</div><div class="quests">${quests}</div>${votes}</div></div></div>
+      <div class="knights">${v.players.map(knightHtml).join("")}</div></div></div>
     ${dock()}</div>`;
 }
 
