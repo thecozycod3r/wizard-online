@@ -152,7 +152,13 @@ body{background:
 @media (max-height:700px) and (max-width:500px){
   .court{--sw:clamp(64px,20vw,86px);min-height:max(262px,100%)} .court.n2 .seat,.court.n3 .seat,.court.n4 .seat{--sw:clamp(74px,23vw,96px)}
   .mycards{--cw:clamp(52px,16vw,64px)} .mycards .cc .cn{font-size:8.5px;padding-top:8px} .claim .ct{font-size:12px} .claim .wl{display:none} .claim .ct>div:nth-child(2){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .claim{gap:3px} .claim .seal{width:34px;font-size:18px} .act{min-height:46px;padding:5px 3px} .act b{font-size:12.5px} .act small{font-size:10.5px}
-  .felt{height:calc(100% - 112px)} .claimcards .cc{--cw:clamp(36px,11vw,46px)} }
+  .felt{height:calc(100% - 112px)} .claimcards .cc{--cw:clamp(36px,11vw,46px)} .claimcards .cc .cn{display:none}
+  .mycards.pool .cc .cn{font-size:10px;letter-spacing:0;padding-inline:1px}
+  /* short screens: when the dock only shows my cards for reference (respond, waiting), park them small beside the buttons so the court keeps the room */
+  .dock:not(:has(.pickable)) .mycards:not(.tiny){--cw:40px;gap:4px;padding:0;grid-column:2;grid-row:2}
+  .dock:not(:has(.pickable)) .mycards:not(.tiny) .cc{border-radius:5px} .dock:not(:has(.pickable)) .mycards:not(.tiny) .cc .cn{display:none} .dock:not(:has(.pickable)) .mycards:not(.tiny) .cc.dead::after{font-size:18px}
+  .dock:not(:has(.pickable)):has(.mycards:not(.tiny)){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:6px;align-items:center}
+  .dock:not(:has(.pickable)):has(.mycards:not(.tiny)) .dockhead{grid-column:1/-1} .dock:not(:has(.pickable)):has(.mycards:not(.tiny)) .actions{grid-column:1;grid-row:2;min-width:0} }
 @media (max-width:380px){.act b{font-size:11.5px;letter-spacing:0}.act small{font-size:10.5px}.acts{gap:5px}.seat .nm .av{display:none}.seat .nm{padding:2px 6px}}
 @media (prefers-reduced-motion:reduce){.claimcards .cc{animation:none}.seat{transition:none}}
 /* ---------- lobby: the court. Room code is a crimson influence card under a gold crown seal; each player is a face-down influence card with a coin. Scoped to the page holding the invite link. */

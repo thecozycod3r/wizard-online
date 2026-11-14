@@ -189,7 +189,12 @@ body{background:
 .page:has(#link)>.row:has([data-act="rules"])+.err:empty{display:none}
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#3a3046;color:#9c90a8;box-shadow:0 3px 0 #1c1626;border:1px solid rgba(255,255,255,.08)}
 @media (min-width:700px){.page:has(#link)>.hero{transform:rotate(-.9deg)}}
-@media (max-height:600px){ .hand{--cw:clamp(38px,11.5vw,48px);padding-top:10px} .actions .btn{min-height:44px} }
+@media (max-height:700px) and (max-width:500px){
+  /* short phones: the three moves share one row and the hand sits tighter, so the table keeps its room */
+  .dock{gap:6px;padding-block:8px} .actions:not(:has(.ranks)){flex-wrap:nowrap;gap:6px} .actions:not(:has(.ranks)) .btn{flex:1 1 0;min-width:0;min-height:46px;padding-inline:6px}
+  .actions:not(:has(.ranks)) .btn.ghost{flex:0 0 auto;min-width:66px} .btn.bluff .bl{font-size:18px} .btn.bluff.wide{min-height:48px} .btn.bluff.wide .bl{font-size:20px}
+  .hand{padding-top:10px;--cw:clamp(42px,12vw,54px)} .hrow+.hrow{margin-top:calc(var(--cw) * -1.08)} }
+@media (max-height:600px){ .hand{--cw:clamp(40px,12vw,48px);padding-top:10px} .actions .btn{min-height:44px} }
 @media (prefers-reduced-motion:reduce){ .hc{transition:none} }
 </style>
 <script type="module">import { CSS } from "../drinks/cards.js"; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);</script>

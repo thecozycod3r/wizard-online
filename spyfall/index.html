@@ -153,7 +153,8 @@ body{background:
 .sclock{padding:3px 10px 4px;border-radius:8px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,179,71,.3)} .sclock b{font-family:var(--display);font-weight:400}
 @media (max-height:700px) and (max-width:500px){
   .room{--sw:clamp(62px,19.5vw,84px);min-height:max(270px,calc(100% - 30px))} .room.n3 .agent,.room.n4 .agent{--sw:clamp(74px,23vw,96px)}
-  .desk{height:calc(100% - 118px)} .secret{padding:8px 10px} .secret.open i{font-size:28px} .secret b{font-size:18px} }
+  .desk{height:calc(100% - 118px)} .secret{padding:8px 10px} .secret.open i{font-size:28px} .secret b{font-size:18px}
+  .moves .btn{min-height:44px;padding:6px 8px;font-size:14.5px;line-height:1.15} .targets{gap:5px} .tgt{min-height:42px} .dock{gap:6px;padding-block:8px} }
 @media (prefers-reduced-motion:reduce){.secret,.secret.open{animation:none;transition:none}}
 /* ---------- lobby: the briefing. Room code is typed on a manila case file with a TOP SECRET stamp; each player is an agent's index card. Scoped to the page holding the invite link. */
 .page:has(#link){gap:18px;padding-bottom:0;overflow-x:hidden;counter-reset:agent}

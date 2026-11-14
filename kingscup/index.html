@@ -81,6 +81,11 @@ body{background:radial-gradient(480px 340px at 12% -4%,rgba(255,176,80,.2),trans
 .targets .btn.small{min-height:44px;padding:8px 14px;font-size:15px;flex:1 1 auto}
 .stage .chip.me{width:calc(var(--sw) * 1.3)}
 @media (max-height:640px){.targets{gap:6px}.targets .btn.small{min-height:40px;padding:6px 10px;font-size:14px}.dock .rulecard{padding:6px 10px}.rulecard .rn{font-size:16px}.rulecard p{font-size:13px}.rulecard .ri{font-size:24px}}
+/* short phones: a tighter rule card and a 3-across name grid when picking who drinks, so the table (and your own seat) stays above the dock */
+@media (max-height:700px) and (max-width:500px){
+  .stage{min-height:max(240px,100%)} .dock{gap:6px;padding-block:8px} .dock .rulecard{padding:6px 10px;gap:10px} .rulecard .rn{font-size:16px} .rulecard p{font-size:13px;line-height:1.25} .rulecard .ri{font-size:24px;min-width:24px}
+  .dock .targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .dock .targets .btn.small{min-height:40px;padding:4px 6px;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+.stage .chip .nm .you{font-size:max(10px,.85em)}
 .targets{display:flex;flex-wrap:wrap;gap:8px}
 .cupwin{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px} .cupwin img{width:110px;border-radius:50%;box-shadow:0 0 0 3px var(--gold)} .cupwin h3{margin:0;font-size:22px;text-align:center}
 .fan .c .pcard,.fx-welcome .wl-fan .c .pcard{--cw:100%}

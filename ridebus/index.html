@@ -84,6 +84,10 @@ body{background:radial-gradient(520px 360px at 10% -6%,rgba(255,61,127,.22),tran
 .coach.slim .chip .tmr{display:none}
 .coach.slim .chip .hn{top:2px;right:2px;height:17px;min-width:13px;font-size:10px}
 .pyr{--cw:clamp(38px,min(13.5vw,calc((100dvh - 400px) / 5)),74px)}
+/* while you hand out a match the dock grows (your card + names): shrink the pyramid so its bottom row stays above it */
+#table:has(.dock .hc) .pyr{--cw:clamp(30px,min(13.5vw,calc((100dvh - 480px) / 5)),74px)}
+@media (max-height:700px) and (max-width:500px){ .dock{gap:6px;padding-block:8px} .dock .hc{--cw:44px} .targets{gap:6px} .targets .btn.small{min-height:40px;padding:6px 10px;font-size:14px} }
+@media (max-height:600px){ #table:has(.dock .targets) .coach .chip .av{display:none} #table:has(.dock .targets) .pyr{gap:3px} .dock .hc{--cw:40px} }
 .opts{display:flex;flex-wrap:wrap;gap:8px} .opts.sent{opacity:.4;pointer-events:none} .btn.opt{flex:1 1 40%;min-height:52px;font-size:16px}
 .hc{all:unset;cursor:pointer;--cw:56px;border-radius:9px} .hc.on{box-shadow:0 0 0 3px var(--gold)}
 .targets{display:flex;flex-wrap:wrap;gap:8px;width:100%}

@@ -114,14 +114,16 @@ function onAct(a, el, ctx) {
   return undefined;
 }
 function effect(last, v, prev, ctx) {
-  const who = p => esc(ctx.nameOf(p)), chip = p => ctx.rectOf(`.chip[data-pid="${p}"]`), pileR = () => ctx.rectOf("#pile");
+  const who = p => esc(ctx.nameOf(p)), chip = p => ctx.rectOf(`.chip[data-pid="${p}"]`),
+    // tags float up from the top of the token, so they never cover the name — or your own seat right above the dock
+    above = p => { const r = ctx.rectOf(`.chip[data-pid="${p}"] .tok`); return r && { left: r.left, width: r.width, top: r.top - 6, height: 0 }; }, pileR = () => ctx.rectOf("#pile");
   if (last.kind === "play") {
     for (let i = 0; i < last.count; i++) ctx.fly(back(), chip(last.pid), pileR(), { w: 34, h: 51, delay: i * 90, rot: (i - 1) * 9 });
-    setTimeout(() => ctx.tag(chip(last.pid), `${last.count} × ${RANK_TXT(last.rank)}`, ""), 120);
+    setTimeout(() => ctx.tag(above(last.pid), `${last.count} × ${RANK_TXT(last.rank)}`, ""), 120);
     if (last.lead) ctx.tag(ctx.rectOf(".claim"), plural(last.rank), "good", 200);
     if (!last.left) ctx.showFx(`<div class="t">Last cards down!</div><div class="l">${who(last.pid)} ${last.pid === ctx.S.me ? "have" : "has"} nothing left — anyone can call it</div>`, 1800);
   }
-  if (last.kind === "pass") ctx.tag(chip(last.pid), "Pass", "");
+  if (last.kind === "pass") ctx.tag(above(last.pid), "Pass", "");
   if (last.clear) ctx.showFx(`<div class="t">Everyone passed</div><div class="l">${last.clear.count} cards cleared away · ${who(last.clear.by)} start${last.clear.by === ctx.S.me ? "" : "s"} a new round</div>`, 1700);
   if (last.kind === "call") {
     // the dramatic bit: the called cards land face down, flip one by one, then the verdict is stamped across them
@@ -129,7 +131,7 @@ function effect(last, v, prev, ctx) {
     const stampAt = (0.35 + last.cards.length * 0.22 + 0.35).toFixed(2);
     const line = last.lie ? `${who(last.liar)} lied about ${plural(last.rank)} · takes ${last.count} card${last.count === 1 ? "" : "s"}` : `${who(last.liar)} told the truth · ${who(last.pid)} take${last.pid === ctx.S.me ? "" : "s"} ${last.count} card${last.count === 1 ? "" : "s"}`;
     ctx.showFx(`<div class="caller">${who(last.pid)}: “Bluff!”</div><div class="reveal">${cards}<div class="stamp ${last.lie ? "lie" : "true"}" style="--d:${stampAt}s">${last.lie ? "Liar!" : "True"}</div></div><div class="t sm" style="--d:${stampAt}s">${last.lie ? "Caught bluffing!" : "No bluff!"}</div><div class="l" style="--d:${stampAt}s">${line}</div>`, 3200, `callfx ${last.lie ? "good" : "bad"}`);
-    setTimeout(() => { ctx.tag(chip(last.taker), `+${last.count} 🂠`, "bad"); if (last.taker === ctx.S.me) ctx.shake(); }, 3100);
+    setTimeout(() => { ctx.tag(above(last.taker), `+${last.count} 🂠`, "bad"); if (last.taker === ctx.S.me) ctx.shake(); }, 3100);
   }
 }
 function scores(ctx) {

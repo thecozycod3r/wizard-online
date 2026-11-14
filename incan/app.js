@@ -390,7 +390,8 @@ function dock(v, P) {
 function sizePath() {
   const p = document.getElementById("path"); if (!p) return;
   const cards = [...p.querySelectorAll(":scope > .pc")], n = cards.length, w = p.clientWidth;
-  const wide = innerWidth >= 700, gap = wide ? 12 : 9, rg = wide ? 16 : 13, minW = wide ? 84 : 56, maxW = wide ? 112 : 76;
+  const wide = innerWidth >= 700, gap = wide ? 12 : 9, rg = wide ? 16 : 13, minW = wide ? 84 : innerHeight < 600 ? 50 : 56,   // the very short phones fit five a row so the trail keeps clear of the dock
+    maxW = wide ? 112 : 76;
   const per = Math.max(3, Math.floor((w + gap) / (minW + gap)));
   const pw = Math.min(maxW, (w - (per - 1) * gap) / per), ph = pw * 7 / 5, rows = Math.ceil(n / per);
   const full = per * pw + (per - 1) * gap, x0 = (w - full) / 2;
