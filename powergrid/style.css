@@ -109,3 +109,97 @@ body{padding:0;background:#101f1b;font-size:14px}.btn{background:#d8c48b;color:#
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]:disabled{opacity:1;filter:none;background:#3a3f2c;color:#a3a58a;box-shadow:inset 0 0 0 1px rgba(216,196,139,.3);cursor:not-allowed}
 .page:has(#link) .region-picks{grid-template-columns:repeat(3,minmax(0,1fr))}.page:has(#link) .region-picks button{min-width:0;padding:10px 6px;overflow-wrap:anywhere}
 .page:has(#link)>*{flex-shrink:0}
+
+/* ---------- the dispatch room (redesign): companies are wooden house tokens, plants are real cards with a cream frame,
+   the auction puts the plant on the block with the high bid beside it, and on phones your move sits in a fixed console at the bottom. */
+#table.pg-table{background:radial-gradient(ellipse 120% 60% at 50% 0%,#1f3b31,#0d1914 70%)}
+.company{border-radius:8px;background:linear-gradient(180deg,#203a2e,#152820);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 10px rgba(0,0,0,.35);min-height:48px;transition:box-shadow .2s,transform .2s}
+.company .seat{width:30px;height:30px;border-radius:0;background:none;position:relative}
+.company .seat::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,color-mix(in srgb,var(--seat) 70%,#fff),var(--seat) 50%,color-mix(in srgb,var(--seat) 70%,#000));clip-path:polygon(50% 0,100% 42%,100% 100%,0 100%,0 42%)}
+.company .seat i{position:relative;font-style:normal;font-size:12px;font-weight:800;color:#17281e;margin-top:9px}
+.company .co-txt{min-width:0}
+.company small{display:flex;gap:8px} .company small .cap{color:#e9d58f}
+.company.turn{border-color:var(--seat);transform:translateY(-2px);box-shadow:0 0 0 2px color-mix(in srgb,var(--seat) 60%,transparent),0 8px 22px color-mix(in srgb,var(--seat) 30%,transparent)}
+.you-tag{display:inline-block;padding:0 5px;border-radius:3px;background:var(--gold);color:#14251b;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;vertical-align:1px}
+.bidtag{font-style:normal;margin-left:auto;flex:none;padding:3px 7px;border-radius:5px;background:var(--gold);color:#14251b;font-weight:800;font-size:11.5px}
+.bidtag.out{background:#33463a;color:#9db09c;font-weight:600}
+.company .tmr{margin-left:4px}
+/* power plant cards */
+.plant{border:2px solid #d9cfae;border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
+.plant:hover{box-shadow:0 0 0 2px #b6a674,0 8px 18px rgba(0,0,0,.5)}
+.plant.selected{transform:translateY(-4px);border-color:#f2c45c;box-shadow:0 0 0 3px #f2b84b,0 12px 24px rgba(242,184,75,.3)}
+.plant-head{background:linear-gradient(180deg,#2b4234,#203427)}
+.plant-head>b{text-shadow:0 1px 0 #000}
+.plant.future{opacity:.62}
+.future-label{grid-column:1/-1;margin:4px 0 -2px;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#8ea287}
+@media(min-width:1101px){.future-label{display:none}}
+/* the action console */
+.action-panel{background:linear-gradient(180deg,#22392c,#172a20);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.35)}
+.action-panel.is-turn{border-color:#d8c48b;box-shadow:0 0 0 1px rgba(216,196,139,.35),0 10px 28px rgba(216,196,139,.12)}
+.action-panel.is-turn .turn-label{color:#f2d99a}
+.action-panel .btn{min-height:44px;border-radius:7px}
+.action-panel .btn.big{display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0 4px;min-height:50px;font-size:16px;font-weight:800;background:linear-gradient(180deg,#f3e2b2,#d4b360);color:#14251b;box-shadow:0 3px 0 #7d6326,0 8px 18px rgba(0,0,0,.35)}
+.action-panel .btn.ghost{background:transparent;border:1px solid #4d6a52;color:var(--ink)}
+.action-row{gap:8px}.action-row .btn{flex:1}
+.bidrow{display:flex;gap:8px;align-items:flex-end;margin-top:6px}
+.bidrow .input-label{flex:0 0 96px;margin:0}.bidrow .btn.big{flex:1;margin:0}
+.block{display:flex;align-items:center;gap:14px;margin:8px 0 6px}
+.block .plant{flex:0 0 118px;transform:rotate(-3deg);cursor:default}
+.block .plant .plant-art{height:62px}
+.gavel{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gavel small{font-size:10px;letter-spacing:.16em;color:#9db09c}
+.gavel strong{font:normal 44px/1 Georgia,serif;color:#f2d99a}.gavel strong span{font-size:16px;color:#c9b47a}
+.gavel .lead{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.gavel .lead::before{content:"";width:13px;height:13px;background:var(--seat);clip-path:polygon(50% 0,100% 42%,100% 100%,0 100%,0 42%)}
+.action-panel .resource-market{border-top:0;padding-top:4px}
+.resource-row{padding:5px 0}
+.resource-row>i{width:16px!important;height:16px!important;border-radius:3px!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.3),0 2px 3px rgba(0,0,0,.4)}
+.resource-row>strong{min-width:52px;text-align:right}
+.resource-row .btn{min-height:40px!important;min-width:48px;font-weight:800}
+.resource-row .btn:not(:disabled){background:#d8c48b!important;color:#14251b!important}
+.action-panel h2{font-size:22px}
+@media(max-width:900px){
+  #table.pg-table{padding-bottom:calc(var(--dockh,220px) + 10px)}
+  .pg-table .workspace,.pg-table .board-area,.pg-table .control-rail{display:contents}
+  .pg-table .bar{order:-10}.pg-status{order:-9}.player-strip{order:-8}
+  .pg-status{padding:10px 14px 6px}.pg-status h1{font-size:23px}
+  .player-strip{margin:0 0 6px;padding:4px 12px 8px;gap:6px;scrollbar-width:none}
+  .company{min-width:118px;padding:6px 8px}
+  .board-head{padding:4px 14px 2px}.board-head h2{font-size:20px}.board-head .eyebrow{display:none}
+  #table .map-viewport{height:auto;min-height:0;max-height:none;flex:none;aspect-ratio:var(--mar,1.35);padding:0 8px;overflow:auto;background:none}
+  #table .map-size{height:100%}
+  .map-key{padding:4px 14px 6px}
+  .market-section{margin:4px 0;padding:10px 12px 12px;border-radius:0}
+  .your-company,.owned-section,.ledger,.pg-table>.resource-market,.control-rail>.resource-market{margin-inline:14px}
+  .your-company{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:12px;margin-bottom:6px}.your-company .balance{flex:1}
+  .ledger{margin-bottom:14px}
+  .action-panel{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:16px 16px 0 0;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px max(12px,env(safe-area-inset-bottom));border-bottom:0;box-shadow:0 -14px 34px rgba(0,0,0,.55)}
+  .action-panel.is-turn{box-shadow:0 -14px 34px rgba(0,0,0,.55),0 -2px 0 #d8c48b}
+  .action-panel h2{font-size:20px;margin-bottom:2px}.action-panel p{margin:4px 0 6px;font-size:13px;line-height:1.4}
+  .turn-label{margin-bottom:4px}
+  /* phase decides what sits right under the companies */
+  .ph-auction .market-section{order:-5}
+  .ph-resources .owned-section,.ph-bureaucracy .owned-section,.ph-discard .owned-section{order:-5}
+  .ph-bureaucracy .your-company,.ph-discard .your-company{order:-6}
+  .pg-footer{display:none}
+}
+@media(max-width:360px){.block .plant{flex-basis:96px}.gavel strong{font-size:36px}.company{min-width:108px}}
+@media(prefers-reduced-motion:reduce){.company,.plant{transition:none}.plant.selected,.company.turn{transform:none}}
+@media(max-width:900px){
+  .action-panel{max-height:50dvh}
+  .pg-table:not(.ph-gameOver) .action-panel>p:not(.error):not(:has(b)){display:none}
+  .action-panel .turn-label{margin-bottom:2px}
+  .quote{padding-top:6px}.quote dl{display:flex;flex-wrap:wrap;gap:2px 8px;margin:4px 0 0;font-size:13px}.quote dt{color:#9db09c}.quote dd{margin:0 8px 0 0}
+  .pg-status .eyebrow{font-size:9px;letter-spacing:1.4px}.pg-status h1{font-size:21px}
+  .you-tag{display:none}.company.you{border-color:#d8c48b}
+  .company{min-width:132px}
+  .block{margin:4px 0}.block .plant{flex-basis:100px}.block .plant .plant-art{height:44px}.gavel strong{font-size:38px}
+  .owned .plant-art{height:48px}
+  .action-panel .btn.big{margin:6px 0 2px}
+}
+@media(max-width:900px){
+  .pg-table .bar .btn{min-height:40px;min-width:40px;padding:6px 9px;font-size:12px}
+  .company small{font-size:11px}.wordmark{font-size:10px!important}.pg-status .eyebrow{font-size:10px}
+}
+@media(max-width:540px){.plant-bottom{font-size:10px;padding:4px 5px}.plant-bottom strong{font-size:12px}.section-label>span{font-size:10px}.plant-market{gap:6px}}
+.turn-label{font-size:10px}

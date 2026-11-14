@@ -6,7 +6,7 @@ import { RULES } from "./rules.js";
 
 const V_ART = "?v=1";
 const NEUTRAL = "#7d858c";
-const pick = { cards: [], dice: 3, sel: null, target: null, amt: 1, to: null, n: null, seqKey: null, turnSeen: null, opened: null };
+const pick = { cards: [], dice: 3, sel: null, target: null, amt: 1, to: null, n: null, seqKey: null, turnSeen: null, opened: null, rollSeen: null, focusKey: null };
 const WIDE = () => innerWidth >= 1000;
 
 const T = startTable({
@@ -14,7 +14,7 @@ const T = startTable({
   rules: RULES, tutorial: false, defaults: { timer: 60, goal: "all", map: "world" }, timers: [[30, "30 s"], [60, "1 min"], [120, "2 min"]], eyebrow: "Table Night · War game",
   blurb: `World domination on ${E.sizeOf("world")} territories. Build armies, trade cards and choose your battles. ${E.MIN_PLAYERS}–${E.MAX_PLAYERS} players. Inspired by Risk.`,
   confetti: ["#f3d48a", "#7fb0ff", "#5fd39a", "#ff8a73", "#c6a2ff", "#fff"],
-  hscroll: ".tabs,.tbl,.mapbox,.riskcards",
+  hscroll: ".tabs,.tbl,.mapbox,.riskcards,.cmdrs", afterRender,
   hero: () => `<div class="herocard"><img src="art/risk-hero@2x.webp${V_ART}" alt="" draggable="false"></div>`,
   welcomeFan: () => Array.from({ length: 5 }, (_, i) => `<div class="wlhex" style="--h:${i * 72}"><img src="art/risk-icon.webp${V_ART}" alt=""></div>`),
   preload: [`art/risk-hero@2x.webp${V_ART}`, `art/risk-icon.webp${V_ART}`],
@@ -36,7 +36,7 @@ const T = startTable({
       if (v.phase === "move" && v.pending) pick.n = v.pending.max;
     }
     if (v.waiting.includes(ctx.S.me) && v.last?.kind === "turn" && pick.turnSeen !== v.gameId + ":" + v.last.n) {
-      pick.turnSeen = v.gameId + ":" + v.last.n;
+      pick.turnSeen = v.gameId + ":" + v.last.n; pick.handOpen = null;
       setTimeout(() => ctx.showFx(`<div class="t">Your turn</div><div class="l">${v.pool} armies to place${v.last.traded?.length ? ` · crates traded for +${v.last.traded.reduce((a, b) => a + b, 0)}` : ""}</div>`, 1300, "turnfx"), prev ? 250 : 900);
     }
   },
@@ -95,20 +95,30 @@ function reachV(v, map, src) {
   while (q.length) { const x = q.pop(); for (const j of map.terr[x].adj) if (!seen.has(j) && v.owner[j] === own) { seen.add(j); q.push(j); } }
   seen.delete(src); return seen;
 }
+// a die is a real die: pips on a 3×3 grid
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const dieHtml = (x, c, lost, i) => `<i class="die ${lost ? "lost" : ""}" style="--c:${c};--i:${i}" aria-label="${x}">${Array.from({ length: 9 }, (_, k) => `<b class="${PIPS[x]?.includes(k) ? "p" : ""}"></b>`).join("")}</i>`;
+const rollFresh = v => v.last?.kind === "battle" && pick.rollSeen !== `${v.gameId}:${v.last.n}`;
 function diceTray(v, ctx) {
-  const r = v.roll; if (!r || v.phase === "reinforce") return "";
-  const ca = colorOf(ctx, r.att), cd = colorOf(ctx, r.def), cmp = Math.min(r.A.length, r.D.length);
-  const die = (x, c, lost) => `<i class="die ${lost ? "lost" : ""}" style="--c:${c}">${x}</i>`;
-  return `<div class="tray" id="tray"><span class="set">${r.A.map((x, i) => die(x, ca, i >= cmp || x <= r.D[i])).join("")}</span><small>vs</small><span class="set">${r.D.map((x, i) => die(x, cd, i >= cmp || r.A[i] > x)).join("")}</span>${r.count > 1 ? `<small>${r.count} rolls</small>` : ""}</div>`;
+  const r = v.roll; if (!r || v.phase === "reinforce" || v.phase === "gameOver") return "";
+  const { map } = boardOf(v), ca = colorOf(ctx, r.att), cd = colorOf(ctx, r.def), cmp = Math.min(r.A.length, r.D.length);
+  let la = 0, ld = 0; for (let i = 0; i < cmp; i++) r.A[i] > r.D[i] ? ld++ : la++;
+  const nm = o => (o < 0 ? "Neutral" : esc(v.players[o]?.name || ""));
+  return `<div class="tray ${rollFresh(v) ? "roll" : ""}" id="tray">
+    <div class="tside" style="--c:${ca}"><small>${nm(r.att)} · ${esc(map.terr[r.from].name)}</small><span class="set">${r.A.map((x, i) => dieHtml(x, ca, i >= cmp || x <= r.D[i], i)).join("")}</span>${la ? `<em>−${la}</em>` : `<em class="ok">no loss</em>`}</div>
+    <span class="vs" aria-hidden="true">⚔</span>
+    <div class="tside def" style="--c:${cd}"><small>${nm(r.def)} · ${esc(map.terr[r.to].name)}</small><span class="set">${r.D.map((x, i) => dieHtml(x, cd, i >= cmp || r.A[i] > x, i + 3)).join("")}</span>${ld ? `<em>−${ld}</em>` : `<em class="ok">holds</em>`}</div>
+    ${r.count > 1 ? `<span class="cnt">${r.count} rolls</span>` : ""}</div>`;
 }
+const DOING = { reinforce: "deploying", interrupt: "trading cards", attack: "attacking", move: "moving in", fortify: "fortifying", claim: "claiming", setup: "deploying", neutral: "placing neutral", defend: "defending" };
 function chipsHtml(v, ctx) {
   const lead = leaderOf(v), S = ctx.S;
   return v.players.map((p, i) => {
-    const gone = p.status !== "in", st = p.status === "out" ? "OUT" : p.status === "removed" ? "LEFT" : "";
-    return `<div class="chip ${v.waiting.includes(p.id) ? "turn" : ""} ${p.id === S.me ? "me" : ""} ${gone ? "gone" : ""}" data-pid="${p.id}">${p.id === lead ? ctx.CROWN : ""}
-      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}<span class="dot ${onlineOf(ctx, p.id) ? "" : "off"}"></span></span>
-      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}<span class="sub">${st || `${p.armies} armies · +${p.income}${p.crates ? ` · ${"▣".repeat(p.crates)}` : ""}`}</span></span>
-      <span class="val" title="Provinces">${p.provinces}</span>${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
+    const gone = p.status !== "in", st = p.status === "out" ? "OUT" : p.status === "removed" ? "LEFT" : "", turn = v.waiting.includes(p.id);
+    return `<div class="chip cmdr ${turn ? "turn" : ""} ${p.id === S.me ? "me" : ""} ${gone ? "gone" : ""}" data-pid="${p.id}" style="--c:${ctx.SEAT[i]}">${p.id === lead ? ctx.CROWN : ""}
+      <span class="av">${esc(p.name[0]?.toUpperCase())}<span class="dot ${onlineOf(ctx, p.id) ? "" : "off"}"></span></span>
+      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='you'>you</span>" : ""}<span class="sub">${st || (turn ? DOING[v.phase] || "" : `${p.armies} armies · +${p.income}`)}</span></span>
+      <span class="val" title="Territories held · armies">${p.provinces}<small> land · ${p.armies} troops</small></span>${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
   }).join("");
 }
 function regionsHtml(v, ctx) {
@@ -120,53 +130,89 @@ function regionsHtml(v, ctx) {
 }
 function game(ctx) {
   const v = ctx.V(), info = `<span class="rnd"><small>ROUND</small>${v.round}</span><span class="rnd"><small>${v.goal === "most" ? "WIN AT" : "GOAL"}</small>${v.goal === "most" ? E.mostOf(v.mapId) : (v.v >= 2 && v.players.length === 2 ? "Rival" : `All ${v.owner.length}`)}</span>`;
-  const side = `${regionsHtml(v, ctx)}<div class="chips">${chipsHtml(v, ctx)}</div>${logHtml(v, ctx)}`, wide = WIDE();
-  return `<div id="table">${ctx.topBar(info)}<div class="scroll"><div class="mapwrap" style="--ar:${(boardOf(v).geo.w / boardOf(v).geo.h).toFixed(4)}"><div class="mapbox">${mapHtml(v, ctx)}</div>${diceTray(v, ctx)}</div>${wide ? "" : side}</div>${dock(v, ctx, wide ? side : "")}</div>`;
+  const wide = WIDE(), side = `${regionsHtml(v, ctx)}<div class="chips">${chipsHtml(v, ctx)}</div>${logHtml(v, ctx)}`;
+  const top = wide ? "" : `<div class="cmdrs">${chipsHtml(v, ctx)}</div>`;
+  return `<div id="table" class="warroom">${ctx.topBar(info)}<div class="scroll">${top}<div class="mapwrap" style="--ar:${(boardOf(v).geo.w / boardOf(v).geo.h).toFixed(4)}"><div class="mapbox">${mapHtml(v, ctx)}</div>${diceTray(v, ctx)}</div>${wide ? "" : regionsHtml(v, ctx) + logHtml(v, ctx)}</div>${dock(v, ctx, wide ? side : "")}</div>`;
+}
+// phones: the map is wider than the screen, so slide it to whatever the table is looking at
+function focusOf(v, mine) {
+  if (mine && pick.sel != null) return null;   // you tapped it, so it is already on screen
+  if (v.phase === "defend" && v.battle) return [v.battle.from, v.battle.to];
+  if (v.pending) return [v.pending.from, v.pending.to];
+  if (v.roll && rollFresh(v)) return [v.roll.from, v.roll.to];
+  return null;
+}
+function afterRender(ctx) {
+  const v = ctx.V(); if (!v) return;
+  const box = document.querySelector(".mapbox"), f = focusOf(v, ctx.myTurn());
+  if (box && f && box.scrollWidth > box.clientWidth + 4) {
+    const key = `${v.gameId}:${v.phase}:${f.join("-")}`;
+    if (key !== pick.focusKey) {
+      pick.focusKey = key;
+      const xs = f.map(t => document.querySelector(`#pv${t} circle`)?.getBoundingClientRect()).filter(Boolean), b = box.getBoundingClientRect();
+      if (xs.length) {
+        const cx = xs.reduce((s, r) => s + r.left + r.width / 2, 0) / xs.length;
+        const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        box.scrollTo({ left: box.scrollLeft + cx - b.left - box.clientWidth / 2, behavior: smooth ? "smooth" : "auto" });
+      }
+    }
+  }
+  if (v.last?.kind === "battle") pick.rollSeen = `${v.gameId}:${v.last.n}`;
 }
 function logHtml(v, ctx) {
   return `<details class="log" ${WIDE() ? "open" : ""}><summary>Dispatches</summary>${v.log.slice(0, 14).map(l => `<div><i style="background:${colorOf(ctx, l.p)}"></i>${esc(l.msg)}</div>`).join("")}</details>`;
 }
 function dock(v, ctx, side = "") {
   const S = ctx.S, mine = ctx.myTurn(), meP = v.players[v.me], { map } = boardOf(v);
-  const tn = t => esc(map.terr[t].name);
-  let status, actions = "";
-  if (v.phase === "gameOver") { status = v.winner ? `${esc(ctx.nameOf(v.winner))} ${v.winner === S.me ? "rule" : "rules"} the world!` : "Game over"; actions = `<button class="btn big" data-act="over">Results</button>`; }
+  const tn = t => `<b class="tn">${esc(map.terr[t].name)}</b>`, seatOf = id => ctx.SEAT[v.players.findIndex(p => p.id === id)];
+  const amtSeg = () => `<span class="seg amt" role="group" aria-label="Armies per tap"><small>per tap</small>${[1, 3, "all"].map(x => `<button aria-pressed="${pick.amt === x}" data-act="amt" data-v="${x}">${x === "all" ? "All" : "+" + x}</button>`).join("")}</span>`;
+  let status, actions = "", kind = "";
+  if (v.phase === "gameOver") { kind = "over"; status = v.winner ? `${ctx.CROWN}<span>${esc(ctx.nameOf(v.winner))} ${v.winner === S.me ? "rule" : "rules"} the world!</span>` : "Game over"; actions = `<button class="btn big" data-act="over">See the final standings</button>`; }
   else if (meP && meP.status !== "in") status = meP.status === "out" ? "You were knocked out · watching the rest" : "You left · watching";
-  else if (!mine) status = `${esc(ctx.nameOf(v.turn))} · ${PH[v.phase]}${v.phase === "reinforce" ? ` (${v.pool} to place)` : ""}`;
-  else if(v.v === 2 && ["claim","setup","neutral"].includes(v.phase)) {
-    status = v.phase === "claim" ? "Claim a territory · tap any unclaimed territory" : v.phase === "neutral" ? "Place one neutral army · tap grey land" : `Deploy one army · tap your land (${v.setupLeft[v.cur]} remaining)`;
-  } else if(v.v === 2 && v.phase === "defend") {
-    status = `${esc(ctx.nameOf(v.players[v.cur].id))} attacks ${tn(v.battle.to)} from ${tn(v.battle.from)} (${v.armies[v.battle.from]}) with ${v.battle.na} ${v.battle.na === 1 ? "die" : "dice"} · defend with ${v.armies[v.battle.to]}`;
-    actions = Array.from({length:Math.min(2,v.armies[v.battle.to])},(_,i)=>`<button class="btn" data-act="defend" data-dice="${i+1}">Roll ${i+1} defense ${i ? "dice" : "die"}</button>`).join("");
-  } else if(v.v === 2 && ["reinforce","interrupt"].includes(v.phase)) {
-    status = v.mustTrade ? "You must trade a set before placing armies" : `Place <b>${v.pool}</b> armies · tap your territories`;
-    actions = `<span class="seg">${[1,3,"all"].map(x=>`<button data-act="amt" data-v="${x}" aria-pressed="${pick.amt===x}">${x==="all"?"All":"+"+x}</button>`).join("")}</span>`;
+  else if (!mine) {
+    const who = v.phase === "defend" ? v.players[v.battle.defender]?.id ?? v.turn : v.turn;
+    status = `<i class="flag" style="--c:${seatOf(who) || "#999"}"></i><span>${esc(ctx.nameOf(who))} is ${DOING[v.phase] || "playing"}${v.phase === "reinforce" ? ` · ${v.pool} to place` : ""}${v.phase === "defend" && v.battle ? ` ${tn(v.battle.to)}` : ""}</span>`;
+  }
+  else if (v.v === 2 && ["claim", "setup", "neutral"].includes(v.phase)) {
+    status = v.phase === "claim" ? "Claim a territory · tap any unclaimed land" : v.phase === "neutral" ? "Place one neutral army · tap grey land" : `Deploy one army · tap your land <span class="pill">${v.setupLeft[v.cur]} left</span>`;
+  } else if (v.v === 2 && v.phase === "defend") {
+    kind = "alarm";
+    status = `<span>${esc(ctx.nameOf(v.players[v.cur].id))} attacks ${tn(v.battle.to)} <span class="pill">${v.armies[v.battle.to]}</span> from ${tn(v.battle.from)} <span class="pill">${v.armies[v.battle.from]}</span> with ${v.battle.na} ${v.battle.na === 1 ? "die" : "dice"}</span>`;
+    const k = Math.min(2, v.armies[v.battle.to]);
+    actions = Array.from({ length: k }, (_, i) => k - i).map((d, i) => `<button class="btn ${i ? "ghost" : "big shield"}" data-act="defend" data-dice="${d}">${i ? `${d} die` : `🛡 Defend with ${d} ${d === 1 ? "die" : "dice"}`}</button>`).join("");
+  } else if (v.v === 2 && ["reinforce", "interrupt"].includes(v.phase)) {
+    status = v.mustTrade ? "Trade a set of cards before you place armies" : `Place <span class="big-n">${v.pool}</span> ${v.pool === 1 ? "army" : "armies"} · tap your land`;
+    actions = amtSeg();
   } else if (v.phase === "reinforce") {
-    status = `Place <b>${v.pool}</b> ${v.pool === 1 ? "army" : "armies"} · tap your provinces`;
-    actions = `<span class="seg">${[1, 3, "all"].map(x => `<button aria-pressed="${pick.amt === x}" data-act="amt" data-v="${x}">${x === "all" ? "All" : "+" + x}</button>`).join("")}</span>`
-      + (meP.crates >= 3 ? `<button class="btn" data-act="trade">Trade 3 crates · +${v.nextTrade}</button>` : `<span class="muted crt">Crates ${meP.crates}/3 · next trade +${v.nextTrade}</span>`);
+    status = `Place <span class="big-n">${v.pool}</span> ${v.pool === 1 ? "army" : "armies"} · tap your land`;
+    actions = amtSeg() + (meP.crates >= 3 ? `<button class="btn" data-act="trade">Trade 3 crates · +${v.nextTrade}</button>` : `<span class="muted crt">Crates ${meP.crates}/3 · next trade +${v.nextTrade}</span>`);
   } else if (v.phase === "move") {
     const p = v.pending, n = pick.n ?? p.max;
-    status = `Taken! Move armies from ${tn(p.from)} into ${tn(p.to)}`;
+    kind = "win"; status = `<span>Taken! March from ${tn(p.from)} into ${tn(p.to)}</span>`;
     actions = `<div class="mv"><input type="range" id="mvn" min="${p.min}" max="${p.max}" value="${n}" aria-label="Armies to move"><b id="mvv">${n}</b></div><button class="btn big" data-act="move">Move ${n === p.max ? "all but 1" : n}</button>`;
   } else if (v.phase === "attack") {
     const a = pick.sel, d = pick.target;
-    status = a == null ? "Attack: tap one of your provinces with 2+ armies" : d == null ? `From ${tn(a)} (${v.armies[a]}) · tap a dashed neighbour` : `${tn(a)} <b>${v.armies[a]}</b> → ${tn(d)} <b>${v.armies[d]}</b>`;
-    actions = (a != null && d != null ? (v.v === 2 ? Array.from({length:Math.min(3,v.armies[a]-1)},(_,i)=>`<button class="btn" data-act="roll" data-dice="${i+1}">Attack · ${i+1} ${i ? "dice" : "die"}</button>`).join("") : `<button class="btn" data-act="roll">Roll</button><button class="btn blitz" data-act="blitz">Blitz</button>`) : "")
-      + `<button class="btn ghost" data-act="endAttack">Done attacking</button>`;
+    status = a == null ? "Tap one of your territories with 2+ armies to attack from" : d == null ? `<span>From ${tn(a)} <span class="pill">${v.armies[a]}</span> · tap a dashed enemy neighbour</span>` : `<span class="duel">${tn(a)} <span class="pill">${v.armies[a]}</span> <i>⚔</i> ${tn(d)} <span class="pill">${v.armies[d]}</span></span>`;
+    if (a != null && d != null) {
+      if (v.v === 2) { const k = Math.min(3, v.armies[a] - 1); actions = Array.from({ length: k }, (_, i) => k - i).map((n, i) => `<button class="btn ${i ? "ghost" : "big atk"}" data-act="roll" data-dice="${n}">${i ? `${n} ${n === 1 ? "die" : "dice"}` : `🎲 Attack with ${n} ${n === 1 ? "die" : "dice"}`}</button>`).join(""); }
+      else actions = `<button class="btn big atk" data-act="roll">🎲 Roll</button><button class="btn blitz" data-act="blitz">Blitz</button>`;
+    }
+    actions += `<button class="btn ghost" data-act="endAttack">Done attacking</button>`;
   } else if (v.phase === "fortify") {
     const a = pick.sel, b = pick.to;
     if (a != null && b != null) {
       const max = v.armies[a] - 1, n = Math.min(pick.n ?? max, max);
-      status = `Fortify: ${tn(a)} → ${tn(b)}`;
-      actions = `<div class="mv"><input type="range" id="mvn" min="1" max="${max}" value="${n}" aria-label="Armies to move"><b id="mvv">${n}</b></div><button class="btn" data-act="fortify">Move ${n} &amp; end turn</button><button class="btn ghost" data-act="clear">Cancel</button>`;
+      status = `<span>Fortify ${tn(a)} → ${tn(b)}</span>`;
+      actions = `<div class="mv"><input type="range" id="mvn" min="1" max="${max}" value="${n}" aria-label="Armies to move"><b id="mvv">${n}</b></div><button class="btn big" data-act="fortify">Move ${n} &amp; end turn</button><button class="btn ghost" data-act="clear">Cancel</button>`;
     } else {
-      status = a == null ? "Fortify (optional): tap a province with 2+ armies" : `Move from ${tn(a)} · tap a dashed province`;
+      status = a == null ? "Fortify (optional) · tap a territory with 2+ armies" : `<span>Move from ${tn(a)} · tap a dashed territory</span>`;
       actions = `<button class="btn big" data-act="end">End turn</button>`;
     }
   }
+  const stage = { reinforce: 0, interrupt: 0, attack: 1, move: 1, fortify: 2 }[v.phase];
+  const track = mine && stage !== undefined ? `<span class="steps">${["Deploy", "Attack", "Fortify"].map((l, i) => `<i class="${i === stage ? "on" : i < stage ? "done" : ""}">${l}</i>`).join("")}</span>` : "";
   const bar = mine ? `<div class="tbar"><i id="tbar"></i></div>` : "";
-  return `<div class="dock ${mine ? "mine" : ""}">${bar}<div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}</span>${mine && v.phase !== "gameOver" ? `<span class="steps">${["reinforce", "attack", "fortify"].map(p => `<i class="${PH[v.phase].toLowerCase() === p ? "on" : ""}">${p[0].toUpperCase()}</i>`).join("")}</span>` : ""}</div>${actions ? `<div class="actions">${actions}</div>` : ""}${v.v === 2 ? handHtml(v, ctx) : ""}${side ? `<div class="side">${side}</div>` : ""}</div>`;
+  return `<div class="dock ${mine ? "mine" : ""} ${kind}">${bar}${track ? `<div class="trackrow">${track}</div>` : ""}<div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}${v.v === 2 ? handHtml(v, ctx) : ""}${side ? `<div class="side">${side}</div>` : ""}</div>`;
 }
 
 const UNIT = { drone: "Drone", mech: "Mech", railgun: "Railgun", wild: "Wild" };
@@ -193,7 +239,7 @@ function handHtml(v,ctx) {
   const {map}=boardOf(v), can=!v.placementStarted && ctx.myTurn() && (v.phase === "reinforce" || (v.phase === "interrupt" && v.hand.length >= 5)), legal=E.validSet(pick.cards);
   if(!v.hand.length && !can) return "";
   const bonus=v.bonusUsed?[]:pick.cards.map(id=>v.hand.find(c=>c.id===id)?.t).filter(t=>t!=null&&v.owner[t]===v.me);
-  return `<details class="riskhand" ${can&&v.hand.length>=3?"open":""}><summary>Your cards (${v.hand.length}) · next set +${v.nextTrade}</summary><div class="riskcards">${v.hand.map(c=>`<button class="scard" data-act="card" data-card="${c.id}" aria-pressed="${pick.cards.includes(c.id)}" ${can?"":"disabled"}>${cardFace(map,c)}</button>`).join("") || "Conquer a territory to earn one card at the end of your attacks."}</div>${can ? `<p class="muted">Select three of a kind, one of each, or any two plus a wild.</p>${bonus.length?`<label>Place the +2 territory bonus <select id="cardbonus">${bonus.map(t=>`<option value="${t}">${esc(map.terr[t].name)}</option>`).join("")}</select></label>`:""}<button class="btn" data-act="trade" ${legal?"":"disabled"}>Trade selected set · +${v.nextTrade}</button>`:""}</details>`;
+  return `<details class="riskhand" ${(pick.handOpen ?? (can&&(v.mustTrade||v.hand.length>=5||WIDE()&&v.hand.length>=3)))?"open":""}><summary><span class="cardicon" aria-hidden="true"></span>Your cards <b>${v.hand.length}</b><span class="muted"> · next set +${v.nextTrade}</span></summary><div class="riskcards">${v.hand.map((c,i)=>`<button class="scard" style="--i:${i};--n:${v.hand.length}" data-act="card" data-card="${c.id}" aria-pressed="${pick.cards.includes(c.id)}" ${can?"":"disabled"}>${cardFace(map,c)}</button>`).join("") || "Conquer a territory to earn one card at the end of your attacks."}</div>${can ? `<p class="muted">Select three of a kind, one of each, or any two plus a wild.</p>${bonus.length?`<label>Place the +2 territory bonus <select id="cardbonus">${bonus.map(t=>`<option value="${t}">${esc(map.terr[t].name)}</option>`).join("")}</select></label>`:""}<button class="btn big" data-act="trade" ${legal?"":"disabled"}>Trade selected set · +${v.nextTrade}</button>`:""}</details>`;
 }
 
 function onAct(a, el, ctx) {
@@ -231,6 +277,7 @@ function onAct(a, el, ctx) {
   if (a === "clear") { pick.sel = pick.target = pick.to = null; ctx.render(); return true; }
   return undefined;
 }
+document.addEventListener("toggle", e => { if (e.target.classList?.contains("riskhand")) pick.handOpen = e.target.open; }, true);
 document.addEventListener("input", e => {
   if (e.target.id !== "mvn") return;
   pick.n = +e.target.value;
