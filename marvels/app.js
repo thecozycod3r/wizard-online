@@ -376,18 +376,25 @@ function prodHtml(units, max = 99) {
   }).join("");
 }
 
+// A rival is their own Marvel board in miniature: the wonder's art, stage plinths along the bottom, and (while drafting)
+// a face-down card laid on the corner once they've chosen.
 function oppChip(p, lead, pop) {
   const v = V(), i = seatOf(p.id), w = v.waiting.includes(p.id), off = S.online[p.id] === false;
   const isNb = p.id === leftPid() || p.id === rightPid();
   const m = E.marvelOf(p.marvel), stTot = m[p.side].length;
   const tok = p.tokens.reduce((s, t) => s + t, 0);
-  const pickTxt = v.phase === "pick" ? (p.picked ? `<span class="pk ok">✓ picked</span>` : `<span class="pk">choosing…</span>`) : w ? `<span class="pk">${v.phase === "salvage" ? "searching the discard…" : "playing 7th card…"}</span>` : "";
-  return `<div class="opp ${isNb ? "nb" : ""} ${w ? "wait" : ""}" data-pid="${p.id}" data-act="player">
+  const picked = v.phase === "pick" && p.picked;
+  const pickTxt = v.phase === "pick" ? (p.picked ? `<span class="pk ok">✓ chosen</span>` : `<span class="pk">choosing…</span>`) : w ? `<span class="pk">${v.phase === "salvage" ? "searching…" : "7th card…"}</span>` : "";
+  return `<div class="opp ${isNb ? "nb" : ""} ${w && !picked ? "wait" : ""}" data-pid="${p.id}" data-act="player" role="button" aria-label="${esc(p.name)}, ${esc(m.city)}: ${p.points} points">
     ${p.id === lead ? CROWN.replace('class="crown"', `class="crown${pop ? " pop2" : ""}"`) : ""}
-    <div class="side">${p.id === leftPid() ? "◀ Left" : p.id === rightPid() ? "Right ▶" : esc(m.city)}${isNb ? ` · ${esc(m.city)}` : ""}</div>
-    <div class="nm"><span class="av" style="background:${SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span><span class="pn">${esc(p.name)}</span>${S.bots?.includes(p.id) ? `<span class="badge bot" title="Left the game: a bot is playing">BOT</span>` : off ? `<span class="badge off">OFF</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span><span class="pts">${p.points}</span></div>
-    <div class="stat"><span>${ic("coin")}${p.coins}</span><span>${ic("shield")}${p.shields}</span><span>▲${p.stages}/${stTot}</span>${tok ? `<span>${tok > 0 ? "+" : ""}${tok}⚔</span>` : ""}</div>
-    <div class="prod">${prodHtml(p.produce.slice(0, p.trade), 6)}</div>${pickTxt}</div>`;
+    <div class="mb" style="background-image:${artSet(m.id)}">
+      <span class="side">${p.id === leftPid() ? "◀ Left" : p.id === rightPid() ? "Right ▶" : esc(m.city)}</span>
+      ${picked ? `<span class="facedown" aria-hidden="true"></span>` : ""}
+      <span class="plinths">${Array.from({ length: stTot }, (_, k) => `<i class="${k < p.stages ? "on" : ""}"></i>`).join("")}</span>
+    </div>
+    <div class="nm"><span class="av" style="background:${SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span><span class="pn">${esc(p.name)}</span>${S.bots?.includes(p.id) ? `<span class="badge bot" title="Left the game: a bot is playing">BOT</span>` : off ? `<span class="badge off">OFF</span>` : ""}<span class="pts">${p.points}</span></div>
+    <div class="stat"><span>${ic("coin")}${p.coins}</span><span>${ic("shield")}${p.shields}</span>${tok ? `<span>${tok > 0 ? "+" : ""}${tok}⚔</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>
+    <div class="prod">${prodHtml(p.produce.slice(0, p.trade), 4)}</div>${pickTxt}</div>`;
 }
 
 function marvelHtml(p, mine) {
@@ -403,7 +410,7 @@ function powerShort(p) {
 function stacksHtml(p) {
   const by = {};
   for (const b of p.built) (by[cardOf(b).color] ||= []).push(b);
-  return COLORS.filter(k => by[k]).map(k => by[k].map(b => `<span class="stk" style="background:var(--${k})" data-card-info="${b}">${esc(cardOf(b).name)}</span>`).join("")).join("") || `<span class="muted" style="font-size:14px">No buildings yet. Drag a card up to build.</span>`;
+  return COLORS.filter(k => by[k]).map(k => `<span class="pile" style="--n:${by[k].length}">${by[k].map(b => `<span class="stk" style="--k:var(--${k})" data-card-info="${b}">${esc(cardOf(b).name)}</span>`).join("")}</span>`).join("") || `<span class="muted" style="font-size:14px">No buildings yet. Drag a card up to build.</span>`;
 }
 
 function viewGame() {
@@ -416,7 +423,7 @@ function viewGame() {
   const city = `<section class="city" id="city">
       <div class="cityhead">${P.id === lead ? `<span style="position:relative;width:28px;height:20px">${CROWN.replace('class="crown"', 'class="crown" style="top:0"')}</span>` : ""}
         <h2><small>Your city · side ${P.side}</small>${esc(E.marvelOf(P.marvel).city)} — ${esc(E.marvelOf(P.marvel).name)}</h2>
-        <span class="tmr big" data-tmr="${S.me}"></span><span class="pts">${P.points}<small> pts</small></span></div>
+        <span class="pts">${P.points}<small> pts</small></span></div>
       ${marvelHtml(P, true)}
       <div class="stats"><span class="coins-me">${ic("coin")}${P.coins}</span><span>${ic("shield")}${P.shields}</span>
         <span>${ic("compass")}${sci.compass} ${ic("gear")}${sci.gear} ${ic("tablet")}${sci.tablet}</span>${P.tokens.length ? `<span>⚔ ${tok > 0 ? "+" : ""}${tok}</span>` : ""}
@@ -428,7 +435,8 @@ function viewGame() {
       <span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="turnpips">${[1, 2, 3, 4, 5, 6].map(t => `<i class="${t < v.turn ? "on" : t === v.turn ? "now" : ""}"></i>`).join("")}</span>
       <span class="passdir">${v.age === 2 ? "Hands pass right ▶" : "◀ Hands pass left"} · to ${esc(passName)}</span></span>${S.net ? "" : `<span class="badge off">OFFLINE</span>`}</div>
       <button class="btn ghost small" data-act="leave-ask" aria-label="Leave the game"><span aria-hidden="true">🚪</span><span class="lvt">Leave</span></button><button class="btn ghost small" data-act="scores">Scores</button>${rulesBtn("small")}</div>
-    <div class="scroll"><div class="opps">${order.map(p => oppChip(p, lead, pop)).join("")}</div>${city}</div>
+    <div class="opps">${order.map(p => oppChip(p, lead, pop)).join("")}</div>
+    <div class="scroll">${city}</div>
     ${dockHtml()}
     <div class="zones" id="zones">${["build", "stage", "sell"].map(h => `<div class="zone" data-how="${h}"><b>${{ build: "Build", stage: "Marvel stage", sell: "Sell" }[h]}</b><span></span></div>`).join("")}</div></div>`;
 }
@@ -443,10 +451,11 @@ function dockHtml() {
     const c = cardOf(v.pick.card);
     const left = v.waiting.filter(x => x !== S.me);
     head = `<span class="status you">${{ build: "Build", free: "Build free", stage: "Marvel stage with", sell: "Sell" }[v.pick.how]} <b>${esc(c.name)}</b>. ${left.length ? `Waiting for ${esc(left.map(nameOf).join(", "))}…` : ""}</span><button class="btn ghost small" data-act="unpick">Change</button>`;
-  } else if (v.phase === "pick") head = `<span class="status you">${v.turn === 6 ? "Last turn of the Age: pick 1 of your 2 cards" : "Drag a card up, or tap it, to choose"}</span>`;
+  } else if (v.phase === "pick") head = `<span class="status you">${v.turn === 6 ? "<b>Last pick of the Age.</b> Choose 1 of your 2 cards" : "<b>Your pick.</b> Tap a card, or drag it up to build"}</span>`;
   const showHand = (v.phase === "pick" || v.phase === "extra") && v.hand?.length;
-  if (showHand) hand = v.hand.map(c => cardHtml(c, v.pick ? (v.pick.card === c ? "chosen" : "dim") : "", badgeFor(v.options[c]))).join("");
-  return `<div class="dock" id="dock"><div class="dockhead">${head}</div><div class="hand">${hand}</div></div>`;
+  if (showHand) { const k = v.hand.length; hand = v.hand.map((c, i) => cardHtml(c, v.pick ? (v.pick.card === c ? "chosen" : "dim") : "", badgeFor(v.options[c])).replace('class="hc ', `style="--f:${(i - (k - 1) / 2).toFixed(2)}" class="hc `)).join(""); }
+  const mine = (v.phase === "pick" || v.phase === "extra" || v.phase === "salvage") && v.waiting.includes(S.me) && !v.pick;
+  return `<div class="dock ${mine ? "turn" : ""}" id="dock"><div class="dockhead">${head}<span class="tmr big" data-tmr="${S.me}"></span></div><div class="hand">${hand}</div></div>`;
 }
 
 // ---------------------------------------------------------------- overlays

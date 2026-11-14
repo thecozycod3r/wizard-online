@@ -256,58 +256,69 @@ function cardInner(id) {
     <div class="cost">${ORES.filter(o => c.cost[o]).map(o => pip(o, c.cost[o])).join("")}</div>
     <div class="lv">${"<span></span>".repeat(c.level)}</div>`;
 }
+// A card laid on the velvet sits a touch crooked, the same way every render (hashed from its id).
+const tilt = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h % 7) - 3) * .35; };
 function cardHtml(id, from) {
   const v = V(), can = myTurn() && v.pay[id]?.ok;
-  return `<div class="dcard ${can ? "can" : ""}" data-card="${id}" data-from="${from}" role="button" tabindex="0" aria-label="${esc(E.cardOf(id).scene)}">${cardInner(id)}</div>`;
+  return `<div class="dcard ${can ? "can" : ""}" data-card="${id}" data-from="${from}" role="button" tabindex="0" aria-label="${esc(E.cardOf(id).scene)}" style="--r:${from === "table" ? tilt(id) : 0}deg">${cardInner(id)}</div>`;
 }
+// A seat colour on a poker-chip medallion: the player's marker on the table.
+const chipAv = (pid, label) => `<span class="chipav" style="--seat:${SEAT[seatOf(pid)] || SEAT[0]}">${label}</span>`;
+// The edge of a chip stack: one ridge per chip in the bank (up to 5), so a deep pile looks deep.
+const EDGE = { silver: ["#a7b0bb", "#5d6570"], cobalt: ["#2a4fa8", "#142a5c"], malachite: ["#187a4a", "#0b3d24"], cinnabar: ["#9b2119", "#4d0e0a"], iron: ["#2a2b33", "#0c0c10"], gold: ["#b88a1e", "#5c420b"] };
+const stack = (o, n) => { const [a, b] = EDGE[o], k = Math.min(5, Math.max(0, n - 1)), s = []; for (let i = 1; i <= k; i++) s.push(`0 ${i * 3 - 1}px 0 ${a}`, `0 ${i * 3}px 0 ${b}`); s.push(`0 ${k * 3 + 4}px 8px rgba(0,0,0,.55)`); return s.join(","); };
 
 function viewGame() {
   const v = V(), P = me(), lead = leaderOf(v);
   const pop = lead && lead !== ui.leader; ui.leader = lead;
-  const order = v.players.map((_, i) => v.players[(v.me + 1 + i) % v.players.length]);
+  const n = v.players.length;
+  const order = v.players.map((_, i) => v.players[(v.me + 1 + i) % n]).filter(p => p.id !== S.me);
   const opps = order.map(p => {
-    const i = seatOf(p.id), turn = v.waiting.includes(p.id), off = S.online[p.id] === false;
+    const turn = v.waiting.includes(p.id), off = S.online[p.id] === false;
     const toks = ALL.reduce((s, o) => s + p.tokens[o], 0);
-    return `<div class="opp ${turn ? "turn" : ""} ${p.id === S.me ? "me" : ""}" data-pid="${p.id}" data-act="player">
+    return `<div class="opp ${turn ? "turn" : ""}" data-pid="${p.id}" data-act="player" role="button" aria-label="${esc(p.name)}: ${p.points} points">
       ${p.id === lead ? CROWN.replace('class="crown"', `class="crown${pop ? " pop" : ""}"`) : ""}
-      <div class="nm"><span class="av" style="background:${SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span><span class="pn">${p.id === S.me ? "You" : esc(p.name)}</span>${S.bots?.includes(p.id) ? `<span class="badge bot" title="Left the game: a bot is playing">BOT</span>` : off ? `<span class="badge off">OFF</span>` : ""}${turn ? `<span class="tmr" data-tmr="${p.id}"></span>` : ""}<span class="pts">${p.points}</span></div>
-      <div class="mini">${ORES.map(o => `<i class="${p.bonuses[o] ? "" : "z"}" style="background:var(--${o})${o === "silver" ? ";color:#20242c;text-shadow:none" : ""}">${p.bonuses[o]}</i>`).join("")}</div>
-      <div class="meta"><span>◉ ${toks}/10</span><span>${p.reserved.length ? `▤ ${p.reserved.length}` : ""}</span><span>${p.nobles.length ? `♔ ${p.nobles.length}` : ""}</span></div></div>`;
+      ${chipAv(p.id, esc(p.name[0]?.toUpperCase()))}
+      <div class="who"><div class="nm"><span class="pn">${esc(p.name)}</span>${S.bots?.includes(p.id) ? `<span class="badge bot" title="Left the game: a bot is playing">BOT</span>` : off ? `<span class="badge off">OFF</span>` : ""}</div>
+        <div class="mini">${ORES.map(o => `<i class="${p.bonuses[o] ? "" : "z"}" style="--o:var(--${o})${o === "silver" ? ";color:#20242c;text-shadow:none" : ""}">${p.bonuses[o]}</i>`).join("")}</div>
+        <div class="meta"><span>◉${toks}</span>${p.reserved.length ? `<span>▤${p.reserved.length}</span>` : ""}${p.nobles.length ? `<span>♔${p.nobles.length}</span>` : ""}${turn ? `<span class="tmr" data-tmr="${p.id}"></span>` : ""}</div></div>
+      <span class="pts" aria-hidden="true">${p.points}</span></div>`;
   }).join("");
   const myB = P.bonuses;
-  const nobles = v.nobles.map(id => {
+  const nobles = v.nobles.map((id, i) => {
     const nb = E.nobleOf(id), can = Object.entries(nb.req).every(([o, n]) => myB[o] >= n);
-    return `<div class="noble ${can ? "can" : ""}" data-act="noble-info" data-id="${id}"><img src="art/${base(id)}.webp" alt="${esc(nb.name)}"><span class="np">3</span>
+    return `<div class="noble ${can ? "can" : ""}" data-act="noble-info" data-id="${id}" style="--r:${(i % 2 ? 1.6 : -1.4)}deg" role="button" aria-label="${esc(nb.name)}"><img src="art/${base(id)}.webp" alt="${esc(nb.name)}"><span class="np">3</span>
       <div class="req">${Object.entries(nb.req).map(([o, n]) => pip(o, n)).join("")}</div></div>`;
   }).join("");
   const rows = [3, 2, 1].map(l => `<div class="mrow" data-level="${l}">
-      <div class="deck ${v.decks[l] ? "" : "empty"}" data-level="${l}" data-act="deck"><img src="art/back${l}.webp" alt="Level ${l} deck"><b>${v.decks[l]}</b></div>
+      <div class="deck ${v.decks[l] ? "" : "empty"}" data-level="${l}" data-act="deck" role="button" aria-label="Level ${l} deck, ${v.decks[l]} left"><img src="art/back${l}.webp" alt=""><b>${v.decks[l]}</b></div>
       ${v.market[l].map(id => (id ? cardHtml(id, "table") : `<div class="slot"></div>`)).join("")}</div>`).join("");
-  const turnOn = myTurn();
-  const bank = ALL.map(o => {
+  const turnOn = myTurn(), waitMe = v.waiting.includes(S.me);
+  const cols = ALL.map(o => {
     const n = v.bank[o], picks = ui.sel.filter(x => x === o).length;
-    return `<button class="tok ${picks ? "sel" : ""} ${!n ? "dim" : ""}" data-ore="${o}" data-act="tok" aria-label="${NAME[o]}: ${n} left"><span class="clip">${tokImg(o)}</span><span class="n">${n}</span>${picks ? `<span class="pick">+${picks}</span>` : ""}</button>`;
+    return `<div class="col"><button class="tok ${picks ? "sel" : ""} ${!n ? "dim" : ""} ${turnOn && o !== "gold" && n ? "live" : ""}" data-ore="${o}" data-act="tok" aria-label="${NAME[o]}: ${n} left" style="--stack:${stack(o, n - picks)}"><span class="clip">${tokImg(o)}</span><span class="n">${n}</span>${picks ? `<span class="pick">+${picks}</span>` : ""}</button>
+      <span class="purse" title="You hold ${P.tokens[o]} ${NAME[o]}${o === "gold" ? "" : `, and ${myB[o]} ${NAME[o]} card${myB[o] === 1 ? "" : "s"}`}"><b class="${P.tokens[o] ? "" : "z"}">${P.tokens[o]}</b>${o === "gold" ? `<em>wild</em>` : `<span class="cb ${myB[o] ? "" : "z"}" style="--o:var(--${o})">${myB[o]}</span>`}</span></div>`;
   }).join("");
-  let bar = "";
-  if (turnOn) {
-    if (ui.sel.length) bar = `<span class="tmr big" data-tmr="${S.me}"></span><button class="btn" data-act="take" ${selValid() ? "" : "disabled"}>Take ${ui.sel.map(o => NAME[o]).join(" + ")}</button><button class="btn ghost small" data-act="clear">Clear</button>`;
-    else if (v.canPass) bar = `<button class="btn" data-act="pass">No moves left: pass</button>`;
-  }
-  const holds = ALL.map(o => `<div class="hold"><span class="chip">${tokImg(o)}</span><span class="t">${P.tokens[o]}</span>${o === "gold" ? `<span class="b">wild</span>` : `<span class="b">+<b>${myB[o]}</b></span>`}</div>`).join("");
+  // What the dock says: one obvious thing to do now.
+  let head;
+  if (turnOn && ui.sel.length) head = `<button class="btn go" data-act="take" ${selValid() ? "" : "disabled"}>${selValid() ? `Take ${ui.sel.map(o => NAME[o]).join(" + ")}` : `${ui.sel.map(o => NAME[o]).join(" + ")} · pick ${Math.min(3, colorsLeft().length) - ui.sel.length} more`}</button><button class="btn ghost small" data-act="clear">Clear</button><span class="tmr big" data-tmr="${S.me}"></span>`;
+  else if (turnOn && v.canPass) head = `<button class="btn go" data-act="pass">No moves left: pass</button>`;
+  else head = `<span class="status ${waitMe ? "you" : ""}">${waitMe ? "" : v.waiting[0] && v.phase !== "gameOver" ? chipAv(v.waiting[0], esc(nameOf(v.waiting[0])[0])) : ""}<span>${statusText()}</span></span>${waitMe ? `<span class="tmr big" data-tmr="${S.me}"></span>` : ""}`;
   const toks = ALL.reduce((s, o) => s + P.tokens[o], 0);
-  const mine = `<div class="mine" id="mine">
-    <div class="head"><span class="eyebrow">Your ledger</span><span class="muted" style="font-family:var(--num);font-weight:700;font-size:13px">◉ ${toks}/10</span>
-      <span class="mynobles">${P.nobles.map(id => `<img src="art/${base(id)}.webp" alt="">`).join("")}</span><span class="pts">${P.points}<small> pts</small></span></div>
-    <div class="holds">${holds}</div>
-    <div class="myres"><span class="lab">Reserved</span>${P.reserved.length ? P.reserved.map(r => cardHtml(r.id, "reserved").replace('class="dcard', 'style="--cw:46px" class="dcard')).join("") : `<span class="muted rhint">none yet · tap a card to reserve (+1 Gold)</span>`}</div></div>`;
-  const board = `<div class="sec"><h3>Nobles · 3 points each</h3><div class="nobles">${nobles || `<span class="muted">All nobles have been claimed.</span>`}</div></div>
-    <div class="sec"><h3>Market</h3>${rows}</div>
-    <div class="sec"><h3>Bank${turnOn ? " · tap to pick" : ""}</h3><div class="bank">${bank}</div></div>
-    <div class="actionbar">${bar || `<span class="status ${v.waiting.includes(S.me) ? "you" : ""}">${statusText()}${v.waiting.includes(S.me) ? ` <span class="tmr big" data-tmr="${S.me}"></span>` : ""}</span>`}</div>`;
-  return `<div id="table">
+  const mine = `<div class="mine ${waitMe ? "turn" : ""}" id="mine">
+    <div class="dockhead">${head}</div>
+    <div class="bank" aria-label="Bank">${cols}</div>
+    <div class="foot"><span class="lab">Reserved</span>${P.reserved.length ? P.reserved.map(r => cardHtml(r.id, "reserved")).join("") : `<span class="muted rhint">tap a card to reserve it (+1 Gold)</span>`}
+      <span class="mynobles">${P.nobles.map(id => `<img src="art/${base(id)}.webp" alt="">`).join("")}</span>
+      <span class="cnt ${toks >= 9 ? "full" : ""}" title="Tokens held (max 10)">◉ ${toks}/10</span>${P.id === lead ? `<span class="mycrown">${CROWN}</span>` : ""}<span class="pts">${P.points}<small>pts</small></span></div></div>`;
+  return `<div id="table" class="n${n}">
     <div class="bar"><div class="info"><span class="rnd"><small>ROUND</small>${v.round}</span>${v.final ? `<span class="finalb">FINAL ROUND</span>` : ""}${S.net ? "" : `<span class="badge off">OFFLINE</span>`}</div>
       <button class="btn ghost small" data-act="leave-ask" aria-label="Leave the game"><span aria-hidden="true">🚪</span><span class="lvt">Leave</span></button><button class="btn ghost small" data-act="scores">Scores</button>${rulesBtn("small")}</div>
-    <div class="scroll"><div class="layout"><div class="main">${board}</div><div class="side"><div class="opps">${opps}</div>${mine}</div></div></div></div>`;
+    <div class="opps">${opps}</div>
+    <div class="scroll"><div class="velvet main">
+      <div class="nobles" aria-label="Nobles, 3 points each">${nobles || `<span class="muted">All nobles have been claimed.</span>`}</div>
+      <div class="market">${rows}</div></div></div>
+    ${mine}</div>`;
 }
 
 function statusText() {
@@ -315,7 +326,7 @@ function statusText() {
   if (v.phase === "gameOver") return "Game over";
   if (v.phase === "discard") return w === S.me ? `Return ${v.pending.n} token${v.pending.n > 1 ? "s" : ""} to stay at 10` : `${esc(nameOf(w))} is returning tokens…`;
   if (v.phase === "noble") return w === S.me ? "Choose which noble visits you" : `${esc(nameOf(w))} is choosing a noble…`;
-  return w === S.me ? "Your turn: pick ores, or tap a card to build or reserve" : `${esc(nameOf(w))}'s turn`;
+  return w === S.me ? "<b>Your turn.</b> Tap 3 ores (or 2 alike), or a card to build or reserve" : `<b>${esc(nameOf(w))}</b> is trading…`;
 }
 
 // ---------------------------------------------------------------- overlays
@@ -422,30 +433,29 @@ function podium() {
   const v = V(), r = v.result;
   if (!r) return "";
   const lead = leaderOf(v);
-  return `<div class="podium">${r.rows.map((row, i) => `<div class="p ${r.winners.includes(row.pid) ? "win" : ""}"><span class="av" style="background:${SEAT[seatOf(row.pid)]}">${i + 1}</span>
-    <span>${esc(nameOf(row.pid))}</span>${row.pid === lead ? CROWN : ""}<span class="muted" style="font-size:13px">${row.cards} cards</span><span class="pts">${row.points}</span></div>`).join("")}</div>`;
+  return `<div class="podium">${r.rows.map((row, i) => { const p = v.players.find(x => x.id === row.pid); return `<div class="p ${r.winners.includes(row.pid) ? "win" : ""}" style="--d:${i * 90}ms">${chipAv(row.pid, i + 1)}
+    <span class="pn">${esc(nameOf(row.pid))}${r.winners.includes(row.pid) ? `<small>${row.pid === S.me ? "You win" : "Wins"}</small>` : ""}</span>${row.pid === lead ? CROWN : ""}
+    <span class="spoils">${p ? `<span class="mini">${ORES.map(o => `<i class="${p.bonuses[o] ? "" : "z"}" style="--o:var(--${o})${o === "silver" ? ";color:#20242c;text-shadow:none" : ""}">${p.bonuses[o]}</i>`).join("")}</span>` : ""}<span class="muted">${row.cards} cards${p?.nobles.length ? ` · ♔${p.nobles.length}` : ""}</span></span><span class="pts">${row.points}</span></div>`; }).join("")}</div>`;
 }
 
 // ---------------------------------------------------------------- sizing
+// Cards are as big as the velvet allows: wide enough for the longest market row, short enough that all three rows
+// (and the nobles) fit above the dock without scrolling whenever the screen has the room.
 function sizeCards() {
-  const main = document.querySelector(".main"); if (!main) return;
-  const w = main.clientWidth;
-  const side = innerWidth > innerHeight && innerHeight <= 540 && innerWidth <= 1100;   // phone held sideways: two columns
-  const desk = innerWidth >= 860 || side;
-  const shortH = innerHeight < 700 && innerWidth < 860;
-  const longest = desk ? Math.max(...Object.values(V()?.settings.display || { 1: 4 })) + 1 : 5;
-  const cw = Math.max(52, Math.min(desk ? 118 : 96, (w - longest * 6) / (longest + 0.1), shortH ? 60 : 999));
-  document.documentElement.style.setProperty("--cw", cw + "px");
-  // Desktop: shrink the cards until nobles, market, bank and action bar all fit without scrolling (a 1280×720 laptop
-  // otherwise hid the bank and the Take button below the fold).
-  const scr = document.querySelector(".scroll");
-  if (desk && !side && scr) {
-    const over = main.offsetHeight - scr.clientHeight, rows = 3 * cw * 88 / 63;
-    if (over > 0) document.documentElement.style.setProperty("--cw", Math.max(64, cw * (rows - over - 4) / rows) + "px");
+  const main = document.querySelector(".main"), scr = document.querySelector(".scroll"); if (!main || !scr) return;
+  const root = document.documentElement.style, cs = getComputedStyle(main);
+  const w = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const desk = innerWidth >= 860 || (innerWidth > innerHeight && innerHeight <= 540);
+  const longest = Math.max(...Object.values(V()?.settings.display || { 1: 4 })) + 1, gap = desk ? 8 : 6;
+  let cw = Math.min(desk ? 124 : 100, (w - (longest - 1) * gap) / longest);
+  root.setProperty("--cw", cw + "px");
+  const over = main.offsetHeight - scr.clientHeight;
+  if (over > 0) {
+    const rows = 3 * cw * 88 / 63, nob = document.querySelector(".nobles")?.offsetHeight || 0;
+    // the nobles shrink with the cards, so solve for both together
+    cw = Math.max(Math.min(cw, desk ? 64 : 50), cw * (rows + nob - over - 2) / (rows + nob));
+    root.setProperty("--cw", cw + "px");
   }
-  // Keep things scrolled into view clear of the pinned ledger on phones.
-  const sc = document.querySelector(".scroll"), mine = document.getElementById("mine");
-  if (sc && mine) sc.style.scrollPaddingBottom = (desk ? 0 : mine.offsetHeight + 10) + "px";
 }
 addEventListener("resize", () => S.mode === "game" && render());
 
