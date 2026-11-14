@@ -302,6 +302,9 @@ function render() {
   if (sc) { const e = document.querySelector(".scroll"); if (e) e.scrollTop = sc; }
   if (sb) { const e = document.querySelector(".sheetbody"); if (e) e.scrollTop = sb; }
   HS.restore(hs);
+  // the card you picked stays in sight even when the fanned hand is wider than the phone
+  const hd = document.querySelector(".hand"), ch = hd?.querySelector(".hc.chosen");
+  if (ch && hd.scrollWidth > hd.clientWidth) { const a = hd.getBoundingClientRect(), b = ch.getBoundingClientRect(); if (b.left < a.left + 8 || b.right > a.right - 8) hd.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2); }
   const dock = document.querySelector(".dock");
   if (dock) document.documentElement.style.setProperty("--dockh", dock.offsetHeight + "px");
 }

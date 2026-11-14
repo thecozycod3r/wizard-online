@@ -453,7 +453,7 @@ function sizeCards() {
   if (over > 0) {
     const rows = 3 * cw * 88 / 63, nob = document.querySelector(".nobles")?.offsetHeight || 0;
     // the nobles shrink with the cards, so solve for both together
-    cw = Math.max(Math.min(cw, desk ? 64 : 50), cw * (rows + nob - over - 2) / (rows + nob));
+    cw = Math.max(Math.min(cw, desk ? 64 : innerHeight < 600 ? 40 : innerHeight < 700 ? 44 : 50), cw * (rows + nob - over - 2) / (rows + nob));
     root.setProperty("--cw", cw + "px");
   }
 }

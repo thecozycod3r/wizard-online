@@ -271,6 +271,20 @@ body[data-mode="game"]::before{content:"";position:fixed;inset:0;z-index:0;point
 .podium .pn{flex:1;min-width:0;font:800 16px/1.2 var(--num);overflow:hidden;text-overflow:ellipsis}.podium .pn small{display:block;font:600 12px var(--num);color:#e3cfa8}
 .podium .crown{position:absolute;top:-10px;left:30px;width:24px;height:18px;transform:rotate(-12deg)}
 @media(max-width:360px){.actions.tools>.endbtn{flex:1.2 1 0;padding:0 6px!important;font-size:14px!important}.dock .actions.tools{gap:5px}.pchip{padding:7px 6px 6px}.pchip .house{width:26px;height:26px;font-size:12px}.pchip .nm{font-size:12px}.res b{min-width:22px;height:22px;font-size:13px}.res .resource-name{letter-spacing:-.02em;font-size:10px}.res .face{inset:4px}.btn.tool{font-size:10.5px!important;min-width:46px}.endbtn{font-size:14px!important}.rollline{font-size:12.5px}}
+/* short phones (iPhone SE/8/13, Cities & Knights especially): a slimmer near edge so the island keeps the room */
+@media (max-height:700px) and (max-width:699px){
+  #table.tide .dock{padding:8px 10px calc(6px + env(safe-area-inset-bottom));gap:6px}
+  .rollline{padding-bottom:5px;font-size:12.5px}.rollline .rolled span{font-size:17px}
+  .dock .status{font-size:13.5px;line-height:1.2}.dockhead{min-height:32px}
+  .resbar,.resbar[style]{padding:5px 6px 0;gap:6px}.res{max-height:66px}
+  .btn.tool{min-height:44px!important;padding:3px 4px;gap:0}.btn.tool i{font-size:16px}
+  .endbtn{min-height:44px!important}.rollbtn{min-height:48px!important}.dock .actions .btn{min-height:42px}
+  .rail{padding:10px 2px 8px}.pchip{padding:6px 7px 5px;gap:3px 6px}
+}
+@media (max-height:600px) and (max-width:699px){
+  .dock .status{font-size:13px}.myseat{padding:2px 5px 2px 3px}.myseat .vp,.myseat .house{transform:scale(.85)}
+  .pchip .vp{min-width:26px;height:26px}.pchip .house{transform:scale(.88)}
+}
 @media(min-width:700px){.rail{max-width:720px;width:100%;margin:0 auto;grid-template-columns:repeat(var(--n),minmax(0,170px));justify-content:center}.res{max-height:110px}}
 #table.tide .bar .btn{min-height:40px;min-width:40px}
 .actions.tools>.btn{min-width:0}.actions.tools>.btn.tool{flex:1 1 0}.actions.tools>.endbtn{flex:1.7 1 0}.actions.rolling>.rollbtn{flex:3 1 0!important}.actions.rolling>.btn.tool{flex:1 1 0;max-width:96px}.actions.tools .btn.tool{padding:5px 2px}

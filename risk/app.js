@@ -336,7 +336,7 @@ setInterval(tickBar, 250);
 // desktop: a name card follows the pointer over the map (crowded provinces have no printed name)
 const tip = document.createElement("div"); tip.className = "pvtip"; tip.hidden = true; document.body.append(tip);
 document.addEventListener("pointermove", e => {
-  const el = e.pointerType === "mouse" ? e.target.closest?.(".live [data-t]") : null, v = T.V();
+  const el = e.pointerType === "mouse" && !matchMedia("(hover: none)").matches ? e.target.closest?.(".live [data-t]") : null, v = T.V();
   if (!el || !v) { tip.hidden = true; return; }
   const { map } = boardOf(v), t = map.terr[+el.dataset.t], o = v.owner[t.id];
   tip.innerHTML = `<b>${esc(t.name)}</b><span>${esc(map.regions[t.region].name)} · ${v.armies[t.id]} ${v.armies[t.id] === 1 ? "army" : "armies"} · ${o < 0 ? "Neutral" : esc(T.nameOf(v.players[o].id))}</span>`;

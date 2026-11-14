@@ -305,6 +305,10 @@ td:first-child,th:first-child{text-align:left}
 .podium .crown{position:static;transform:none;width:26px;height:19px;margin-left:6px}
 @media (min-width:760px){ :root{--tw:100px} .center{min-height:260px} }
 @media (max-height:720px){ .center{min-height:120px;gap:6px} .trickzone{min-height:120px;padding:8px} :root{--tw:66px} .opp{padding:5px 7px} }
+/* small phones: crowded tables keep seats wide enough for a readable name and a score that doesn't touch the bid;
+   when the centre is cramped, an empty trick zone (bidding) folds away so the bid buttons are all on screen */
+@media (max-width:400px){ .opps:has(>.opp:nth-child(6)) .opp{min-width:92px} .opp .st{gap:4px} .opp .pn{min-width:2.2em} }
+@media (max-height:720px){ .center.tighter .trickzone:not(.can):not(:has(.tcard:not(.trumpshow))){min-height:0;padding:0} .center.tight .prompt{padding:10px 12px;gap:8px} .center.tight .btns{gap:6px} .center.tight .bidbtn{min-height:44px} }
 @media (orientation:landscape) and (max-height:500px){
   #table{display:grid;grid-template-columns:minmax(150px,26%) 1fr;grid-template-rows:auto 1fr auto auto;column-gap:12px}
   .bar{grid-column:1/-1;padding-block:4px}

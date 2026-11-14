@@ -284,6 +284,14 @@ td:first-child,th:first-child{text-align:left}
   .opps{gap:6px;padding-top:12px;max-height:40dvh;overflow-y:auto}.opp{min-height:48px}
   .mine{gap:4px}.dockhead{min-height:40px}.tok{width:min(100%,40px)}
 }
+@media (max-height:600px) and (orientation:portrait){.opps{padding-top:10px}.velvet{gap:5px;padding-block:6px 8px}.mrow{padding-bottom:3px}.noble{min-width:40px;min-height:40px}.bar{padding-block:4px 0}}
+/* short phones (iPhone 8/13/SE): a slimmer counter so all three market rows clear the dock */
+@media (max-height:700px) and (max-width:859px) and (orientation:portrait){
+  .opps{padding:12px 2px 4px}.opp{min-height:46px;padding-block:4px}
+  .mine{gap:3px;padding-top:5px}.dockhead{min-height:40px}.dockhead .btn.go,.dockhead .btn.ghost{min-height:42px}
+  .bank{padding-top:9px}.tok{width:min(100%,40px);margin-bottom:6px}.tok .pick{top:-12px}
+  .foot{min-height:34px;padding-top:3px}.velvet{gap:7px;padding-block:8px 10px}.scroll{padding-bottom:6px}
+}
 @media (max-width:359px){ .opp{flex-basis:104px}.chipav{width:32px;height:32px}.dockhead .btn.go{font-size:14px}.tok .n{right:-4px} }
 @media (prefers-reduced-motion:reduce){.fly{transition:none}.fx-banner,.fx-welcome,.crown.pop,.podium .p{animation-duration:.01s}.tok,.opp,.dcard{transition:none}}
 .badge.bot{background:#5b6bd6;color:#fff}

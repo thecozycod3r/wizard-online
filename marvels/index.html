@@ -174,7 +174,7 @@ svg.ic{width:1em;height:1em;vertical-align:-.15em;flex:none}
 .status{flex:1;font-family:var(--num);font-weight:700;font-size:14px;line-height:1.25;text-wrap:balance;min-width:0;color:var(--dim)}
 .status b{color:var(--ink)} .status.you,.status.you b{color:var(--gold-2)}
 /* the hand: fanned, each card tipped a little further from the centre */
-.hand{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:14px 8px 6px;margin:-6px -2px 0}
+.hand{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:14px 16px 6px;margin:-6px -2px 0}
 .hand:empty{display:none}
 .hand .hc{--f:0;transform:rotate(calc(var(--f) * 2.2deg)) translateY(calc(var(--f) * var(--f) * 1.4px));transform-origin:50% 120%}
 .hand .hc:first-child{margin-left:auto}.hand .hc:last-child{margin-right:auto}
@@ -271,6 +271,7 @@ tr.win td{color:var(--gold-2);font-weight:700}
 
 @media (min-width:700px){ :root{--hw:104px} .marvel{aspect-ratio:3/.82} .opp .mb{height:58px} .dock{margin:0;border-radius:18px 18px 0 0;border:1px solid #3c4b75;border-bottom:0} }
 @media (max-height:700px) and (max-width:699px){ :root{--hw:74px} .marvel{aspect-ratio:3/1.1} }
+@media (max-height:600px) and (max-width:699px){ :root{--hw:66px} .hand{padding-top:12px} }
 @media (prefers-reduced-motion:reduce){.fly{transition:none}.fx-banner,.fx-welcome,.crown.pop2,.pop,.facedown{animation-duration:.01s}.hc,.opp{transition:none}}
 .badge.bot{background:#5b6bd6;color:#fff}
 @media (max-width:400px){.lvt{display:none}}
