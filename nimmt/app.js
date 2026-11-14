@@ -19,8 +19,18 @@ const T = startTable({
   preload: ["art/nimmt-hero@2x.webp?v=1"],
   lobby: (L, host, ctx) => `<div class="row" style="justify-content:space-between"><span>Game length</span>${ctx.seg("target", [[0, "One round"], [66, "To 66"], [100, "To 100"]], L.settings.target ?? 66, host)}</div>
     <p class="muted" style="margin:0;font-size:14px">The game ends after the round in which someone reaches the target. Fewest bull heads wins.</p>`,
-  game, scores, podium, effect, onAct, onView,
+  game, scores, podium, effect, onAct, onView, afterRender,
 });
+
+// a sideways-scrolling hand (short phones): bring the card you just picked into view, once per pick, so a later swipe isn't undone
+var shownPick = null;   // var: startTable may render before this line runs
+function afterRender() {
+  const c = document.querySelector(".hand .ncard.chosen"), key = c?.dataset.card ?? null;
+  if (!c || key === shownPick) { shownPick = key; return; }
+  shownPick = key;
+  const h = c.parentElement, l = c.offsetLeft - h.offsetLeft, r = l + c.offsetWidth;
+  if (l < h.scrollLeft + 4) h.scrollLeft = Math.max(0, l - 8); else if (r > h.scrollLeft + h.clientWidth - 4) h.scrollLeft = r - h.clientWidth + 8;
+}
 
 // clear it once the pick is confirmed, or once the turn moves on (the last picker's cards are revealed at once)
 function onView(v) { if (v.myPick != null || v.phase !== "pick" || `${v.round}.${v.turn}` !== pickTurn) picking = null; }

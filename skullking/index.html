@@ -38,7 +38,7 @@
 .chips{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding-top:12px}
 .chip .val{font-size:12.5px;padding:3px 8px;white-space:nowrap;border-radius:999px;background:rgba(255,255,255,.08)}
 .chip .val.hit{background:#1f7a46;color:#e9fff1} .chip .val.over{background:#7a1f2a;color:#ffe3e6}
-.leadsuit{font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--c);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.leadsuit{font-weight:800;font-size:12px;padding:4px 10px;white-space:nowrap;border-radius:999px;background:var(--c);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .trick{min-height:190px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:16px 4px;--cw:clamp(64px,19vw,92px)}
 .trick .tp{display:flex;flex-direction:column;align-items:center;gap:3px}.trick .tp.in{animation:play .45s cubic-bezier(.2,1.3,.4,1) both}
 .trick .tp span{font-weight:800;font-size:12px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -183,7 +183,20 @@ body:has(#table)::before{filter:none;inset:0;background:
 .hist .h{background:linear-gradient(90deg,#efdcae,#d9b977);color:#2b1808;box-shadow:inset 0 0 0 1px rgba(90,55,20,.35)}
 .hist .h b{color:#2b1808}
 @media (min-width:700px){.chips.crew{height:110px}.deck.two .chips.crew{height:190px}.seat .nm{font-size:14px}.map{margin:6px 40px}}
-@media (max-width:350px){.seat .nm{font-size:12px}.seat .flag{right:-12px}.trick{--cw:clamp(58px,19vw,104px)}.seat.me .plaque{padding:5px 8px}}
+@media (max-width:350px){.leadsuit{font-size:11px;padding:3px 7px}.seat .nm{font-size:12px}.seat .flag{right:-12px}.trick{--cw:clamp(58px,19vw,104px)}.seat.me .plaque{padding:5px 8px}}
+/* short phones: slimmer dock (smaller hand and bid coins), a tighter crew and map, so your own plaque clears the dock */
+@media (max-height:700px) and (max-width:699px){
+  .deck.two .chips.crew{height:158px}.deck.two .seat.chip{top:calc(var(--y) * .92)}
+  .seat .coin{width:40px;height:40px}.seat .av{width:36px;height:36px;font-size:16px}.seat .nm{padding:2px 5px}
+  .map{min-height:120px}.deck .mine{margin-top:-22px}
+  #table .deck.two .trick.many{--cw:48px;gap:4px 3px;padding:10px 6px}.trick .tp span{font-size:11px;padding:1px 5px}
+  .hand{padding:12px 8px 2px;--cw:52px}.dock.mine .hand .skc.ok{transform:translateY(-7px)}
+  .bids{gap:6px}.bidbtn{min-width:42px;height:42px;font-size:17px}.dock .status{font-size:15px;line-height:1.25}
+}
+/* very short phones (iPhone SE): opponents show name + bid only (totals are under the trophy), smaller trick cards, so a full trick and your plaque fit */
+@media (max-height:600px) and (max-width:699px){.deck.two .crew .seat .nm .sub{display:none}.deck.two .chips.crew{height:134px}.deck.two .seat.chip{top:calc(var(--y) * .8)}
+  #table .deck.two .trick.many{--cw:44px}.trick .tp span{max-width:calc(var(--cw) + 6px)}}
+@media (max-width:350px){.leadsuit .ld{display:none}}
 @media (prefers-reduced-motion:reduce){.trick .tp.in{animation:none}.hand .skc{transition:none}}
 </style>
 </head>

@@ -163,6 +163,13 @@ input.tgt:disabled{opacity:.5}
 .chip.turn{border-color:var(--gold-2);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(227,176,75,.45),0 6px 14px rgba(0,0,0,.45)}
 .dock{background:linear-gradient(180deg,rgba(14,40,27,.97),rgba(5,16,10,.98));border-color:rgba(227,176,75,.35);box-shadow:0 -10px 30px rgba(0,0,0,.8),inset 0 1px 0 rgba(246,213,138,.2)}
 @media (min-width:980px){.chips{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.felt{--cw:104px}}
+/* short phones: slimmer buttons, hand and felt, so the table (and the seat plaques under it) keep more of the screen */
+@media (max-height:700px) and (max-width:699px){
+  .actions{gap:6px}.actions .btn{min-height:42px;font-size:15px;padding:8px 10px}
+  .hand{padding:13px 4px 4px;--cw:min(clamp(50px,14.5vw,72px),calc((100vw - 24px - (var(--n) - 1) * 8px) / var(--n)))}
+  .table-mid:has(.felt){padding:10px 4px 14px}.felt{padding:16px 12px 30px;--cw:clamp(54px,16vw,80px)}
+  .chips{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.chip{min-height:44px;padding:5px 8px;gap:6px}.chip .nm{font-size:14px}.chip .val{font-size:15px}
+}
 </style>
 <script type="module">import { CSS } from "../drinks/cards.js"; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);</script>
 </head>

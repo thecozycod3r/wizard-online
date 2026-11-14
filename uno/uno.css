@@ -157,6 +157,8 @@ body.mercy .opp.turn .who{background:#ff2a1a;color:#fff}
 @container (max-width:360px){
   .center{--cw:clamp(50px,min(21cqw,24cqh),132px);gap:12px} .opp.turn{transform:scale(1.03)}
   .stage:not(.many) .opp{--spread:.8} .stage:not(.many) .center{top:calc(var(--cy) + var(--ry) * .48)}
+  .stage.some .opp .minis{display:none} .stage.some .opp .disc{width:40px;height:40px} .stage.some .opp .av{font-size:17px} .stage.some .opp .who{max-width:var(--sw);padding:2px 6px}
+  #table .stage.some .center{--cw:clamp(50px,min(20cqw,22cqh),132px);top:calc(var(--cy) + var(--ry) * .52)}
   .stage.many .opp{--spread:1.12} .stage.many .center{--cw:clamp(48px,min(18cqw,20cqh),112px);gap:10px;top:calc(var(--cy) + var(--ry) * .02)}
 }
 
@@ -288,6 +290,16 @@ body.mercy .fx-welcome{background:radial-gradient(ellipse at 50% 40%,rgba(90,10,
   .bar{grid-column:1/-1} .stage{grid-column:1;grid-row:2;margin:0}
   .dock{grid-column:2;grid-row:2;border-radius:16px;border-bottom:1px solid var(--line);overflow-y:auto;margin-bottom:6px}
   .hand{flex-wrap:wrap;row-gap:10px} .hand .card{rotate:none;translate:none}
+}
+/* narrow phones: status, danger meter and buttons share one row (the status wraps instead of the button dropping to its own row) */
+@media (max-width:400px){
+  .dockhead{flex-wrap:nowrap;gap:6px}.status{flex:1 1 auto;min-width:0;font-size:14px}.status.you{font-size:15px}
+  .acts{gap:6px}.acts .btn{padding:10px 12px;font-size:15px}.acts .btn.ghost{padding:10px 12px;font-size:14px}.acts .btn.go,.acts .btn.take{min-width:92px;font-size:16px}
+  .dmeter{padding:5px 6px}
+}
+/* short phones: a slimmer dock, so the table keeps its height */
+@media (max-height:700px) and (max-width:699px){
+  .dock{padding-top:12px;padding-bottom:8px}.hand{--cw:clamp(54px,15.5vw,72px);padding:16px 10px 6px}.status{line-height:1.25}
 }
 @media (prefers-reduced-motion:reduce){ body::before,.drawpile.can,.unotag,.pend,.btn.catch,.btn.unobtn.pulse,#table.flipping .felt,#table.flipping .center,#table.flipping .opps,.fan .c,.hand .card,.opp.nudge,.tmr.low{animation:none!important} .flipwipe,.hitfx{display:none} }
 

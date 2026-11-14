@@ -17,7 +17,7 @@ body{background:#181818}.btn{background:#c9f269;color:#171a12;box-shadow:none;bo
 .choosing .prompt-area{position:sticky;top:-14px;padding:14px 0 8px;margin-top:-14px;background:#181818;box-shadow:0 10px 12px -10px #000}
 .choosing .player-scores{display:none}
 .choosing .prompt-area>.cah-card{min-height:0;max-height:34vh;overflow:auto;font-size:18px;gap:10px;padding:13px}
-.cah-hand .cah-card{min-height:150px;font-size:16px;padding:12px;gap:12px}.cah-hand .card-foot{font-size:9px}
+.cah-hand .cah-card{min-height:150px;font-size:16px;padding:12px;gap:12px}.cah-hand .card-foot{font-size:10px}
 .reads{font-size:16px}
 .answer .answer-row{display:none}.answer .reads{margin:0;font-size:18px}}
 
@@ -81,3 +81,5 @@ body{background:#181818}.btn{background:#c9f269;color:#171a12;box-shadow:none;bo
 /* disabled Start in the sticky bar: solid, so scrolled content never shows through it */
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#2a2d22;color:#7d8569;border:1px dashed #4d5c2a}
 .page:has(#link){overflow-x:hidden}
+/* short phones: tighter headings and a shorter pinned prompt, so the first row of your hand shows above the dock */
+@media(max-width:700px) and (max-height:700px){.play-area h2{font-size:21px;margin:0 0 10px}.submission-meter{margin-bottom:10px}.prompt-area{margin-bottom:10px}.choosing .prompt-area>.cah-card{max-height:27vh;font-size:17px}.cah-hand .cah-card{min-height:130px}}

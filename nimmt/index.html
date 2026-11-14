@@ -160,6 +160,18 @@ body:has(#table)::before{filter:none;inset:0;background:
 .hand.two .ncard{width:auto}
 @media (min-width:700px){.hand.two{display:flex;--nw:72px}.hand.two .ncard{width:var(--nw)}.rows .nrow{--nw:min(84px,calc((100cqw - 39px) / 6))}.chips.crew{gap:8px 14px}}
 @media (max-height:779px) and (max-width:699px){.hand.two{display:flex;overflow-x:auto;--nw:52px;padding-top:12px;gap:5px}.hand.two .ncard{width:var(--nw)}}
+/* short phones: the four rows are sized by the height that's left (bar, your opponents, the dock), so the 4th row clears the dock;
+   the person choosing a row on a very short screen gets the opponents folded away, so all four rows fit */
+@media (max-height:700px) and (max-width:699px){
+  .board{--crewh:66px;gap:6px}.board:has(.crew:is(.n7,.n8,.n9,.n10)){--crewh:128px}.board:has(.crew.n2){--crewh:64px}
+  .rows .nrow{align-self:center}.crew:is(.n7,.n8,.n9,.n10) .seat{width:min(96px,calc((100% - 17px) / 5))}
+  .chips.crew{gap:2px 4px;padding-top:4px}.seat .tok{height:30px}.seat .av{width:26px;height:26px;font-size:13px}.seat .facedown{width:19px;height:27px}
+  .seat .nm{font-size:12px}.seat .val{font-size:12px;padding:1px 6px 1px 7px}.seat .val .hd{width:13px;height:12px}.seat .tmr{top:18px}
+  .rows .nrow{--nw:max(30px,min(calc((100cqw - 14px - 25px) / 6),calc((100dvh - var(--crewh) - 286px) / 6)))}
+  .hand{padding-top:12px}.hand.two{--nw:48px}.hand .ncard.chosen{transform:translateY(-9px) scale(1.04)}
+  .dock .seat.me .tok{width:34px}.dock .status{font-size:14px;line-height:1.2}
+}
+@media (max-height:600px) and (max-width:699px){.rows{gap:4px}.board{gap:4px;padding-bottom:0}.rows .nrow{padding:4px 6px}.board:has(.nrow.pickable){--crewh:0px}.board:has(.nrow.pickable) .crew{display:none}}
 /* the reveal: every card face down, then flipped in the order it will be placed */
 .reveal{--nw:clamp(48px,14vw,64px);perspective:700px}
 .reveal .rv{animation:none}

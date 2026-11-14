@@ -94,7 +94,7 @@ function game(ctx) {
     const tilt = (((t.id.charCodeAt(t.id.length - 1) * 7 + i * 13) % 11) - 5) * .9;
     return `<div class="tp ${anim ? "in" : ""} ${won}" style="--i:${i};--r:${tilt.toFixed(1)}deg${anim && age > 30 ? `;animation-delay:-${age}ms` : ""}">${cardHtml(t.id, "", "", t.as)}<span>${t.pid === S.me ? "You" : esc(ctx.nameOf(t.pid))}</span></div>`; }).join("");
   const empty = v.phase === "bid" ? `<b>Round ${v.round}</b>${v.round} card${v.round === 1 ? "" : "s"} each — bid the tricks you'll take` : v.turn === S.me ? `<b>Your lead</b>play any card` : `<b>${esc(ctx.nameOf(v.turn))}</b>leads the next trick`;
-  return `<div id="table">${ctx.topBar(`<span class="rnd"><small>ROUND</small>${v.round}/${v.totalRounds}</span>${v.lead ? `<span class="leadsuit" style="--c:${SUIT_COL[v.lead]}">${E.SUIT_NAME[v.lead]} led</span>` : ""}`)}
+  return `<div id="table">${ctx.topBar(`<span class="rnd"><small>ROUND</small>${v.round}/${v.totalRounds}</span>${v.lead ? `<span class="leadsuit" style="--c:${SUIT_COL[v.lead]}">${E.SUIT_NAME[v.lead]}<span class="ld"> led</span></span>` : ""}`)}
     <div class="scroll"><div class="deck n${n} ${m >= 5 ? "two" : ""}"><div class="chips crew">${crew}</div>
     <div class="map">${MAP}<div class="trick ${v.trick.length > 4 ? "many" : ""}">${trick || `<p class="empty">${empty}</p>`}</div></div>
     <div class="mine">${seatHtml(v.players[v.me], v, ctx, lead, "", true)}</div></div></div>
