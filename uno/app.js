@@ -107,13 +107,22 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
       flash(".discard .top", "slam", 420);
       if (last.color) flash(".ring", "pulse", 450);
       if (last.dir) flash(".dir", "spin", 300);
-      if (last.flipped) flash("#table", "flipping", 100);
+      if (last.flipped) { flash("#table", "flipping", 100); flipWipe(last.flipped === "dark", pile); }
     }
     if (last.drew) {
       let k = 0;
       for (const [pid, n] of Object.entries(last.drew)) for (let i = 0; i < Math.min(n, 8); i++, k++) fly(`<div class="back ${variant === "mercy" ? "" : "plain"}">${variant === "mercy" ? `<img src="../uno/art/mercy-back.webp?v=2" alt="">` : ""}</div>`, drawp, chipOf(pid), { size: 44, delay: 380 + k * 70, rot: (Math.random() - .5) * 30 });
     }
     flash(`.opp[data-pid="${v.turn}"]`, "nudge", 500);
+  }
+
+  // the Flip card turns the world over: the new side floods out of the discard pile across the whole screen, then settles
+  function flipWipe(toDark, at) {
+    if (still()) return;
+    const d = document.createElement("div"); d.className = "flipwipe " + (toDark ? "to-dark" : "to-light");
+    d.style.setProperty("--x", at ? at.left + at.width / 2 + "px" : "50%"); d.style.setProperty("--y", at ? at.top + at.height / 2 + "px" : "45%");
+    d.innerHTML = `<b>${toDark ? "DARK SIDE" : "LIGHT SIDE"}</b>`;
+    document.body.append(d); setTimeout(() => d.remove(), 1500);
   }
 
   function effect(last, v, prev) {
@@ -129,7 +138,7 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
       if (last.rotate) showFx(`<div class="t">Pass it on!</div><div class="l">Everyone hands their cards to the next player</div>`, 1500);
       if (last.uno) tag(last.pid, "UNO!", "uno", 200);
     }
-    if (last.kind === "draw" && last.penalty) { const n = Object.values(last.drew || {})[0] || 0; tag(last.pid, `+${n}`, "bad", 300); if (n >= 8) shake(); }
+    if (last.kind === "draw" && last.penalty) { const n = Object.values(last.drew || {})[0] || 0; tag(last.pid, `+${n}`, "bad", 300); if (n >= 8) { shake(); if (last.pid === S.me) hit(); } }
     if (last.kind === "roulette") showFx(`<div class="t" style="color:${HEX[last.color]}">${esc(nameOf(last.pid))} ${last.pid === S.me ? "draw" : "draws"} ${Object.values(last.drew || {})[0] || 0}</div><div class="l">looking for ${cname(last.color)}</div>`, 1500);
     if (last.kind === "caught") showFx(`<div class="t">Caught!</div><div class="l">${esc(nameOf(last.pid))} caught ${esc(nameOf(last.victim))} without UNO · +2</div>`, 1500);
     if (last.kind === "uno") tag(last.pid, "UNO!", "uno");
@@ -159,6 +168,8 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
     if (cls === "boom") shake();
     setTimeout(() => { d.remove(); fxHold = fxQ.reduce((s, [, m]) => s + m, 0); nextFx(); }, ms);
   }
+  // a big penalty lands on you: the screen edges flash blood red once
+  function hit() { if (still()) return; const d = document.createElement("div"); d.className = "hitfx"; document.body.append(d); setTimeout(() => d.remove(), 900); }
   function shake() { $app.classList.remove("shake"); void $app.offsetWidth; $app.classList.add("shake"); setTimeout(() => $app.classList.remove("shake"), 520); }
 
   let fxLayer, ctx, parts = [], running = false;
@@ -299,17 +310,24 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
     // opponents in play order, starting after me
     const opps = [];
     for (let k = 1; k < v.players.length; k++) opps.push(v.players[(meI + k * 1 + v.players.length) % v.players.length]);
-    const oppHtml = opps.map(p => {
+    // seats round the far side of the table, in play order: the next player sits on your left, then across, then right
+    const K = opps.length, span = K <= 1 ? 0 : Math.min(K >= 6 ? 216 : K >= 4 ? 188 : 132, 66 * (K - 1));
+    const ang = j => (K <= 1 ? 270 : 270 - span / 2 + j * span / (K - 1));
+    const oppHtml = opps.map((p, j) => {
       const i = v.players.indexOf(p), bot = S.bots?.includes(p.id), off = !S.online[p.id];
       const fanN = Math.min(p.count, 7);
       const backs = p.backs ? p.backs.slice(0, 7).map((f, j) => `<span class="mini" style="--j:${j - (fanN - 1) / 2}">${cardSvg(f)}</span>`).join("")
         : Array.from({ length: fanN }, (_, j) => `<span class="mini ${variant === "mercy" ? "mb" : "pb"}" style="--j:${j - (fanN - 1) / 2}"></span>`).join("");
-      return `<div class="opp ${p.id === v.turn && v.phase !== "gameOver" ? "turn" : ""} ${p.out ? "out" : ""}" data-pid="${p.id}">${p.id === lead ? CROWN : ""}
+      const danger = variant === "mercy" && !p.out ? `<i class="meter ${p.count >= 18 ? "hot" : ""}" style="--f:${Math.min(1, p.count / E.MERCY_LIMIT)}" title="${p.count} of ${E.MERCY_LIMIT}"></i>` : "";
+      return `<div class="opp ${p.id === v.turn && v.phase !== "gameOver" ? "turn" : ""} ${p.out ? "out" : ""}" data-pid="${p.id}" style="--d:${(ang(j) - 270).toFixed(1)}deg;--sc:${SEAT[i]}">${p.id === lead ? CROWN : ""}
         <div class="minis">${backs}</div>
-        <div class="who"><span class="av" style="background:${SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span><span class="nm">${esc(p.name)}</span></div>
-        <div class="cnt">${p.out ? "OUT" : `${p.count} card${p.count === 1 ? "" : "s"}`}${p.count === 1 && !p.out ? ` <b class="unotag">UNO</b>` : ""}${variant === "flip" && v.target ? ` · ${p.score}` : ""}</div>
+        <div class="disc"><span class="av">${esc(p.name[0]?.toUpperCase())}</span><span class="cnt">${p.out ? "OUT" : p.count}</span>${p.count === 1 && !p.out ? `<b class="unotag">UNO</b>` : ""}${danger}</div>
+        <div class="who"><span class="nm">${esc(p.name)}</span>${variant === "flip" && v.target ? `<span class="pts">${p.score}</span>` : ""}</div>
         ${bot ? `<span class="badge bot">BOT</span>` : off ? `<span class="badge off">AWAY</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
     }).join("");
+    // direction of play, drawn as arrows on the near rim of the table
+    const flow = [38, 66, 114, 142].map(t => `<i style="--t:${t}deg;--rot:${t + 90 * v.dir}deg"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M3 7h17M14 2l6 5-6 5"/></svg></i>`).join("");
+    const tilt = ((v.seq * 37) % 13) - 6;
     const under = v.under.map((u, i) => `<div class="card u" style="--r:${(i - 1) * 9 + (u.id % 7) - 3}deg">${cardSvg(u.face)}</div>`).join("");
     const pend = v.pend ? (v.pend.color ? `<div class="pend">Draw until ${cname(v.pend.color)}${v.pend.times > 1 ? ` ×${v.pend.times}` : ""}</div>` : `<div class="pend">+${v.pend.n}</div>`) : "";
     const drawFace = variant === "flip" && v.nextBack ? `<div class="card drawpile ${canDraw(v) ? "can" : ""}" data-act="draw">${cardSvg(v.nextBack)}<span class="dl">${v.drawLeft}</span></div>`
@@ -321,12 +339,15 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
           <span class="dir" title="Direction of play">${v.dir === 1 ? "↻" : "↺"}</span>${v.round > 1 || v.target ? `<span class="rnd">R${v.round}</span>` : ""}${S.net ? "" : `<span class="badge off">OFFLINE</span>`}</div>
         <button class="btn ghost small" data-act="leave-ask" aria-label="Leave the game"><span aria-hidden="true">🚪</span><span class="lvt">Leave</span></button>
         <button class="btn ghost small" data-act="scores" aria-label="Scores"><span class="sci" aria-hidden="true">🏆</span><span class="sct">Scores</span></button>${rulesBtn("small")}</div>
-      <div class="opps">${oppHtml}</div>
-      <div class="center">
-        ${drawFace}
-        <div class="discard"><div class="ring" style="--rc:${HEX[v.color]}"></div>${under}<div class="card top">${cardSvg(v.topFace)}</div>${pend}</div>
+      <div class="stage ${K >= 6 ? "many" : K >= 4 ? "some" : ""}">
+        <div class="felt"><div class="pool" style="--rc:${HEX[v.color]}"></div><div class="flow ${v.dir === 1 ? "cw" : "ccw"}">${flow}</div></div>
+        <div class="opps">${oppHtml}</div>
+        <div class="center">
+          ${drawFace}
+          <div class="discard"><div class="ring" style="--rc:${HEX[v.color]}"></div>${under}<div class="card top" style="--tr:${tilt}deg">${cardSvg(v.topFace)}</div>${pend}</div>
+        </div>
+        <div class="floaters">${catchBtn}${lateUno}</div>
       </div>
-      <div class="floaters">${catchBtn}${lateUno}</div>
       ${dock(v)}</div>`;
   }
   const canDraw = v => myTurn() && v.phase === "play" && v.drawn == null && (variant === "flip" || v.pend || !v.hand.some(c => c.ok));
@@ -336,12 +357,13 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
     let status = "", actions = "";
     if (v.phase === "play") {
       if (mine) {
-        if (v.pend) status = v.pend.color ? `Wild Draw Color on you — stack one, or draw until ${cname(v.pend.color)}` : `+${v.pend.n} coming your way — ${variant === "mercy" ? "stack a Draw card worth the same or more" : "stack the same card"}, or take it`;
+        if (v.pend) status = v.pend.color ? `Wild Draw Color on you — stack one, or draw until ${cname(v.pend.color)}` : `+${v.pend.n} on you — ${variant === "mercy" ? "stack an equal or bigger Draw" : "stack the same card"}, or take it`;
         else if (v.drawn != null) status = "You drew a playable card — play it or pass";
         else status = v.hand.some(c => c.ok) ? `Your turn · play on ${cname(v.color)} or match the card` : "Nothing fits — draw";
-        if (v.pend) actions += `<button class="btn take" data-act="draw">${v.pend.color ? "Draw until colour" : `Take +${v.pend.n}`}</button>`;
-        else if (v.drawn != null) actions += `<button class="btn ghost" data-act="pass">Pass</button>`;
-        else if (canDraw(v)) actions += `<button class="btn ghost" data-act="draw">Draw</button>`;
+        const anyOk = v.hand.some(c => c.ok);
+        if (v.pend) actions += `<button class="btn take" data-act="draw">${v.pend.color ? "Take it" : `Take +${v.pend.n}`}</button>`;
+        else if (v.drawn != null) actions += `<button class="btn ${anyOk ? "ghost" : ""}" data-act="pass">Pass</button>`;
+        else if (canDraw(v)) actions += `<button class="btn ${anyOk ? "ghost" : "go"}" data-act="draw">Draw</button>`;
         if (v.hand.length === 2 && v.hand.some(c => c.ok)) actions += `<button class="btn unobtn ${ui.uno ? "on" : ""}" data-act="unoarm" aria-pressed="${ui.uno}">${ui.uno ? "UNO ✓" : "UNO!"}</button>`;
       } else status = `${esc(nameOf(v.turn))}'s turn${v.pend ? ` · facing ${v.pend.color ? "Draw Color" : "+" + v.pend.n}` : ""}`;
     } else if (v.phase === "color") status = mine ? "The flip turned up a Wild — pick the colour" : `${esc(nameOf(v.turn))} is picking a colour`;
@@ -353,10 +375,15 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
       actions = `<button class="btn big" data-act="over">Results</button>`;
     }
     const picker = mine && (v.phase === "color" || v.phase === "roulette") ? colorRow("pickphase") : "";
+    const H = v.hand.length, mid = (H - 1) / 2;
+    // a gentle fan: cards toward the ends tip outward and sit a little lower, like a hand held up
+    const fanAt = i => { const d = i - mid, r = Math.max(-9, Math.min(9, d * (H > 12 ? .7 : 1.6))); return `--fr:${r.toFixed(2)}deg;--fy:${Math.min(10, d * d * (H > 12 ? .05 : .32)).toFixed(1)}px`; };
     const hand = v.hand.slice().sort((a, b) => ORDER[a.face.c] - ORDER[b.face.c] || String(a.face.k).localeCompare(String(b.face.k)))
-      .map(c => cardHtml(c.id, c.face, `${c.ok ? "ok" : mine && v.phase === "play" ? "no" : ""} ${c.id === v.drawn ? "drawn" : ""}`, `data-act="card" data-id="${c.id}" role="button" aria-label="${esc(kname(c.face))}${c.ok ? ", playable" : ""}"`)).join("");
-    return `<div class="dock ${mine ? "mine" : ""}" id="dock"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span>${actions ? `<span class="acts">${actions}</span>` : ""}</div>
-      ${picker}<div class="hand" style="--n:${v.hand.length}">${hand || `<span class="muted">No cards</span>`}</div></div>`;
+      .map((c, i) => cardHtml(c.id, c.face, `${c.ok ? "ok" : mine && v.phase === "play" ? "no" : ""} ${c.id === v.drawn ? "drawn" : ""}`, `data-act="card" data-id="${c.id}" role="button" style="${fanAt(i)}" aria-label="${esc(kname(c.face))}${c.ok ? ", playable" : ""}"`)).join("");
+    const meP = v.players[v.me];
+    const danger = variant === "mercy" && meP && !meP.out ? `<span class="dmeter ${H >= 18 ? "hot" : ""}" style="--f:${Math.min(1, H / E.MERCY_LIMIT)}" title="25 cards and you're out"><b>${H}</b>/${E.MERCY_LIMIT}</span>` : "";
+    return `<div class="dock ${mine ? "mine" : ""}" id="dock"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span>${danger}${actions ? `<span class="acts">${actions}</span>` : ""}</div>
+      ${picker}<div class="hand" style="--n:${H}">${hand || `<span class="muted">No cards</span>`}</div></div>`;
   }
   const colorRow = act => `<div class="colors">${E.colorsNow({ variant, side: Vw().side }).map(c => `<button class="cbtn" style="--c:${HEX[c]}" data-act="${act}" data-c="${c}">${cname(c)}</button>`).join("")}</div>`;
 

@@ -18,12 +18,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
 <link rel="stylesheet" href="../uno/base.css?v=1">
-<link rel="stylesheet" href="../uno/uno.css?v=2">
+<link rel="stylesheet" href="../uno/uno.css?v=3">
 </head>
 <body class="flip">
 <div id="app"></div>
 <script type="module">
-  import { start } from "../uno/app.js";
+  import { start } from "../uno/app.js?v=2";
   import { FLIP } from "../uno/rules.js";
   start({ variant: "flip", title: "UNO Flip", prefix: "unf-", rules: FLIP,
     eyebrow: "Table Night · Light side, dark side", blurb: "Classic UNO with a twist: one Flip card turns the whole deck over to the Dark Side, where Draw Five and Skip Everyone come out to play. Stack the same Draw card to pass it on. 2–10 players." });
