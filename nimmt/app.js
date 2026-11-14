@@ -30,33 +30,36 @@ function leader(v) {
   return top.length === 1 && v.players.some(p => p.score > min) ? top[0].id : null;
 }
 
+function seatHtml(p, v, ctx, lead, mine) {
+  const { S } = ctx, i = v.players.indexOf(p), bot = S.bots?.includes(p.id), waiting = v.waiting.includes(p.id);
+  const state = v.phase === "pick" ? (p.picked ? "picked" : "choosing") : v.phase === "row" && v.chooser === p.id ? "taking" : "";
+  return `<div class="chip seat ${waiting ? "turn" : ""} ${mine ? "me" : ""} ${state}" data-pid="${p.id}">${p.id === lead ? ctx.CROWN : ""}
+    <span class="tok"><span class="facedown"></span><span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span></span>
+    <span class="nm">${mine ? "You" : esc(p.name)}<span class="sub">${state === "picked" ? "picked ✓" : state === "choosing" ? "choosing…" : state === "taking" ? "taking a row" : p.taken ? `+${p.taken} this round` : "&nbsp;"}</span></span>
+    <span class="val">${p.score}${headIcon(p.score >= 20 ? 5 : p.score >= 10 ? 3 : 1)}</span>${bot ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
+}
 function game(ctx) {
   const v = ctx.V(), { S } = ctx, lead = leader(v);
   const fresh = new Set((v.last?.steps || []).map(s => s.card).filter(c => !placed.has(c)));
   const rows = v.rows.map((r, i) => {
     const b = E.rowBulls(r), full = r.length >= 5, chooseMe = v.phase === "row" && v.chooser === S.me;
+    const lvl = b >= 7 ? 7 : b >= 5 ? 5 : b >= 3 ? 3 : b >= 2 ? 2 : 1;
     return `<div class="nrow ${full ? "full" : ""} ${chooseMe ? "pickable" : ""}" ${chooseMe ? `data-act="takerow" data-row="${i}" role="button"` : ""} data-row="${i}">
       ${r.map((c, k) => card(c, `${fresh.has(c) ? "drop" : ""}`, `style="--k:${k}"`)).join("")}
       ${Array.from({ length: 5 - r.length }, (_, k) => `<div class="slot ${r.length + k === 4 ? "danger" : ""}"></div>`).join("")}
-      <span class="rb">${b}${E.bulls ? headIcon(b >= 7 ? 7 : b >= 5 ? 5 : b >= 3 ? 3 : b >= 2 ? 2 : 1) : ""}${chooseMe ? `<b class="takeit">Take</b>` : ""}</span></div>`;
+      <span class="rb lv${lvl}" title="Bull heads in this row">${chooseMe ? `<b class="takeit">Take</b>` : (full ? `<small>6th takes</small>` : "")}${headIcon(lvl)}<b>${b}</b></span></div>`;
   }).join("");
   for (const c of fresh) placed.add(c);
-  const chips = v.players.map((p, i) => {
-    const bot = S.bots?.includes(p.id), waiting = v.waiting.includes(p.id);
-    return `<div class="chip ${waiting ? "turn" : ""} ${p.id === S.me ? "me" : ""}" data-pid="${p.id}">${p.id === lead ? ctx.CROWN : ""}
-      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
-      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}<span class="sub">${v.phase === "pick" ? (p.picked ? "picked ✓" : "choosing…") : v.phase === "row" && v.chooser === p.id ? "taking a row" : ""}${p.taken ? ` · +${p.taken} this round` : ""}</span></span>
-      <span class="val">${p.score}${headIcon(1)}</span>${bot ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
-  }).join("");
+  const others = v.players.filter(p => p.id !== S.me).map(p => seatHtml(p, v, ctx, lead, false)).join("");
   return `<div id="table">${ctx.topBar(`<span class="rnd"><small>ROUND ${v.round}</small>Turn ${Math.min(v.turn + (v.phase === "pick" ? 1 : 0), 10)}/10</span>`)}
-    <div class="scroll"><div class="rows">${rows}</div>${pendingStrip(v, ctx)}<div class="chips">${chips}</div></div>
-    ${dock(v, ctx)}</div>`;
+    <div class="scroll"><div class="board"><div class="chips crew n${v.players.length}">${others}</div><div class="rows">${rows}</div>${pendingStrip(v, ctx)}</div></div>
+    ${dock(v, ctx, lead)}</div>`;
 }
 function pendingStrip(v, ctx) {
   if (v.phase !== "row") return "";
-  return `<div class="waitrow">${v.pending.map(q => `<span class="wq">${card(q.card, "tiny")}<small>${esc(ctx.nameOf(q.pid))}</small></span>`).join("")}<span class="muted">waiting to be placed</span></div>`;
+  return `<div class="waitrow">${v.pending.map(q => `<span class="wq">${card(q.card, "tiny")}<small>${q.pid === ctx.S.me ? "You" : esc(ctx.nameOf(q.pid))}</small></span>`).join("")}<span class="muted">waiting to be placed, lowest first</span></div>`;
 }
-function dock(v, ctx) {
+function dock(v, ctx, lead) {
   const mine = ctx.myTurn(), timer = mine ? ` <span class="tmr big" data-tmr="${ctx.S.me}"></span>` : "";
   let status;
   if (v.phase === "pick") status = v.myPick != null || picking != null ? `You picked ${v.myPick ?? picking} · waiting for ${v.waiting.length} more` : "Pick a card — everyone reveals at once";
@@ -65,7 +68,8 @@ function dock(v, ctx) {
   else { const w = v.result.winners; status = w.includes(ctx.S.me) ? "You win!" : `${esc(w.map(ctx.plainName).join(" & "))} win${w.length === 1 ? "s" : ""}`; }
   const hand = v.hand.map(c => card(c, `${c === (v.myPick ?? picking) ? "chosen" : ""} ${v.phase === "pick" && v.myPick == null && picking == null ? "ok" : ""}`, `data-act="pick" data-card="${c}" role="button"`)).join("");
   const over = v.phase === "gameOver" ? `<div class="actions"><button class="btn big" data-act="over">Results</button></div>` : "";
-  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span></div>${over}<div class="hand">${hand || `<span class="muted">No cards left</span>`}</div></div>`;
+  const me = v.players.find(p => p.id === ctx.S.me);
+  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead">${me ? seatHtml(me, v, ctx, lead, true) : ""}<span class="status ${mine ? "you" : ""}">${status}${timer}</span></div>${over}<div class="hand ${v.hand.length > 5 ? "two" : ""}">${hand || `<span class="muted">No cards left</span>`}</div></div>`;
 }
 
 function onAct(a, el, ctx) {
@@ -82,7 +86,7 @@ function onAct(a, el, ctx) {
 
 function effect(last, v, prev, ctx) {
   if (last.kind === "reveal") {
-    ctx.showFx(`<div class="t" style="font-size:clamp(22px,6vw,30px)">Cards revealed</div><div class="reveal">${last.reveals.map((r, i) => `<div class="rv" style="animation-delay:${i * .08}s">${card(r.card)}<span>${esc(ctx.nameOf(r.pid))}</span></div>`).join("")}</div>`, Math.min(2600, 1200 + last.reveals.length * 150));
+    ctx.showFx(`<div class="t" style="font-size:clamp(22px,6vw,30px)">Cards revealed</div><div class="l">lowest goes down first</div><div class="reveal">${last.reveals.slice().sort((a, b) => a.card - b.card).map((r, i) => `<div class="rv ${r.pid === ctx.S.me ? "me" : ""}" style="--d:${(.25 + i * .12).toFixed(2)}s"><div class="flip"><div class="back"></div>${card(r.card)}</div><span>${r.pid === ctx.S.me ? "You" : esc(ctx.nameOf(r.pid))}</span></div>`).join("")}</div>`, Math.min(3000, 1500 + last.reveals.length * 150));
   }
   for (const s of last.steps || []) if (s.took) {
     setTimeout(() => {

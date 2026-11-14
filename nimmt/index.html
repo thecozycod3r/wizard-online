@@ -95,6 +95,80 @@
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#4a2a20;color:#a88878;box-shadow:0 3px 0 #2a120e;border:1px solid rgba(255,255,255,.08)}
 @media (min-width:700px){.page:has(#link)>.hero{transform:rotate(-.9deg)}}
 @media (min-width:700px){.rows{--nw:70px}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ---------- the cattle table (redesign): four felt rows laid on a walnut table, the sixth spot is a bull tag that says what the row costs ---------- */
+body:has(#table){background:#1a0b07}
+body:has(#table)::before{filter:none;inset:0;background:
+  radial-gradient(ellipse 75% 50% at 50% 40%,rgba(255,170,90,.14),transparent 70%),
+  radial-gradient(ellipse 120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.7) 100%),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 2px,transparent 2px 82px),
+  repeating-linear-gradient(0deg,rgba(255,210,170,.03) 0 1px,transparent 1px 7px,rgba(0,0,0,.05) 7px 12px,transparent 12px 19px),
+  linear-gradient(180deg,#3b1d12,#4a2616 30%,#3d1f13 60%,#482515)}
+.board{display:flex;flex-direction:column;gap:8px;padding:4px 0 6px}
+/* opponents across the table: a token each, a face-down card in front once they've picked */
+.chips.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;padding:6px 0 0}
+.seat.chip{flex:0 0 auto;width:clamp(62px,18.4vw,96px);min-height:0;padding:0;gap:1px;display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;text-align:center}
+.seat .tok{position:relative;width:42px;height:36px;display:grid;place-items:center}
+.seat .av{position:relative;z-index:1;width:31px;height:31px;font-size:14px;box-shadow:0 0 0 2.5px #fbf8f1,0 0 0 4px rgba(0,0,0,.45),0 4px 8px rgba(0,0,0,.5)}
+.seat .facedown{position:absolute;right:-5px;top:2px;width:22px;height:32px;border-radius:3px;border:1.5px dashed rgba(255,255,255,.22);transform:rotate(12deg);transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.seat.picked .facedown{border:0;background:url("art/nimmt-back.webp?v=1") center/cover,#5a1d16;box-shadow:0 0 0 1.5px #fbf8f1,0 3px 6px rgba(0,0,0,.6);transform:rotate(14deg) translate(2px,-2px)}
+.seat:not(.picked):not(.choosing) .facedown{opacity:0}
+.seat .nm{flex:none;width:100%;font:800 13px/1.15 var(--body);color:#fff6ee;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .nm .sub{display:block;font-size:10.5px;font-weight:700;color:var(--dim)}
+.seat.picked .nm .sub{color:#7ee2a1}
+.crew:is(.n7,.n8,.n9,.n10) .seat{width:clamp(58px,17.6vw,96px)} .crew .seat:not(.taking) .nm .sub{display:none}
+.seat .val{display:flex;align-items:center;gap:3px;font:800 14px/1 var(--num);padding:2px 7px 2px 8px;border-radius:999px;background:#fbf8f1;color:#1b1730;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.seat .val .hd{width:16px;height:14px}
+.seat .crown{top:-12px;left:50%;transform:translateX(-50%);z-index:2}
+.seat .badge{top:-4px;right:0}
+.seat .tmr{bottom:auto;top:24px;right:auto;left:-4px;z-index:2}.crew .seat:not(.taking) .tmr{display:none}
+.seat.turn .av{box-shadow:0 0 0 2.5px #ffd99a,0 0 0 4.5px #ff9b3d,0 0 16px 4px rgba(255,170,80,.6)}
+.seat.taking .av{box-shadow:0 0 0 2.5px #ffd0c8,0 0 0 4.5px #ff6b5e,0 0 18px 5px rgba(255,107,94,.7)}
+/* the rows: big, one card wider than they hold */
+.rows{gap:6px;padding:0 6px;container-type:inline-size}
+.rows .nrow{--nw:calc((100cqw - 14px - 25px) / 6)}
+.nrow{gap:5px;padding:6px 7px;border-radius:10px;border:0;background:
+  radial-gradient(120% 140% at 30% 20%,rgba(255,255,255,.06),transparent 60%),
+  repeating-linear-gradient(115deg,rgba(0,0,0,.06) 0 2px,transparent 2px 5px),#5c1a17;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,190,140,.12),0 1px 0 rgba(255,200,160,.12),0 6px 14px rgba(0,0,0,.45)}
+.nrow.full{box-shadow:inset 0 3px 8px rgba(0,0,0,.6),inset 0 0 0 2px #ff6b5e,0 6px 14px rgba(0,0,0,.45)}
+.nrow .ncard svg{filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.nrow .ncard:nth-child(odd){transform:rotate(-.8deg)} .nrow .ncard:nth-child(even){transform:rotate(.7deg)}
+.slot{border:1.5px dashed rgba(255,220,200,.18);border-radius:7px}
+.slot.danger{border-color:rgba(255,107,94,.6);background:repeating-linear-gradient(45deg,rgba(255,107,94,.16) 0 6px,transparent 6px 12px)}
+/* the bull tag in the sixth spot */
+.rb{margin-left:0;width:var(--nw);aspect-ratio:2/3;flex:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:9px 9px 14px 14px;
+  background:linear-gradient(180deg,#ffe07a,#f2b21c);color:#2a0f04;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.5)}
+.rb::before{content:"";width:8px;height:8px;border-radius:50%;background:#5c1a17;box-shadow:inset 0 1px 2px #000;margin-bottom:2px}
+.rb .hd{width:calc(var(--nw) * .42);height:auto}
+.rb b{font:800 calc(var(--nw) * .42)/1 var(--num)}
+.rb small{font:800 10px/1 var(--num);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.rb.lv3{background:linear-gradient(180deg,#ffb27a,#ff8a3d)} .rb.lv5,.rb.lv7{background:linear-gradient(180deg,#ff8f84,#e5322d);color:#fff} .rb.lv5::before,.rb.lv7::before{background:#3a0d0a}
+.nrow.full .rb{animation:none;outline:2px solid #fff;outline-offset:-4px}
+.takeit{margin:0 0 2px;padding:3px 8px;font-size:12px;background:#2a0f04;color:#ffd99a}
+.nrow.pickable{box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.45)}
+.waitrow{padding:2px 8px 0;font-size:13px}
+/* you, in the dock */
+.dock .dockhead{flex-wrap:nowrap}
+.dock .seat.me{flex-direction:row;width:auto;gap:6px}
+.dock .seat.me .nm{display:none}
+.dock .seat.me .tok{width:38px}
+.dock .seat.me .tmr{display:none}
+.dock .status{font-size:15px}
+.dock{background:linear-gradient(180deg,rgba(52,22,16,.97),rgba(30,12,10,.98));border-color:rgba(255,184,77,.35)}
+.hand.two{display:grid;grid-template-columns:repeat(5,minmax(0,64px));justify-content:center;gap:8px 6px;overflow:visible;padding:12px 4px 2px;--nw:100%}
+.hand.two .ncard{width:auto}
+@media (min-width:700px){.hand.two{display:flex;--nw:72px}.hand.two .ncard{width:var(--nw)}.rows .nrow{--nw:min(84px,calc((100cqw - 39px) / 6))}.chips.crew{gap:8px 14px}}
+@media (max-height:779px) and (max-width:699px){.hand.two{display:flex;overflow-x:auto;--nw:52px;padding-top:12px;gap:5px}.hand.two .ncard{width:var(--nw)}}
+/* the reveal: every card face down, then flipped in the order it will be placed */
+.reveal{--nw:clamp(48px,14vw,64px);perspective:700px}
+.reveal .rv{animation:none}
+.reveal .flip{position:relative;width:var(--nw);aspect-ratio:2/3;transform-style:preserve-3d;animation:nflip .55s cubic-bezier(.3,1.3,.5,1) var(--d) both}
+.reveal .flip>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.reveal .flip .back{border-radius:8px;background:url("art/nimmt-back.webp?v=1") center/cover,#5a1d16;box-shadow:0 0 0 2px #fbf8f1,0 4px 8px rgba(0,0,0,.5);transform:rotateY(180deg)}
+.reveal .rv.me span{color:var(--gold-2)}
+@keyframes nflip{from{transform:rotateY(180deg) translateY(-6px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.reveal .flip{animation:none}.ncard.drop{animation:none}.nrow.pickable{animation:none}}
 </style>
 </head>
 <body>

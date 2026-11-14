@@ -64,26 +64,40 @@ function leader(v) {
   const max = Math.max(...v.players.map(p => p.score)), top = v.players.filter(p => p.score === max);
   return top.length === 1 && v.players.some(p => p.score < max) ? top[0].id : null;
 }
+// opponents sit in an arc across the map from you (one row up to 4, two staggered rows beyond); you sit at the bottom
+function seatPos(k, m) {
+  const two = m >= 5, t = m === 1 ? .5 : k / (m - 1), span = Math.min(78, 27 * (m - 1));
+  const arc = Math.round((1 - Math.sin(Math.PI * t)) * (two ? 4 : 26));
+  return `--x:${(50 - span / 2 + span * t).toFixed(1)}%;--y:${(two ? (k % 2) * 90 : 0) + arc}px`;
+}
+const MAP = `<svg class="rose" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/><circle cx="30" cy="30" r="18" fill="none" stroke="currentColor" stroke-width=".8"/>
+  <path d="M30 2l5 23 23 5-23 5-5 23-5-23-23-5 23-5z" fill="currentColor" opacity=".55"/><path d="M30 2l5 23-5 5zM58 30l-23 5-5-5zM30 58l-5-23 5-5zM2 30l23-5 5 5z" fill="currentColor"/><text x="30" y="11" text-anchor="middle" font-size="7" font-weight="800" fill="#f8ebc9" font-family="Bricolage Grotesque,system-ui">N</text></svg>`;
+function seatHtml(p, v, ctx, lead, style, mine) {
+  const { S } = ctx, i = v.players.indexOf(p), bot = S.bots?.includes(p.id), turn = v.waiting.includes(p.id);
+  const done = v.phase !== "bid" && p.bid != null, cls = done ? (p.won === p.bid ? "hit" : p.won > p.bid ? "over" : "") : "";
+  const flag = v.phase === "bid" ? (p.hasBid ? `<b>${p.bid}</b><i>bid</i>` : `<b>?</b><i>bid</i>`) : `<b>${p.won}</b><i>/${p.bid ?? "–"}</i>`;
+  const backs = mine ? "" : `<span class="backs">${Array.from({ length: Math.min(p.cards, 3) }, (_, k) => `<i style="--k:${k - (Math.min(p.cards, 3) - 1) / 2}"></i>`).join("")}</span>`;
+  const plaque = mine ? `<span class="plaque ${cls}">${v.phase === "bid" ? (p.hasBid ? `Bid <b>${p.bid}</b>` : "No bid yet") : `Won <b>${p.won}</b> of <b>${p.bid}</b>`}</span>` : "";
+  return `<div class="chip seat ${turn ? "turn" : ""} ${mine ? "me" : ""}" data-pid="${p.id}" style="${style}">${p.id === lead ? ctx.CROWN : ""}
+    <span class="coin">${backs}<span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>${mine ? "" : `<span class="flag ${cls}" title="tricks won / bid">${flag}</span>`}</span>
+    <span class="nm">${mine ? "You" : esc(p.name)}<span class="sub">${p.score} pts</span></span>${plaque}${bot ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
+}
 function game(ctx) {
-  const v = ctx.V(), { S } = ctx, lead = leader(v);
+  const v = ctx.V(), { S } = ctx, lead = leader(v), n = v.players.length, m = n - 1;
   const order = [];
-  for (let k = 1; k < v.players.length; k++) order.push(v.players[(v.me + k) % v.players.length]);
-  const chips = [v.players[v.me], ...order].map(p => {
-    const i = v.players.indexOf(p), bot = S.bots?.includes(p.id);
-    const bidTxt = v.phase === "bid" ? (p.hasBid ? `bid ${p.bid}` : v.turn === p.id ? "bidding…" : "—") : `bid ${p.bid} · won ${p.won}`;
-    return `<div class="chip ${v.waiting.includes(p.id) ? "turn" : ""} ${p.id === S.me ? "me" : ""}" data-pid="${p.id}">${p.id === lead ? ctx.CROWN : ""}
-      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
-      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}<span class="sub">${p.score} pts</span></span>
-      <span class="val ${v.phase !== "bid" && p.bid != null ? (p.won === p.bid ? "hit" : p.won > p.bid ? "over" : "") : ""}">${bidTxt}</span>${bot ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
-  }).join("");
+  for (let k = 1; k < n; k++) order.push(v.players[(v.me + k) % n]);
+  const crew = order.map((p, k) => seatHtml(p, v, ctx, lead, seatPos(k, m), false)).join("");
   const trick = v.trick.map((t, i) => { const k = `${v.gameId}.${v.round}.${t.pid}.${t.id}`;
     if (!ui2.seen.has(k)) ui2.seen.set(k, Date.now());
     const age = Date.now() - ui2.seen.get(k), anim = age < 450;   // a redraw mid pop-in carries on from where it was
     const won = v.last?.kind === "trick" && v.phase !== "play" && v.last.winner === t.pid ? "won" : "";
-    return `<div class="tp ${anim ? "in" : ""} ${won}" style="--i:${i}${anim && age > 30 ? `;animation-delay:-${age}ms` : ""}">${cardHtml(t.id, "", "", t.as)}<span>${esc(ctx.nameOf(t.pid))}</span></div>`; }).join("");
+    const tilt = (((t.id.charCodeAt(t.id.length - 1) * 7 + i * 13) % 11) - 5) * .9;
+    return `<div class="tp ${anim ? "in" : ""} ${won}" style="--i:${i};--r:${tilt.toFixed(1)}deg${anim && age > 30 ? `;animation-delay:-${age}ms` : ""}">${cardHtml(t.id, "", "", t.as)}<span>${t.pid === S.me ? "You" : esc(ctx.nameOf(t.pid))}</span></div>`; }).join("");
+  const empty = v.phase === "bid" ? `<b>Round ${v.round}</b>${v.round} card${v.round === 1 ? "" : "s"} each — bid the tricks you'll take` : v.turn === S.me ? `<b>Your lead</b>play any card` : `<b>${esc(ctx.nameOf(v.turn))}</b>leads the next trick`;
   return `<div id="table">${ctx.topBar(`<span class="rnd"><small>ROUND</small>${v.round}/${v.totalRounds}</span>${v.lead ? `<span class="leadsuit" style="--c:${SUIT_COL[v.lead]}">${E.SUIT_NAME[v.lead]} led</span>` : ""}`)}
-    <div class="scroll"><div class="chips">${chips}</div>
-    <div class="trick">${trick || `<span class="muted">${v.phase === "bid" ? `Round ${v.round}: ${v.round} card${v.round === 1 ? "" : "s"} each — bid how many tricks you'll take` : v.turn === S.me ? "You lead — play any card" : `${esc(ctx.nameOf(v.turn))} leads`}</span>`}</div></div>
+    <div class="scroll"><div class="deck n${n} ${m >= 5 ? "two" : ""}"><div class="chips crew">${crew}</div>
+    <div class="map">${MAP}<div class="trick ${v.trick.length > 4 ? "many" : ""}">${trick || `<p class="empty">${empty}</p>`}</div></div>
+    <div class="mine">${seatHtml(v.players[v.me], v, ctx, lead, "", true)}</div></div></div>
     ${dock(v, ctx)}</div>`;
 }
 function dock(v, ctx) {
@@ -93,12 +107,12 @@ function dock(v, ctx) {
     if (mine) { const sum = v.players.reduce((s, p) => s + (p.bid ?? 0), 0); status = `How many tricks will you take?${sum ? ` <span class="muted">${sum} bid so far of ${v.round}</span>` : ""}`; actions = `<div class="bids">${Array.from({ length: v.round + 1 }, (_, n) => `<button class="bidbtn" data-act="bid" data-n="${n}">${n}</button>`).join("")}</div>`; }
     else status = `${esc(ctx.nameOf(v.turn))} is bidding${v.myBid != null ? ` · you bid ${v.myBid}` : ""}`;
   } else if (v.phase === "play") status = mine ? (v.lead && v.legal.length < v.hand.length ? `Follow ${E.SUIT_NAME[v.lead]} if you can — specials always allowed` : "Your turn · play any card") : `${esc(ctx.nameOf(v.turn))} is playing`;
-  else if (v.phase === "trickDone") status = `${esc(ctx.nameOf(v.last?.winner))} ${v.last?.winner === ctx.S.me ? "take" : "takes"} the trick`;
+  else if (v.phase === "trickDone") status = `${v.last?.winner === ctx.S.me ? "You take" : `${esc(ctx.nameOf(v.last?.winner))} takes`} the trick`;
   else if (v.phase === "roundOver") status = "Round over · next round in a moment";
   else { const w = v.result.winners; status = w.includes(ctx.S.me) ? "You win!" : `${esc(w.map(ctx.plainName).join(" & "))} win${w.length === 1 ? "s" : ""}`; actions = `<button class="btn big" data-act="over">Results</button>`; }
-  const legal = new Set(v.legal);
-  const hand = v.hand.slice().sort((a, b) => a.localeCompare(b)).map(id => cardHtml(id, `${mine && v.phase === "play" ? (legal.has(id) ? "ok" : "no") : ""}`, `data-act="card" data-id="${id}" role="button"`)).join("");
-  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}<div class="hand">${hand || `<span class="muted">No cards</span>`}</div></div>`;
+  const legal = new Set(v.legal), cards = v.hand.slice().sort((a, b) => a.localeCompare(b));
+  const hand = cards.map(id => cardHtml(id, `${mine && v.phase === "play" ? (legal.has(id) ? "ok" : "no") : ""}`, `data-act="card" data-id="${id}" role="button"`)).join("");
+  return `<div class="dock ${mine ? "mine" : ""} ${v.phase}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}<div class="hand" style="--n:${cards.length}">${hand || `<span class="muted">No cards</span>`}</div></div>`;
 }
 function overlay(ctx) {
   if (ctx.ui.overlay !== "tigress") return "";

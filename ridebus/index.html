@@ -30,19 +30,60 @@
 .fx-banner.good{border-color:#5fd39a;box-shadow:0 0 50px rgba(95,211,154,.4),0 30px 80px rgba(0,0,0,.7)}
 .fx-banner.bad{border-color:#ff3d7f;box-shadow:0 0 50px rgba(255,61,127,.4),0 30px 80px rgba(0,0,0,.7)}
 .fx-banner .big{width:min(30vw,120px);--cw:100%}
-.stage{text-align:center;padding:10px 4px} .stage h2{margin:6px 0 0;font-size:clamp(22px,6vw,30px)}
-.chips{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.chip.rider{border-color:#ff3d7f;box-shadow:0 0 0 2px rgba(255,61,127,.45)}
-.minihand{display:flex;gap:2px;flex:none} .pcard.mini{--cw:13px} .pcard.mini svg{filter:none}
-.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;--cw:clamp(48px,14vw,68px)}
-.prow{display:flex;gap:6px;align-items:center;position:relative} .pv{position:absolute;left:-40px;font-weight:800;font-size:13px;color:var(--gold-2)}
-.pyr .pcard.now{box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(255,210,63,.6);border-radius:8px}
-.busbox{position:relative;border-radius:18px;overflow:hidden;margin:6px 0 10px;border:1px solid var(--line)}
-.busimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25}
+/* ---------- the party bus (redesign): everyone rides in a window of a neon bus (double-decker past 5), the round is played on a purple felt below */
+body{background:radial-gradient(520px 360px at 10% -6%,rgba(255,61,127,.22),transparent 70%),radial-gradient(520px 360px at 92% -4%,rgba(61,214,255,.16),transparent 70%),
+  radial-gradient(1000px 700px at 50% 50%,#24103e 0%,#120621 58%,#06020c 100%) fixed,var(--bg)}
+.scroll{display:flex;flex-direction:column;gap:12px;padding:4px 0 10px}
+.coach{position:relative;flex:none;margin:2px 0 10px;padding:10px 10px 12px;border-radius:22px 34px 14px 14px;
+  background:linear-gradient(180deg,#ffd23f 0 8px,#ff3d7f 8px 11px,#2a0f4a 11px),#2a0f4a;
+  box-shadow:0 0 0 2px #ff3d7f,0 0 22px rgba(255,61,127,.45),0 0 0 5px #120621,0 0 0 6px rgba(61,214,255,.6),0 18px 34px rgba(0,0,0,.6)}
+.coach::after{content:"";position:absolute;right:-7px;top:28%;width:8px;height:22px;border-radius:0 6px 6px 0;background:#ffe98f;box-shadow:0 0 14px 4px rgba(255,233,143,.7)}
+.coach .wh{position:absolute;bottom:-12px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#c7b8dc 0 22%,#1a0b2e 24% 56%,#0c0418 58%);box-shadow:0 0 0 2px #ff3d7f;z-index:-1}
+.coach .wh.l{left:16%} .coach .wh.r{right:16%}
+.coach .chips{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px 6px;padding-top:6px}
+.coach .chip{flex-direction:column;justify-content:flex-start;gap:1px;min-height:0;padding:6px 2px 5px;border-radius:12px 12px 6px 6px;text-align:center;
+  background:linear-gradient(180deg,rgba(150,220,255,.22),rgba(80,40,140,.25) 55%,rgba(20,8,40,.6));border:1px solid rgba(199,184,220,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.coach .chip .av{width:clamp(28px,8.4vw,38px);height:auto;aspect-ratio:1;font-size:clamp(13px,3.8vw,17px);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.coach .chip .nm{flex:none;width:100%;font-size:clamp(11px,3.2vw,13.5px);line-height:1.15;margin-top:2px}
+.coach .chip .sub{font-size:clamp(10px,2.9vw,12px);color:var(--gold-2)}
+.coach .chip .hn{position:absolute;top:4px;right:4px;min-width:16px;height:22px;padding:0 3px;border-radius:3px;display:grid;place-items:center;font:800 11px/1 var(--body);color:#1e0b33;background:#fffdf8;box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1px #d9d3c6}
+.coach .chip.me{border-color:rgba(255,210,63,.7)}
+.coach .chip.turn{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,233,143,.5),rgba(255,178,31,.25) 55%,rgba(40,16,8,.6));box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(255,210,63,.6)}
+.coach .chip.rider{border-color:#ff3d7f;box-shadow:0 0 0 2px #ff3d7f,0 0 18px rgba(255,61,127,.7)}
+.coach .chip .badge{top:-9px;right:auto;left:50%;transform:translateX(-50%)}
+.coach .chip .tmr{bottom:-9px;right:50%;transform:translateX(50%)}
+.coach .chip .crown{display:none}
+/* the felt the round is played on */
+.felt{flex:1 0 auto;position:relative;display:flex;flex-direction:column;justify-content:center;border-radius:22px;padding:12px 10px 14px;
+  background:radial-gradient(circle at 50% 30%,rgba(255,61,127,.16),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px),#2a0f4a;
+  box-shadow:inset 0 0 0 2px rgba(255,210,63,.45),inset 0 0 40px rgba(0,0,0,.55),0 14px 30px rgba(0,0,0,.5)}
+.felt .stage{text-align:center;padding:2px 4px}
+.felt .eyebrow{color:var(--gold)}
+.felt h2{margin:4px 0 0;font-size:clamp(24px,7vw,34px);letter-spacing:-.02em;text-shadow:0 0 18px rgba(255,61,127,.55)}
+.who{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 4px;font-weight:800;font-size:14px;color:var(--dim)} .who .av{width:24px;height:24px;font-size:12px}
+.slots,.road{display:flex;justify-content:center;gap:clamp(6px,2.4vw,14px);--cw:clamp(54px,17vw,86px);margin-top:6px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:5px} .slot small{font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap}
+.slot:nth-child(odd) .pcard{transform:rotate(-3deg)} .slot:nth-child(even) .pcard{transform:rotate(2.5deg)}
+.slot .blank{width:var(--cw);aspect-ratio:2/3;border-radius:8px;border:2px dashed rgba(199,184,220,.35);display:grid;place-items:center;font:800 26px/1 var(--display);color:rgba(199,184,220,.5)}
+.slot.now .blank{border:2px solid var(--gold);color:var(--gold-2);background:rgba(255,210,63,.1);box-shadow:0 0 22px rgba(255,210,63,.45)}
+.slot.now small{color:var(--gold-2)}
+.road .slot.done small{color:#5fd39a}
+.miss{margin-top:8px;font-weight:800;color:#ff8fb3}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;--cw:clamp(46px,13.5vw,74px)}
+.prow{display:flex;gap:6px;align-items:center;position:relative} .pv{position:absolute;left:-42px;font-weight:800;font-size:13px;color:var(--gold-2)}
+.pyr .pcard.now{box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(255,210,63,.6);border-radius:8px;z-index:1}
+.busbox{position:relative;margin:0;border:0;overflow:visible}
 .busbox .stage{position:relative}
-.steps{display:flex;gap:8px;justify-content:center;margin:8px 0} .steps .st{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:rgba(255,255,255,.08);border:1px solid var(--line)}
-.steps .st.done{background:#1f9a55;border-color:#5fd39a} .steps .st.now{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,210,63,.4)}
-.buscards{display:flex;gap:6px;justify-content:center;min-height:60px;--cw:clamp(52px,15vw,72px)}
+.dock{background:linear-gradient(180deg,rgba(40,16,70,.97),rgba(14,6,26,.98));border-color:rgba(255,61,127,.45);box-shadow:0 -10px 30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,210,63,.25)}
+.btn.opt[data-g="red"],.btn.opt[data-g="H"],.btn.opt[data-g="D"]{background:linear-gradient(180deg,#ff6a7f,#d4202a);color:#fff;box-shadow:0 4px 0 #7a0f1c}
+.btn.opt[data-g="black"],.btn.opt[data-g="S"],.btn.opt[data-g="C"]{background:linear-gradient(180deg,#3a3a46,#121218);color:#fff;box-shadow:0 4px 0 #000,inset 0 0 0 1px rgba(255,255,255,.2)}
+.targets .btn.small{min-height:44px;padding:8px 12px;font-size:15px;flex:1 1 auto}
+.hc{min-width:44px;--cw:50px}
+.coach.slim{padding:8px 8px 10px}
+.coach.slim .chip{padding:4px 1px 3px}.coach.slim .chip .av{width:24px;font-size:12px}.coach.slim .chip .sub{display:none}.coach.slim .chip .nm{font-size:11px}
+.coach.slim .chip .tmr{display:none}
+.coach.slim .chip .hn{top:2px;right:2px;height:17px;min-width:13px;font-size:10px}
+.pyr{--cw:clamp(38px,min(13.5vw,calc((100dvh - 400px) / 5)),74px)}
 .opts{display:flex;flex-wrap:wrap;gap:8px} .opts.sent{opacity:.4;pointer-events:none} .btn.opt{flex:1 1 40%;min-height:52px;font-size:16px}
 .hc{all:unset;cursor:pointer;--cw:56px;border-radius:9px} .hc.on{box-shadow:0 0 0 3px var(--gold)}
 .targets{display:flex;flex-wrap:wrap;gap:8px;width:100%}

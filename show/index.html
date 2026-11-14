@@ -148,6 +148,21 @@ input.tgt:disabled{opacity:.5}
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#24402f;color:#8fa596;box-shadow:0 3px 0 #10241b;border:1px solid rgba(255,255,255,.08)}
 @media (min-width:700px){.page:has(#link)>.hero{transform:rotate(-.9deg)}}
 @media (prefers-reduced-motion:reduce){ .hc{transition:none} .pcard.flip,.btn.show.armed,.tbar.tick,.hc.mt .pcard{animation:none} }
+/* ---------- table polish: the stock, pile and Joker sit on a real green baize with a wooden rail; players are brass-edged seat plaques */
+.table-mid:has(.felt){padding:16px 4px 20px}
+.felt{position:relative;width:min(calc(100% - 26px),560px);padding:22px 14px 40px;border-radius:999px/70%;
+  background:radial-gradient(ellipse at 50% 40%,#2c8a5c 0%,#1d6b45 45%,#0f4229 100%);
+  box-shadow:0 0 0 6px #4a2a12,0 0 0 8px #c99a45,0 0 0 11px #2a170a,0 22px 44px rgba(0,0,0,.7),inset 0 0 40px rgba(0,0,0,.55),inset 0 0 0 2px rgba(246,213,138,.18)}
+.felt::before{content:"";position:absolute;inset:10px 18px;border-radius:inherit;border:1px dashed rgba(246,213,138,.22);pointer-events:none}
+.felt .lbl{color:#d9ecd9;text-shadow:0 1px 2px #000}
+.stack .cnt{background:#0b2a1a;border-color:rgba(246,213,138,.4)}
+.jok{background:rgba(6,30,18,.55);border-color:rgba(246,213,138,.55)}
+.openpile .top{filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.chips{gap:10px}
+.chip{background:linear-gradient(180deg,rgba(20,52,36,.92),rgba(8,26,17,.95));border-color:rgba(227,176,75,.28);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(246,213,138,.15)}
+.chip.turn{border-color:var(--gold-2);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(227,176,75,.45),0 6px 14px rgba(0,0,0,.45)}
+.dock{background:linear-gradient(180deg,rgba(14,40,27,.97),rgba(5,16,10,.98));border-color:rgba(227,176,75,.35);box-shadow:0 -10px 30px rgba(0,0,0,.8),inset 0 1px 0 rgba(246,213,138,.2)}
+@media (min-width:980px){.chips{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.felt{--cw:104px}}
 </style>
 <script type="module">import { CSS } from "../drinks/cards.js"; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);</script>
 </head>

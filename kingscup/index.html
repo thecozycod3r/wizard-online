@@ -28,17 +28,59 @@
 .fx-banner .t{font-family:var(--display);font-weight:800;letter-spacing:-.02em}
 .fx-banner .big{width:min(30vw,120px);--cw:100%}
 .fx-banner.king{border-color:var(--gold);box-shadow:0 0 60px rgba(242,193,78,.45),0 30px 80px rgba(0,0,0,.75)}
-.table-c{position:relative;width:min(84vw,340px);aspect-ratio:1;margin:8px auto 4px}
+/* ---------- the pub table (redesign): a round oak table, the ring of cards fanned round the King's Cup, everyone on a beer mat round the edge (you at the bottom) */
+body{background:radial-gradient(480px 340px at 12% -4%,rgba(255,176,80,.2),transparent 70%),radial-gradient(480px 340px at 90% -4%,rgba(255,176,80,.15),transparent 70%),
+  radial-gradient(1000px 680px at 50% 48%,#1a2d22 0%,#08170f 58%,#030a07 100%) fixed,var(--bg)}
+.left{font-weight:700;font-size:13px}
+.scroll{display:flex;padding-bottom:0}
+.stage{position:relative;flex:1;min-height:max(290px,100%);width:100%;max-width:760px;margin:0 auto;container-type:size;--sw:clamp(66px,20cqw,96px);--mat:calc(var(--sw) * .64);
+  --ry:min(calc(50cqh - 40px),330px);--rx:min(calc(50cqw - var(--sw) / 2 - 2px),calc(var(--ry) + 10px));--R:max(80px,min(calc(var(--rx) - 10px),calc(var(--ry) - 26px),230px))}
+.stage.big{--sw:clamp(58px,17cqw,86px)}
+.table-c{position:absolute;left:50%;top:50%;width:calc(var(--R) * 2);aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 24% 70%,transparent 0 9%,rgba(255,214,150,.07) 9.4% 10.4%,transparent 11%),radial-gradient(circle at 78% 28%,transparent 0 7%,rgba(255,214,150,.06) 7.4% 8.2%,transparent 8.8%),
+    radial-gradient(circle at 50% 38%,rgba(255,196,110,.2),transparent 62%),repeating-radial-gradient(circle at 46% 44%,#3d2513 0 6px,#462b16 6px 11px,#36200f 11px 15px),#3a2312;
+  box-shadow:0 0 0 4px #1b1008,0 0 0 6px #c9a24a,0 0 0 8px #1b1008,0 26px 50px rgba(0,0,0,.75),inset 0 0 44px rgba(0,0,0,.65),inset 0 -12px 26px rgba(0,0,0,.35)}
+.table-c::after{content:"";position:absolute;inset:-50px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,90,.12),transparent);pointer-events:none;z-index:-1}
 .ring{position:absolute;inset:0}
-.ring .rc{position:absolute;width:6.5%;aspect-ratio:2/3;border-radius:3px;background:linear-gradient(135deg,#127a5c,#06261d);box-shadow:0 0 0 1px #fff inset,0 2px 4px rgba(0,0,0,.5)}
-.cup{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px rgba(242,193,78,.6),0 0 40px rgba(242,193,78,calc(.15 + var(--fill) * .5))}
+.ring .rc{position:absolute;width:7.4%;aspect-ratio:2/3;border-radius:2px;background:#0f4a3a url("../drinks/art/drink-back.webp?v=1") center/cover;box-shadow:0 0 0 1px rgba(255,255,255,.85) inset,0 2px 4px rgba(0,0,0,.6)}
+.cup{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #c9a24a,0 0 0 6px rgba(27,16,8,.9),0 10px 24px rgba(0,0,0,.6),0 0 40px rgba(242,193,78,calc(.15 + var(--fill) * .55))}
 .cup img{width:100%;height:100%;object-fit:cover;display:block}
 .cup .lvl{position:absolute;left:0;right:0;bottom:0;height:calc(var(--fill) * 100%);background:linear-gradient(180deg,rgba(255,200,80,.0),rgba(255,180,40,.45));transition:height .8s}
 .cup.pour{animation:pour .9s cubic-bezier(.3,1.4,.5,1)} @keyframes pour{40%{transform:translate(-50%,-50%) scale(1.15) rotate(-6deg)}}
-.drawn{position:absolute;left:50%;top:50%;--cw:clamp(64px,19vw,92px);transform:translate(12%,-38%) rotate(10deg);z-index:2}
-.rulecard{margin:6px auto 12px;max-width:520px;padding:10px 14px;border-radius:14px;background:rgba(242,193,78,.12);border:1px solid rgba(242,193,78,.4);text-align:center}
-.rulecard .rn{font-weight:800;font-size:20px;color:var(--gold-2)} .rulecard p{margin:4px 0 0;font-size:15px}
-.chip .val{font-size:18px}
+.kings{position:absolute;left:50%;top:73%;transform:translateX(-50%);display:flex;gap:3px;z-index:1}
+.kings i{font:800 clamp(10px,3cqw,13px)/1 var(--display);font-style:normal;width:clamp(16px,5cqw,22px);aspect-ratio:2/3;display:grid;place-items:center;border-radius:3px;color:rgba(242,193,78,.55);background:rgba(10,6,2,.55);box-shadow:inset 0 0 0 1px rgba(242,193,78,.45)}
+.kings i.on{color:#b3242c;background:linear-gradient(160deg,#fffaf0,#f1e5c8);box-shadow:0 0 10px rgba(242,193,78,.7),inset 0 0 0 1px #c9a24a}
+.drawn{position:absolute;left:50%;top:50%;--cw:clamp(56px,calc(var(--R) * .62),120px);transform:translate(-8%,-56%) rotate(9deg);z-index:2;filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
+/* seats: a beer mat with your initial, name plate under it */
+.chips{display:block;position:absolute;inset:0;pointer-events:none}
+.stage .chip{position:absolute;left:calc(50% + cos(var(--a)) * var(--rx));top:calc(50% + sin(var(--a)) * var(--ry));transform:translate(-50%,-50%);width:var(--sw);min-height:0;padding:0;gap:3px;
+  display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;border-radius:0;transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
+.mat{position:relative;width:var(--mat);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,transparent 0 60%,#b3242c 60.5% 64%,#f4e9cd 64.5% 72%,#c9a24a 72.5% 75%,#efe2c0 75.5%);box-shadow:0 6px 12px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.4) inset}
+.mat .av{width:58%;height:58%;font-size:calc(var(--mat) * .3);box-shadow:inset 0 -3px 6px rgba(0,0,0,.18)}
+.mat .val{position:absolute;top:-6px;right:-10px;font-size:15px;line-height:1;display:flex;gap:1px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.mat .drawn-n{position:absolute;bottom:-3px;left:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;display:grid;place-items:center;font:800 11px/1 var(--body);color:#231a05;background:var(--gold);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.stage .chip .nm{flex:none;width:100%;text-align:center;font-size:clamp(11.5px,3.4cqw,14px);line-height:1.15;padding:2px 5px;border-radius:8px;background:rgba(3,16,11,.8);border:1px solid rgba(242,193,78,.2);text-shadow:0 1px 2px #000}
+.stage .chip .nm .you{color:var(--gold-2);font-weight:700;font-size:.85em}
+.stage .chip .sub{font-size:clamp(10px,2.9cqw,11.5px);color:var(--gold-2)}
+.stage .chip.me .nm{border-color:rgba(242,193,78,.7);background:rgba(36,28,6,.88)}
+.stage .chip.turn{transform:translate(-50%,-50%) scale(1.1);z-index:3}
+.stage .chip.turn .mat{box-shadow:0 0 0 3px var(--gold-2),0 0 22px 4px rgba(242,193,78,.75),0 8px 14px rgba(0,0,0,.6)}
+.stage .chip.turn .nm{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#231a05;text-shadow:none;border-color:#fff3c8}
+.stage .chip.turn .nm .you,.stage .chip.turn .sub{color:#4a3410}
+.stage .chip.cupper .mat{box-shadow:0 0 0 3px #e5322d,0 0 24px 6px rgba(242,193,78,.8)}
+.stage .chip .badge{top:-8px;right:auto;left:50%;transform:translateX(-50%)}
+.stage .chip .tmr{bottom:-12px;right:50%;transform:translateX(50%)}
+@media (prefers-reduced-motion:reduce){.stage .chip{transition:none}.drawn .pcard.flip{animation:none}}
+/* dock: the rule of the card on a cream card, then what to do */
+.dock .rulecard{display:flex;align-items:center;gap:12px;margin:0;padding:9px 12px;border-radius:12px;text-align:left;color:#1d140a;background:linear-gradient(165deg,#fffaf0,#f1e5c8);
+  box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px rgba(201,162,74,.8),0 8px 18px rgba(0,0,0,.45);border:0}
+.rulecard .ri{flex:none;font:800 30px/1 var(--display);color:#b3242c;min-width:30px;text-align:center}
+.rulecard .rn{font-weight:800;font-size:19px;color:#1d140a;line-height:1.1} .rulecard p{margin:2px 0 0;font-size:14px;line-height:1.3;color:#4a3b25}
+.dock{background:linear-gradient(180deg,rgba(10,40,30,.97),rgba(3,18,12,.98));border-color:rgba(242,193,78,.35);box-shadow:0 -10px 30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,227,154,.2)}
+.targets .btn.small{min-height:44px;padding:8px 14px;font-size:15px;flex:1 1 auto}
+.stage .chip.me{width:calc(var(--sw) * 1.3)}
+@media (max-height:640px){.targets{gap:6px}.targets .btn.small{min-height:40px;padding:6px 10px;font-size:14px}.dock .rulecard{padding:6px 10px}.rulecard .rn{font-size:16px}.rulecard p{font-size:13px}.rulecard .ri{font-size:24px}}
 .targets{display:flex;flex-wrap:wrap;gap:8px}
 .cupwin{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px} .cupwin img{width:110px;border-radius:50%;box-shadow:0 0 0 3px var(--gold)} .cupwin h3{margin:0;font-size:22px;text-align:center}
 .fan .c .pcard,.fx-welcome .wl-fan .c .pcard{--cw:100%}

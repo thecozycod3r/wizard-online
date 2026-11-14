@@ -106,6 +106,85 @@ td.pos b{color:#7ee2a1} td.neg b{color:#ff8a7a}
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="rules"]{min-height:54px;padding-inline:18px}
 .page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-weight:700}
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:linear-gradient(180deg,#3b3220,#2a2416);color:rgba(243,239,226,.45);box-shadow:inset 0 0 0 1px rgba(232,178,74,.25)}
+
+/* ---------- the ship's table (redesign): a treasure map pinned to the deck planks, the crew round it, you at the bottom ---------- */
+body:has(#table){background:#1a0f07}
+body:has(#table)::before{filter:none;inset:0;background:
+  radial-gradient(ellipse 70% 55% at 50% 42%,rgba(255,196,110,.16),transparent 70%),
+  radial-gradient(ellipse 120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.72) 100%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 2px,transparent 2px 74px),
+  repeating-linear-gradient(90deg,rgba(255,220,170,.035) 0 1px,transparent 1px 9px,rgba(0,0,0,.05) 9px 13px,transparent 13px 23px),
+  linear-gradient(90deg,#4a2e17,#5a381c 18%,#4c2f18 36%,#573620 55%,#47301a 74%,#55361d 92%,#4a2e17)}
+#table .bar .rnd{text-shadow:0 2px 4px #000}
+.deck{position:relative;box-sizing:border-box;display:flex;flex-direction:column;min-height:100%;padding:6px 0 4px;gap:4px}
+/* crew seats: a doubloon with the initial, card backs fanned behind, a won/bid pennant, a name ribbon */
+.chips.crew{display:block;position:relative;height:96px;flex:none;margin:0 4px}
+.deck.n2 .chips.crew,.deck.n3 .chips.crew{height:92px}
+.deck.n4 .chips.crew,.deck.n5 .chips.crew{height:116px}
+.deck.two .chips.crew{height:182px}
+.seat.chip{position:absolute;left:var(--x);top:var(--y);transform:translateX(-50%);width:clamp(66px,20vw,96px);min-height:0;padding:0;gap:2px;display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;text-align:center}
+.seat .coin{position:relative;display:grid;place-items:center;width:46px;height:46px}
+.seat .av{position:relative;z-index:1;width:42px;height:42px;font-size:19px;color:#2a1a04;border:0;
+  box-shadow:0 0 0 3px #c99a3e,0 0 0 4.5px #5a3a12,0 5px 10px rgba(0,0,0,.6);background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 55%)!important}
+.seat .backs{position:absolute;left:50%;top:-4px;width:0;height:0}
+.seat .backs i{position:absolute;left:-12px;top:0;width:24px;height:34px;border-radius:3px;background:url("art/sk-back.webp?v=1") center/cover,#20140a;box-shadow:0 0 0 1px rgba(255,220,150,.45),0 2px 4px rgba(0,0,0,.6);
+  transform:translateX(calc(var(--k) * 11px)) rotate(calc(var(--k) * 16deg));transform-origin:50% 120%}
+.seat .flag{position:absolute;z-index:2;right:-16px;top:-6px;display:flex;align-items:baseline;gap:1px;padding:2px 6px 2px 5px;min-width:30px;justify-content:center;
+  background:#1d140c;color:#f8ebc9;border:1.5px solid #c99a3e;border-radius:4px 10px 10px 4px;font:800 15px/1 var(--num);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.seat .flag i{font-style:normal;margin-left:1px;font-size:11px;color:#d7c29a;font-weight:700}
+.seat .flag.hit{background:#1f6b3e;border-color:#7ee2a1} .seat .flag.over{background:#7a1f2a;border-color:#ff8a7a}
+.seat .nm{flex:none;width:100%;font:800 13px/1.15 var(--body);color:#2b1808;background:linear-gradient(180deg,#f6e6bd,#dcc08a);padding:3px 5px 3px;border-radius:3px;
+  box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 0 0 1px rgba(90,55,20,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .nm .sub{display:block;font-size:11px;font-weight:700;color:#6b4521}
+.seat .crown{top:-14px;left:50%;transform:translateX(-50%);z-index:3;width:24px;height:18px}
+.seat .badge{top:auto;bottom:-6px;right:-4px;z-index:3}
+.seat .tmr{bottom:auto;top:28px;right:auto;left:-10px;z-index:3}
+.seat.turn .av{box-shadow:0 0 0 3px #ffe9a8,0 0 0 5px #e8b24a,0 0 22px 6px rgba(255,200,90,.7)}
+.seat.turn .nm{background:linear-gradient(180deg,#ffe9a8,#e8b24a)}
+/* the map: where tricks are fought */
+.map{position:relative;flex:1;min-height:190px;margin:2px 10px;border-radius:6px 14px 8px 16px;transform:rotate(-.6deg);
+  background:radial-gradient(130% 100% at 30% 25%,#f8ebc9 0%,#efdcae 50%,#d9b977 100%);
+  box-shadow:inset 0 0 0 1px rgba(90,55,20,.35),inset 0 0 50px rgba(120,72,22,.55),0 18px 36px rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;color:#7a4e22}
+.map::before{content:"";position:absolute;inset:14px;border:1.5px dashed rgba(122,78,34,.35);border-radius:4px 10px 6px 12px;pointer-events:none}
+.map::after{content:"✕";position:absolute;right:16%;bottom:12%;font:400 30px/1 var(--display);color:rgba(142,31,23,.55);transform:rotate(8deg);pointer-events:none}
+.map .rose{position:absolute;left:12px;top:12px;width:52px;height:52px;color:rgba(122,78,34,.5);pointer-events:none}
+.trick{position:relative;z-index:1;min-height:0;flex-wrap:wrap;gap:6px 4px;padding:14px 8px;--cw:clamp(66px,20vw,104px)}
+.trick.many,.deck:not(.n2):not(.n3):not(.n4) .trick{--cw:clamp(54px,15.5vw,88px)}
+.deck.two .trick{--cw:clamp(54px,15.5vw,88px)}
+.trick .tp{transform:rotate(var(--r,0deg))}
+.trick .tp span{font:800 12px/1.2 var(--body);color:#2b1808;background:rgba(248,235,201,.85);padding:2px 7px;border-radius:3px;max-width:calc(var(--cw) + 14px);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.trick .tp .skc svg{filter:drop-shadow(0 6px 8px rgba(60,30,5,.55))}
+.trick .tp.won .skc{box-shadow:0 0 0 3px #fff3c8,0 0 0 6px #e8b24a,0 0 30px 6px rgba(255,200,90,.85);transform:scale(1.07);transition:transform .3s}
+.trick .tp.won span{background:#e8b24a;color:#2a1a04}
+.trick .empty{margin:0;text-align:center;font:600 15px/1.35 var(--body);color:#6b4521;max-width:250px}
+.trick .empty b{display:block;font:400 30px/1.05 var(--display);color:#3a2410;letter-spacing:.02em;margin-bottom:4px}
+/* you, at the bottom edge of the map */
+.deck .mine{display:flex;justify-content:center;margin-top:-18px;position:relative;z-index:2}
+.seat.me.chip{position:relative;left:auto;top:auto;transform:none;width:auto;flex-direction:row;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(20,12,6,.85);border:1.5px solid rgba(201,154,62,.7);box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.seat.me .nm{width:auto;background:none;box-shadow:none;color:#f8ebc9;padding:0;text-align:left;font-size:14px}
+.seat.me .nm .sub{color:#d7c29a}
+.seat.me .plaque{font:700 13px/1 var(--body);color:#f8ebc9;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
+.seat.me .plaque b{font-size:17px;color:#ffd98a}
+.seat.me .plaque.hit{background:#1f6b3e}.seat.me .plaque.hit b{color:#e9fff1} .seat.me .plaque.over{background:#7a1f2a}.seat.me .plaque.over b{color:#ffe3e6}
+.seat.me .crown{left:22px}
+.seat.me .tmr{top:auto;bottom:-9px;left:auto;right:14px}
+/* the dock: captain's chest lid */
+.dock{background:linear-gradient(180deg,rgba(58,36,20,.97),rgba(30,18,9,.98));border-color:rgba(201,154,62,.55);box-shadow:0 -12px 30px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,220,150,.18)}
+.dock.mine{border-color:#e8b24a;box-shadow:0 -12px 30px rgba(0,0,0,.65),0 -2px 18px rgba(232,178,74,.35),inset 0 2px 0 rgba(255,220,150,.25)}
+.dock .status{font-size:16px}
+.bids{gap:8px;justify-content:center}
+.bidbtn{min-width:48px;width:48px;height:48px;border-radius:50%;font-size:21px;color:#3a2408;
+  background:radial-gradient(circle at 36% 30%,#fff3c8,#e8c06a 45%,#a77a26 85%,#6a4d15);box-shadow:0 3px 0 #4a3410,0 6px 10px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,248,220,.5),inset 0 0 0 5px rgba(120,86,20,.3)}
+.bidbtn:active{transform:translateY(3px);box-shadow:0 0 0 #4a3410,0 2px 4px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,248,220,.5)}
+.hand{padding:18px 8px 6px}
+.hand .skc{margin-right:min(calc(var(--cw) * -.3),max(calc(42px - var(--cw)),calc((100% - var(--n,1) * var(--cw)) / max(1,var(--n,1) - 1))))}
+.dock:not(.mine) .hand .skc{filter:saturate(.85)}
+.bidrow span{min-width:58px} .bidrow b{font-size:26px}
+.hist .h{background:linear-gradient(90deg,#efdcae,#d9b977);color:#2b1808;box-shadow:inset 0 0 0 1px rgba(90,55,20,.35)}
+.hist .h b{color:#2b1808}
+@media (min-width:700px){.chips.crew{height:110px}.deck.two .chips.crew{height:190px}.seat .nm{font-size:14px}.map{margin:6px 40px}}
+@media (max-width:350px){.seat .nm{font-size:12px}.seat .flag{right:-12px}.trick{--cw:clamp(58px,19vw,104px)}.seat.me .plaque{padding:5px 8px}}
+@media (prefers-reduced-motion:reduce){.trick .tp.in{animation:none}.hand .skc{transition:none}}
 </style>
 </head>
 <body>

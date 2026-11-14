@@ -19,21 +19,27 @@ const T = startTable({
   onView: (v, prev) => { if (!prev || prev.flipped !== v.flipped || v.phase !== "match") pick.card = null; },
 });
 
+const SLOT = ["Red / black", "Higher / lower", "In / out", "Suit"];
 function game(ctx) {
-  const v = ctx.V(), { S } = ctx;
+  const v = ctx.V(), { S } = ctx, n = v.players.length;
+  // everyone rides in a window of the party bus (a double-decker past 5 players)
   const chips = v.players.map((p, i) => `<div class="chip ${v.waiting.includes(p.id) ? "turn" : ""} ${p.id === S.me ? "me" : ""} ${v.rider === p.id ? "rider" : ""}" data-pid="${p.id}">
-      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
-      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}<span class="sub">🍺 ${p.taken} taken · ${p.given} given</span></span>
-      <span class="minihand">${p.hand.map(c => cardHtml(c, "mini")).join("")}</span>${v.rider === p.id ? `<span class="badge">🚌</span>` : S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`).join("");
+      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>${p.hand.length ? `<span class="hn" title="${p.hand.length} cards">${p.hand.length}</span>` : ""}
+      <span class="nm">${p.id === S.me ? "You" : esc(p.name)}</span><span class="sub">🍺 ${p.taken}</span>
+      ${v.rider === p.id ? `<span class="badge">🚌</span>` : S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`).join("");
   let mid = "";
-  if (v.stage === "guess") mid = `<div class="stage"><div class="eyebrow">Round ${v.q + 1} of 4 · ${v.q + 1} drink${v.q ? "s" : ""}</div><h2>${E.QUESTIONS[v.q].q}</h2></div>`;
-  else if (v.stage === "pyramid") mid = `<div class="pyr">${[3, 2, 1, 0].map(r => { const start = [0, 4, 7, 9][r], cnt = E.PYRAMID[r];
+  if (v.stage === "guess") {
+    const g = v.players.find(p => p.id === v.turn) || v.players[0], gi = v.players.indexOf(g);
+    const slots = SLOT.map((l, k) => `<div class="slot ${k === v.q ? "now" : ""}">${g.hand[k] ? cardHtml(g.hand[k], k === g.hand.length - 1 ? "flip" : "") : `<div class="blank">${k === v.q ? "?" : ""}</div>`}<small>${l}</small></div>`).join("");
+    mid = `<div class="stage"><div class="eyebrow">Round ${v.q + 1} of 4 · ${v.q + 1} drink${v.q ? "s" : ""}</div><h2>${E.QUESTIONS[v.q].q}</h2>
+      <div class="who"><span class="av" style="background:${ctx.SEAT[gi]}">${esc(g.name[0]?.toUpperCase())}</span>${g.id === S.me ? "Your cards" : `${esc(g.name)}'s cards`}</div><div class="slots">${slots}</div></div>`;
+  } else if (v.stage === "pyramid") mid = `<div class="pyr">${[3, 2, 1, 0].map(r => { const start = [0, 4, 7, 9][r], cnt = E.PYRAMID[r];
       return `<div class="prow"><span class="pv">${r + 1}🍺</span>${Array.from({ length: cnt }, (_, k) => { const i = start + k, c = v.pyramid[i]; return cardHtml(c, `${i === v.flipped - 1 ? "flip now" : ""}`, `data-i="${i}"`); }).join("")}</div>`; }).join("")}</div>`;
-  else if (v.stage === "bus" || v.stage === "done") mid = `<div class="busbox"><img src="../drinks/art/bus-hero@2x.webp?v=1" alt="" class="busimg"><div class="stage"><div class="eyebrow">${esc(ctx.nameOf(v.rider))} ${v.rider === S.me ? "are" : "is"} on the bus · ${v.bus.tries} miss${v.bus.tries === 1 ? "" : "es"}</div>
-      <div class="steps">${[0, 1, 2, 3].map(i => `<span class="st ${i < v.bus.step ? "done" : i === v.bus.step ? "now" : ""}">${i + 1}</span>`).join("")}</div>
-      <div class="buscards">${v.bus.cards.map(c => cardHtml(c, "flip")).join("") || (v.bus.old.length ? `<span class="muted">Missed — back to the start</span>` : "")}</div>${v.phase === "bus" ? `<h2>${E.QUESTIONS[v.bus.step].q}</h2>` : ""}</div></div>`;
+  else if (v.stage === "bus" || v.stage === "done") mid = `<div class="busbox"><div class="stage"><div class="eyebrow">${esc(ctx.nameOf(v.rider))} ${v.rider === S.me ? "are" : "is"} on the bus · ${v.bus.tries} miss${v.bus.tries === 1 ? "" : "es"}</div>
+      <div class="road">${[0, 1, 2, 3].map(i => `<div class="slot ${i === v.bus.step && v.phase === "bus" ? "now" : ""} ${i < v.bus.step ? "done" : ""}">${v.bus.cards[i] ? cardHtml(v.bus.cards[i], "flip") : `<div class="blank">${i === v.bus.step && v.phase === "bus" ? "?" : i + 1}</div>`}<small>${SLOT[i]}</small></div>`).join("")}</div>
+      ${!v.bus.cards.length && v.bus.old.length ? `<div class="miss">Missed — back to the start</div>` : ""}${v.phase === "bus" ? `<h2>${E.QUESTIONS[v.bus.step].q}</h2>` : `<h2>Off the bus! 🎉</h2>`}</div></div>`;
   return `<div id="table">${ctx.topBar(`<span class="rnd"><small>STAGE</small>${{ guess: "Guesses", pyramid: "Pyramid", bus: "The bus", done: "Done" }[v.stage]}</span>`)}
-    <div class="scroll">${mid}<div class="chips">${chips}</div></div>${dock(v, ctx)}</div>`;
+    <div class="scroll"><div class="coach ${v.stage === "pyramid" ? "slim" : ""} ${n > 5 ? "dd" : ""}"><div class="chips" style="--cols:${n > 5 && (v.stage !== "pyramid" || n > 6) ? Math.ceil(n / 2) : n}">${chips}</div><i class="wh l"></i><i class="wh r"></i></div><div class="felt">${mid}</div></div>${dock(v, ctx)}</div>`;
 }
 function dock(v, ctx) {
   const me = v.players[v.me], mine = ctx.myTurn(), timer = mine ? ` <span class="tmr big" data-tmr="${ctx.S.me}"></span>` : "";
@@ -57,7 +63,7 @@ function dock(v, ctx) {
     else status = `${esc(ctx.nameOf(v.rider))} is riding the bus — step ${v.bus.step + 1} of 4`;
   } else { status = `${esc(ctx.nameOf(v.result.rider))} got off the bus`; actions = `<button class="btn big" data-act="over">Results</button>`; }
   const hand = me.hand.length ? `<div class="hand">${me.hand.map(c => cardHtml(c)).join("")}</div>` : "";
-  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}${v.stage !== "bus" && v.stage !== "done" ? hand : ""}</div>`;
+  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}${v.stage !== "bus" && v.stage !== "done" && !(mine && v.phase === "match") ? hand : ""}</div>`;
 }
 function overlay() { return ""; }
 function onAct(a, el, ctx) {

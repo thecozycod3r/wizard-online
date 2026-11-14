@@ -21,39 +21,43 @@ const T = startTable({
 });
 
 function game(ctx) {
-  const v = ctx.V(), { S } = ctx;
-  // the cards still in the ring, laid around a circle (gaps where cards were drawn), each turned along the circle
+  const v = ctx.V(), { S } = ctx, n = v.players.length;
+  // the cards still in the ring, fanned round the cup (gaps where cards were drawn), each turned along the circle
   const ringHtml = Array.from({ length: v.left }, (_, i) => {
-    const t = (i / 52) * Math.PI * 2 - Math.PI / 2, x = 50 + 43 * Math.cos(t), y = 50 + 43 * Math.sin(t);
-    return `<span class="rc" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${(t * 180 / Math.PI + 90).toFixed(1)}deg)"></span>`;
+    const t = (i / 52) * Math.PI * 2 - Math.PI / 2, x = 50 + 40 * Math.cos(t), y = 50 + 40 * Math.sin(t);
+    return `<span class="rc" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${(t * 180 / Math.PI + 90 + ((i * 7) % 5 - 2) * 2).toFixed(1)}deg)"></span>`;
   }).join("");
+  // everyone sits round the pub table on a beer mat, you at the bottom, turns go clockwise
+  const mi = Math.max(0, v.players.findIndex(p => p.id === S.me));
   const chips = v.players.map((p, i) => {
     const roles = Object.entries(v.roles).filter(([, who]) => who === p.id).map(([r]) => `<span title="${r === "thumb" ? "Thumb Master" : "Question Master"}">${ROLE_ICON[r]}</span>`).join("");
     const mate = p.mate ? `🤝 ${esc(v.players.find(x => x.id === p.mate)?.name || "")}` : "";
-    return `<div class="chip ${v.turn === p.id && v.phase !== "gameOver" ? "turn" : ""} ${p.id === S.me ? "me" : ""}" data-pid="${p.id}">
-      <span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
-      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}<span class="sub">${mate || `${p.cards} card${p.cards === 1 ? "" : "s"}`}</span></span>
-      <span class="val">${roles}</span>${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
+    const ang = 90 + ((i - mi + n) % n) * 360 / n, turn = v.turn === p.id && v.phase !== "gameOver", cup = v.result?.cup === p.id;
+    return `<div class="chip seat ${turn ? "turn" : ""} ${p.id === S.me ? "me" : ""} ${cup ? "cupper" : ""}" data-pid="${p.id}" style="--a:${ang}deg">
+      <span class="mat"><span class="av" style="background:${ctx.SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>${roles ? `<span class="val">${roles}</span>` : ""}${p.cards ? `<span class="drawn-n" title="Cards drawn">${p.cards}</span>` : ""}</span>
+      <span class="nm">${esc(p.name)}${p.id === S.me ? " <span class='you'>(you)</span>" : ""}${mate ? `<span class="sub">${mate}</span>` : ""}</span>
+      ${S.bots?.includes(p.id) ? `<span class="badge bot">BOT</span>` : ""}<span class="tmr" data-tmr="${p.id}"></span></div>`;
   }).join("");
   const center = v.card ? `<div class="drawn">${cardHtml(v.card, "flip")}</div>` : "";
-  return `<div id="table">${ctx.topBar(`<span class="rnd"><small>KINGS</small>${v.kings}/4</span><span class="muted" style="font-weight:700;font-size:13px">${v.left} cards left</span>`)}
-    <div class="scroll"><div class="table-c"><div class="ring">${ringHtml}</div>
-      <div class="cup" style="--fill:${v.kings / 4}"><img src="../drinks/art/kings-cup@2x.webp?v=1" alt="The King's Cup"><span class="lvl"></span></div>${center}</div>
-      ${v.rule ? `<div class="rulecard"><div class="rn">${RANK_TXT(rankOf(v.card))} · ${esc(v.rule.name)}</div><p>${esc(v.rule.text)}</p></div>` : ""}
-      <div class="chips">${chips}</div></div>
+  const kings = `<div class="kings" aria-label="${v.kings} of 4 Kings drawn">${[0, 1, 2, 3].map(k => `<i class="${k < v.kings ? "on" : ""}">K</i>`).join("")}</div>`;
+  return `<div id="table">${ctx.topBar(`<span class="rnd"><small>KINGS</small>${v.kings}/4</span><span class="muted left">${v.left} cards left</span>`)}
+    <div class="scroll"><div class="stage ${n > 8 ? "big" : ""}"><div class="table-c"><div class="ring">${ringHtml}</div>
+      <div class="cup" style="--fill:${v.kings / 4}"><img src="../drinks/art/kings-cup@2x.webp?v=1" alt="The King's Cup"><span class="lvl"></span></div>${kings}${center}</div>
+      <div class="chips">${chips}</div></div></div>
     ${dock(v, ctx)}</div>`;
 }
 function dock(v, ctx) {
   const mine = ctx.myTurn(), timer = mine ? ` <span class="tmr big" data-tmr="${ctx.S.me}"></span>` : "";
   let status = "", actions = "";
-  if (v.phase === "draw") { status = mine ? "Your turn — draw a card from the ring" : `${esc(ctx.nameOf(v.turn))} is drawing`; if (mine) actions = `<button class="btn big" data-act="draw">Draw a card</button>`; }
+  if (v.phase === "draw") { status = mine ? "Your turn — draw a card from the ring" : `${esc(ctx.nameOf(v.turn))} is drawing…`; if (mine) actions = `<button class="btn big" data-act="draw">Draw a card</button>`; }
   else if (v.phase === "show") {
     if (mine) {
       if (v.rule.target) { status = v.rule.target === "mate" ? "Pick your mate" : "Pick who drinks"; actions = `<div class="targets">${v.players.filter(p => p.id !== ctx.S.me).map(p => `<button class="btn ghost small" data-act="done" data-target="${p.id}">${esc(p.name)}</button>`).join("")}</div>`; }
-      else { status = `${esc(v.rule.name)} — do it, then pass it on`; actions = `<button class="btn big" data-act="done">Next player →</button>`; }
-    } else status = `${esc(ctx.nameOf(v.turn))} drew ${esc(cardName(v.card))} · ${esc(v.rule.name)}`;
+      else { status = "Do it, then pass it on"; actions = `<button class="btn big" data-act="done">Next player →</button>`; }
+    } else status = `${esc(ctx.nameOf(v.turn))} drew ${esc(cardName(v.card))}`;
   } else { status = v.result.cup ? `${esc(ctx.nameOf(v.result.cup))} ${v.result.cup === ctx.S.me ? "drink" : "drinks"} the King's Cup!` : "The deck's empty — game over"; actions = `<button class="btn big" data-act="over">Results</button>`; }
-  return `<div class="dock ${mine ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
+  const rule = v.rule && v.phase === "show" ? `<div class="rulecard"><span class="ri">${RANK_TXT(rankOf(v.card))}</span><div><div class="rn">${esc(v.rule.name)}</div><p>${esc(v.rule.text)}</p></div></div>` : "";
+  return `<div class="dock ${mine ? "mine" : ""}">${rule}<div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
 }
 function onAct(a, el, ctx) {
   if (a === "draw") { el.disabled = true; ctx.room.act({ type: "draw" }); return true; }
