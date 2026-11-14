@@ -59,7 +59,7 @@ export const RULES = {
       <li>Highest prestige wins (cards + nobles).</li>
       <li>Tie: the player who built <b>fewer</b> cards wins. Still tied: you share the win.</li></ul>`,
   full: `
-    <h3>Components</h3><p>Ore tokens: ${ORE_LIST}. 90 development cards in three levels (40 level-1, 30 level-2, 20 level-3) and 10 nobles. With 5–6 players two full sets are shuffled together.</p>
+    <h3>Components</h3><p>Ore tokens: ${ORE_LIST}. 90 development cards in three levels (40 level-1, 30 level-2, 20 level-3) and 10 nobles. The same single set is used at every table size.</p>
     <h3>Setup</h3><p>Shuffle each level into its own deck. Lay out the face-up cards for each level, reveal the nobles, and sort the tokens into the bank:</p>
     <!--SETUP-->
     <p>The first player is chosen at random; play goes around the table in seat order.</p>

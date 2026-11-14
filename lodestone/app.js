@@ -316,7 +316,7 @@ function viewGame() {
       <button class="btn ghost small" data-act="leave-ask" aria-label="Leave the game"><span aria-hidden="true">🚪</span><span class="lvt">Leave</span></button><button class="btn ghost small" data-act="scores">Scores</button>${rulesBtn("small")}</div>
     <div class="opps">${opps}</div>
     <div class="scroll"><div class="velvet main">
-      <div class="nobles" aria-label="Nobles, 3 points each">${nobles || `<span class="muted">All nobles have been claimed.</span>`}</div>
+      <div class="nobles${v.nobles.length >= 6 ? " many" : ""}" aria-label="Nobles, 3 points each">${nobles || `<span class="muted">All nobles have been claimed.</span>`}</div>
       <div class="market">${rows}</div></div></div>
     ${mine}</div>`;
 }
@@ -447,7 +447,7 @@ function sizeCards() {
   const w = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const desk = innerWidth >= 860 || (innerWidth > innerHeight && innerHeight <= 540);
   const longest = Math.max(...Object.values(V()?.settings.display || { 1: 4 })) + 1, gap = desk ? 8 : 6;
-  let cw = Math.min(desk ? 124 : 100, (w - (longest - 1) * gap) / longest);
+  let cw = Math.min(desk ? 124 : 100, (w - (longest - 1) * gap - 6) / longest); // 6 = row padding + deck margin
   root.setProperty("--cw", cw + "px");
   const over = main.offsetHeight - scr.clientHeight;
   if (over > 0) {
