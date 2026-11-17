@@ -18,7 +18,7 @@ export function startTable(cfg) {
   const E = cfg.engine, $app = document.getElementById("app");
   const ui = { overlay: null, tab: "basics", shown: null };
   let fxHold = 0;
-  const room = createRoom({ letter: cfg.letter,
+  const room = createRoom({ letter: cfg.letter, hostOnly: cfg.hostOnly || [],
     prefix: cfg.prefix, engine: E, minPlayers: cfg.min, maxPlayers: cfg.max, defaults: { timer: 30, ...(cfg.defaults || {}) },
     timers: G => (E.pause ? E.pause(G) : null), onUpdate: prev => onUpdate(prev), toast: m => toast(esc(m)),
   });

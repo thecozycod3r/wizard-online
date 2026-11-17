@@ -1,6 +1,8 @@
 // Every Table Night game: folder, room-code letter, player range, rough length and type tags.
 // Used by the home page (filters, "Join a game" by code) and by "Play again, same group".
 export const GAMES = [
+  { path: "kittens", letter: "E", name: "Exploding Kittens", min: 2, max: 10, mins: 20, tags: ["cards", "party", "luck", "quick"] },
+  { path: "azul", letter: "Z", name: "Azul", min: 2, max: 4, mins: 40, tags: ["strategy"] },
   { path: "cah", letter: "J", name: "Cards Against Humanity", min: 4, max: 12, mins: 30, tags: ["cards", "party", "words"] },
   { path: "powergrid", letter: "P", name: "Power Grid", min: 2, max: 6, mins: 120, tags: ["strategy"] },
   { path: "wizard", letter: "W", name: "Wizard", min: 3, max: 8, mins: 45, tags: ["cards", "tricks"] },

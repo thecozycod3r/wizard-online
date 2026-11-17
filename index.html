@@ -89,6 +89,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--brand);overflow-x:h
 .art{position:relative;height:262px}
 .art img{position:absolute;bottom:16px;left:50%;width:118px;aspect-ratio:5/7;object-fit:cover;border-radius:10px;box-shadow:0 16px 34px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.14);
   transform-origin:50% 130%;transform:translateX(-50%) rotate(var(--r,0deg));transition:transform .6s var(--spring)}
+.art img.sq{width:132px;aspect-ratio:1;border-radius:18px} .launch .cards img.sq{width:min(40vw,210px);aspect-ratio:1;border-radius:24px}
 .art img.cut{box-shadow:none;border-radius:0;object-fit:contain;filter:drop-shadow(0 14px 24px rgba(0,0,0,.65))}
 .art img:nth-child(1){--r:-12deg} .art img:nth-child(2){--r:0deg;bottom:28px;z-index:1} .art img:nth-child(3){--r:12deg}
 .game:hover .art img:nth-child(1){transform:translateX(-50%) rotate(-24deg) translateY(-6px)}
@@ -204,6 +205,26 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
     <div class="chipsrow" id="tagchips"></div>
   </div>
   <main class="shelf">
+    <a class="game" href="kittens/" style="--i:0;--accent:#ffd88d;--c:linear-gradient(150deg,#9b392e,#351b23 70%)">
+      <img class="bgart" src="kittens/art/kittens-hero@2x.webp?v=1" alt="">
+      <span class="players" aria-label="2–10 players">👥 2–10</span>
+      <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
+      <div class="art"><img class="sq" src="kittens/art/kittens-icon@2x.webp?v=1" alt=""></div>
+      <div class="body"><div class="name">Exploding Kittens <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
+        <p class="desc">Defuse kittens, dodge attacks and Nope your friends. Choose your edition and mix expansion packs for a chaotic game night.</p>
+        <div class="meta"><span>2–10 players</span><span>~20 min</span><span>Cards · Party</span></div>
+      </div>
+    </a>
+    <a class="game" href="azul/" style="--i:0;--accent:#ecc365;--c:linear-gradient(150deg,#2d6582,#112c46 70%)">
+      <img class="bgart" src="azul/art/azul-hero@2x.webp?v=1" alt="">
+      <span class="players" aria-label="2–4 players">👥 2–4</span>
+      <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
+      <div class="art"><img class="sq" src="azul/art/azul-icon@2x.webp?v=1" alt=""></div>
+      <div class="body"><div class="name">Azul <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
+        <p class="desc">Draft beautiful tiles, fill your pattern lines and build a magnificent mosaic. The classic tile-laying board game, with friends.</p>
+        <div class="meta"><span>2–4 players</span><span>~40 min</span><span>Strategy</span></div>
+      </div>
+    </a>
     <a class="game" href="cah/" style="--i:0;--accent:#c9f269;--c:linear-gradient(150deg,#2a2a2a,#0b0b0b 70%)">
       <img class="bgart" src="cah/art/cah-hero@2x.webp?v=1" alt="">
       <span class="players" aria-label="4–12 players">👥 4–12</span>
@@ -571,7 +592,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
     const bg = g.querySelector(".bgart");
     L.innerHTML = `${bg ? `<img class="bgart" src="${bg.src}" alt="">` : ""}<div class="burst"></div>
       <div class="stage"><div class="cards">${[...g.querySelectorAll(".art img")].map(i => `<img class="${i.className}" src="${i.src}" alt="">`).join("")}</div>
-      <h3>${g.querySelector(".name").textContent}</h3><p><span class="ring"></span>Opening the table…</p></div>`;
+      <h3>${g.querySelector(".name").firstChild.textContent.trim()}</h3><p><span class="ring"></span>Opening the table…</p></div>`;
     document.body.appendChild(L);
     document.body.classList.add("leaving");
     requestAnimationFrame(() => requestAnimationFrame(() => { L.style.inset = "0"; L.style.borderRadius = "0"; L.classList.add("go"); }));
