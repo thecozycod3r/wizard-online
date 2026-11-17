@@ -2,7 +2,7 @@ import * as E from './engine.js';
 import {startTable,esc} from '../shared/kit.js';
 import {RULES} from './rules.js';
 // flip to true once art/az-*.webp exist (Codex paintings for tiles, factory plates, boards)
-const AZ_PAINTED=false;document.body.classList.toggle('azart',AZ_PAINTED);
+const AZ_PAINTED=true;document.body.classList.toggle('azart',AZ_PAINTED);
 const symbols=['✦','✿','◆','✳','❖'];
 const tile=(color,cls='')=>`<span class="tile t${color} ${cls}" title="${color===-1?'First player':E.COLORS[color]}">${color===-1?'1':symbols[color]}</span>`;
 // glazed tile for the welcome fan: colour, white star motif, soft glaze highlight

@@ -71,3 +71,10 @@ body{font-family:var(--body)}
 .az-take{display:flex;gap:4px}.az-take .tile{width:34px;height:34px;animation:fxtile .45s cubic-bezier(.2,1.5,.4,1) both}
 .az-take .tile:nth-child(2){animation-delay:.06s}.az-take .tile:nth-child(3){animation-delay:.12s}.az-take .tile:nth-child(4){animation-delay:.18s}.az-take .tile:nth-child(5){animation-delay:.24s}
 @keyframes fxtile{from{transform:translateY(-30px) rotate(-20deg);opacity:0}}
+.azart .player-board{padding:clamp(22px,6.5vw,34px) clamp(20px,6vw,32px)}
+.azart .tile.empty{opacity:.32;filter:saturate(.7)}
+.azart .player-board{background-size:100% 100%;padding:36px 30px 30px}
+.azart .opponent-boards .player-board{padding:30px 26px 26px}
+.azart .player-board,.azart .opponent-boards .player-board{background-size:260% auto;background-position:center;padding:18px 16px;border:5px solid #2476b6;outline:2px solid #f3e7c9;outline-offset:-9px}
+.azart .wall-row{background-color:#f3e7c9;background-blend-mode:soft-light}
+.azart .wall-row .tile.empty{opacity:.42;filter:saturate(.85)}

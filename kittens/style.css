@@ -125,7 +125,8 @@ body{font-family:var(--body)}
 .kit-hand{gap:7px}
 .hand-heading h2{margin:0}
 .hand-controls{margin-top:2px}
-.draw-btn{min-height:50px;font-size:17px;padding-inline:20px;animation:minepulse 1.6s ease-in-out infinite}
+.draw-btn{min-height:50px;font-size:17px;padding-inline:20px;animation:drawglow 1.6s ease-in-out infinite}
+@keyframes drawglow{50%{box-shadow:0 3px 0 #943e25,0 0 0 4px #ef795066,0 0 22px #ef795088}}
 @media (min-width:700px){.kit-hand .kit-card{width:118px}.kit-hand .kit-card .card-title{font-size:16px}}
 .kit-card .card-art.drawn,.kit-card .card-art.back{display:flex;align-items:center;justify-content:center;background-color:#00000026}
 .kit-card .card-art .cat-art{width:80%;height:auto;margin:0}
