@@ -62,14 +62,12 @@ with sync_playwright() as pw:
     for _ in range(12):
         bots(guests, lambda: False, 1.5); step_with_playfor()
     guests[0].screenshot(path=SH + "after-takeover.png")
-    phone = cr.new_context(**pw.devices["iPhone 13"]).new_page(); phone.on("pageerror", lambda e: errs.append(("phone", str(e))))
+    _pc = cr.new_context(**pw.devices["iPhone 13"]); _pc.add_init_script("localStorage.setItem('tn-test-uid', '" + laptop.evaluate("() => localStorage.getItem('tn-test-uid')") + "')"); phone = _pc.new_page(); phone.on("pageerror", lambda e: errs.append(("phone", str(e))))  # phone = same Google account as the laptop
     phone.goto(link); phone.fill("#nm", "Dhruv"); phone.evaluate("document.fonts.ready.then(() => 0)"); phone.click("text=Join game")
-    phone.wait_for_selector("text=Which player are you?", timeout=20000); phone.screenshot(path=SH + "claim.png")
-    phone.locator('li:has-text("Dhruv") [data-act="claim"]').click()
     phone.wait_for_selector(".bar", timeout=20000)
     print("phone took Dhruv's seat:", phone.evaluate("() => window.__inc.S.view.players[window.__inc.S.view.me].name"))
     lctx.set_offline(False)
-    back = wait(lambda: laptop.evaluate("() => !window.__inc.room.isHost && window.__inc.S.mode === 'claim'"), 40)
+    back = wait(lambda: laptop.evaluate("() => !window.__inc.room.isHost && window.__inc.S.mode === 'game'"), 40)
     hosts = sum(p.evaluate("() => window.__inc.room.isHost") for p in guests + [phone, laptop])
     print("laptop stepped aside:", back, "| devices running the table:", hosts)
     players = [phone] + guests

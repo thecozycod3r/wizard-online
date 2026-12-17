@@ -87,7 +87,8 @@ with sync_playwright() as pw:
     if GAME == "show":
         check("returning player watches", wait(lambda: gone.evaluate(f"() => {R}.S.mode === 'game' && {R}.S.view.players[{R}.S.view.me].status === 'removed'"), 40))
     else:
-        check("returning player can take the seat back", wait(lambda: gone.evaluate(f"() => {R}.S.mode") == "claim" and "removed you" in gone.inner_text("body"), 40))
+        # the seat belongs to his Google account: coming back takes it straight back from the bot
+        check("returning player gets his seat back", wait(lambda: gone.evaluate(f"() => {R}.S.mode") == "game" and gone.evaluate(f"() => {R}.S.me") == pid and pid not in a.evaluate(f"() => {R}.S.bots"), 40))
     check("no page errors", not errs, errs[:2] or "")
     br.close()
 print(f"{GAME}: {'ALL PASS' if not fails else 'FAILED ' + str(fails)}", flush=True)

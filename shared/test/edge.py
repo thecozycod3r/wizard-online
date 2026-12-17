@@ -119,7 +119,7 @@ with sync_playwright() as pw:
 
     # 10. the host reloads mid-game → game carries on, one runner
     host.reload()
-    check("host reload: still exactly one device runs the table", wait(lambda: sum(p.evaluate(f"() => {J}.room.isHost ? 1 : 0") for p in [host] + [p for _, p in joiners]) == 1 and host.evaluate(f"() => {J}.S.mode") == "game", 30))
+    check("host reload: still exactly one device runs the table", wait(lambda: sum(p.evaluate(f"() => {J}.room.isHost ? 1 : 0") for p in [host, ap2] + [p for _, p in joiners]) == 1 and host.evaluate(f"() => {J}.S.mode") == "game", 30))
 
     # 11. play on to the end with bots; everyone agrees
     pages = [host] + [p for _, p in joiners]
@@ -138,7 +138,7 @@ with sync_playwright() as pw:
 
     # 12. play again returns everyone to the lobby with the same seats
     # whoever runs the table now (a reload can hand it to another phone) is the one who sees Play again
-    runner = next((p for p in pages if p.evaluate(f"() => {J}.room.isHost")), host)
+    runner = next((p for p in pages + [ap2] if p.evaluate(f"() => {J}.room.isHost")), host)   # (incl. the second tab of the same seat)
     runner.evaluate(f"() => {J}.room.backToLobby()")
     check("'Play again' brings everyone back to the lobby", wait(lambda: all(p.evaluate(f"() => {J}.S.mode") == "lobby" for p in pages), 20))
 

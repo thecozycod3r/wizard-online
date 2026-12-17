@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08091a">
 <title>Table Night</title>
-<meta name="description" content="Table Night: free card games to play with friends in the browser. Start a table, send the link, play. No accounts.">
+<meta name="description" content="Table Night: free card games to play with friends in the browser. Start a table, send the link, play. Sign in once with Google.">
 <meta property="og:title" content="Table Night">
 <meta property="og:description" content="Free card games with friends: start a table, share the link, play.">
 <meta property="og:image" content="wizard/og.jpg">
@@ -175,14 +175,14 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
 /* no visible scrollbars anywhere (scrolling still works) */ *{scrollbar-width:none} *::-webkit-scrollbar{display:none;width:0;height:0}
 .showall{all:unset;cursor:pointer;color:var(--gold);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 </style>
-</head>
+<link rel="stylesheet" href="shared/glass.css?v=1"><script type="module" src="shared/glass.js?v=1"></script></head>
 <body>
 <div class="aura"></div><div class="grain"></div><div class="sparks" id="sparks"></div>
 <div class="wrap">
   <header class="hero">
     <div>
       <h1 class="mark" id="mark" aria-label="Table Night">Table Night</h1>
-      <p class="tag">Card and board games to play with friends, right in the browser. Free, no accounts, works on any phone.</p>
+      <p class="tag">Card and board games to play with friends, right in the browser. Free, one-tap Google sign-in, works on any phone.</p>
       <ul class="steps"><li style="--i:0"><b>1</b>Start a table</li><li style="--i:1"><b>2</b>Send the link</li><li style="--i:2"><b>3</b>Friends type a name and play</li></ul>
       <form class="joinbox" id="joinbox" autocomplete="off"><label for="jc">Got a room code?</label>
         <div class="jrow"><input id="jc" maxlength="40" placeholder="e.g. IKQ7" autocapitalize="characters" spellcheck="false"><button type="submit">Join a game</button></div>
@@ -223,6 +223,29 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
       <div class="body"><div class="name">Azul <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
         <p class="desc">Draft beautiful tiles, fill your pattern lines and build a magnificent mosaic. The classic tile-laying board game, with friends.</p>
         <div class="meta"><span>2–4 players</span><span>~40 min</span><span>Strategy</span></div>
+      </div>
+    </a>
+    <a class="game" href="mafia/" style="--i:0;--accent:#ff8d74;--c:linear-gradient(150deg,#1b2644,#0a1022 70%)">
+      <img class="bgart" src="mafia/art/maf-hero@2x.webp?v=1" alt="">
+      <span class="players" aria-label="5–20 players">👥 5–20</span>
+      <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
+      <div class="art">
+        <img src="mafia/art/maf-police@2x.webp?v=1" alt="">
+        <img src="mafia/art/maf-mafia@2x.webp?v=1" alt="">
+        <img src="mafia/art/maf-doctor@2x.webp?v=1" alt="">
+      </div>
+      <div class="body"><div class="name">Mafia <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
+        <p class="desc">Kill by night, lie by day. Doctor, Police and a Sniper with one bullet try to save the town. No narrator: your phones run the night.</p>
+        <div class="meta"><span>5–20 players</span><span>~30 min</span><span>Hidden roles</span></div>
+      </div>
+    </a>
+    <a class="game" href="brief/" style="--i:0;--accent:#FFC969;--c:linear-gradient(150deg,#2416A5,#120e3a 70%)">
+      <span class="players" aria-label="4–20 players">👥 4–20</span>
+      <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
+      <div class="art" aria-hidden="true"><div class="cc k" style="background:#FFC969;color:#14121f;border-color:#FFC969">Draw<br>the<br>Brief.</div><div class="cc w"><img src="brief/icon-192.png" alt="" style="width:100%;border-radius:6px;display:block"><span style="display:block;margin-top:8px;color:#E90A79">ROAS?? CPL??</span></div></div>
+      <div class="body"><div class="name">Pictionary <small style="font-size:.5em;color:var(--accent)">DAM</small></div>
+        <p class="desc">DAM office Pictionary. Six teams draw our clients, ad jargon and agency life on a live shared board while their teams type guesses. Freeze up and the others steal.</p>
+        <div class="meta"><span>4–20 players</span><span>~30 min</span><span>Teams</span></div>
       </div>
     </a>
     <a class="game" href="cah/" style="--i:0;--accent:#c9f269;--c:linear-gradient(150deg,#2a2a2a,#0b0b0b 70%)">
@@ -437,6 +460,11 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
         <div class="meta"><span>2–6 players</span><span>~45 min</span><span>Strategy</span></div>
       </div>
     </a>
+    <a class="game" href="katootsie/" style="--i:10;--accent:#ed7559;--c:linear-gradient(150deg,#345549,#182b29 70%)">
+      <span class="players" aria-label="2–10 players">👥 2–10</span><span class="play">Play</span>
+      <div class="art"><img src="katootsie/icon.svg" alt="Katootsie letter K" style="width:150px;height:150px;object-fit:contain"></div>
+      <div class="body"><div class="name">Katootsie!</div><p class="desc">One category, one letter. Say an answer first, or bet nobody can in ten seconds. Win letters, steal points, settle IOUs.</p><div class="meta"><span>2–10 players</span><span>~60 min</span><span>Word race</span></div></div>
+    </a>
     <a class="game" href="spyfall/" style="--i:10;--accent:#ffb347;--c:linear-gradient(150deg,#0c2a33,#061015 70%)">
       <img class="bgart" src="spyfall/art/spy-hero@2x.webp?v=1" alt="">
       <span class="players" aria-label="3–10 players">👥 3–10</span>
@@ -514,7 +542,13 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
     // Filters: how many players, and what kind of game
     const tiles = [...document.querySelectorAll("a.game")].map(a => {
       const path = a.getAttribute("href").replace(/\/$/, "").replace("splendor", "lodestone");
-      return { a, g: GAMES.find(x => x.path === path) };
+      const g = GAMES.find(x => x.path === path);
+      if (g?.desktopOnly) {
+        const label = document.createElement("span"); label.textContent = "Desktop only";
+        a.querySelector(".meta")?.prepend(label);
+        a.setAttribute("aria-label", `${g.name} · Desktop only`);
+      }
+      return { a, g };
     }).filter(t => t.g);
     let n = 0, tag = "all";
     const chips = document.getElementById("tagchips");

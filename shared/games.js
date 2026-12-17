@@ -1,10 +1,13 @@
 // Every Table Night game: folder, room-code letter, player range, rough length and type tags.
 // Used by the home page (filters, "Join a game" by code) and by "Play again, same group".
 export const GAMES = [
+  { path: "mafia", letter: "V", name: "Mafia", min: 5, max: 20, mins: 30, tags: ["party", "roles", "bluff"] },
+  { path: "brief", letter: "G", name: "Pictionary", min: 4, max: 20, mins: 30, tags: ["party", "teams", "words"] },
+  { path: "katootsie", letter: "O", name: "Katootsie!", min: 2, max: 10, mins: 60, tags: ["party", "words"] },
   { path: "kittens", letter: "E", name: "Exploding Kittens", min: 2, max: 10, mins: 20, tags: ["cards", "party", "luck", "quick"] },
-  { path: "azul", letter: "Z", name: "Azul", min: 2, max: 4, mins: 40, tags: ["strategy"] },
+  { path: "azul", desktopOnly: true, letter: "Z", name: "Azul", min: 2, max: 4, mins: 40, tags: ["strategy"] },
   { path: "cah", letter: "J", name: "Cards Against Humanity", min: 4, max: 12, mins: 30, tags: ["cards", "party", "words"] },
-  { path: "powergrid", letter: "P", name: "Power Grid", min: 2, max: 6, mins: 120, tags: ["strategy"] },
+  { path: "powergrid", desktopOnly: true, letter: "P", name: "Power Grid", min: 2, max: 6, mins: 120, tags: ["strategy"] },
   { path: "wizard", letter: "W", name: "Wizard", min: 3, max: 8, mins: 45, tags: ["cards", "tricks"] },
   { path: "lodestone", letter: "S", name: "Splendor", min: 2, max: 6, mins: 30, tags: ["cards", "strategy"] },
   { path: "marvels", letter: "M", name: "Seven Marvels", min: 3, max: 7, mins: 30, tags: ["cards", "strategy"] },
@@ -18,7 +21,7 @@ export const GAMES = [
   { path: "bluff", letter: "B", name: "Bluff", min: 3, max: 8, mins: 20, tags: ["cards", "party", "bluff"] },
   { path: "show", letter: "L", name: "Show", min: 2, max: 8, mins: 25, tags: ["cards", "party"] },
   { path: "spyfall", letter: "Y", name: "Spyfall", min: 3, max: 10, mins: 15, tags: ["party", "roles", "bluff", "quick"] },
-  { path: "risk", letter: "H", name: "Risk", min: 2, max: 6, mins: 45, tags: ["strategy"] },
+  { path: "risk", desktopOnly: true, letter: "H", name: "Risk", min: 2, max: 6, mins: 45, tags: ["strategy"] },
   { path: "catan", letter: "T", name: "Catan", min: 3, max: 6, mins: 60, tags: ["strategy"] },
   { path: "codenames", letter: "D", name: "Codenames", min: 4, max: 12, mins: 20, tags: ["party", "words", "teams"] },
   { path: "kingscup", letter: "C", name: "Kings Cup", min: 3, max: 12, mins: 30, tags: ["drinking", "party"] },

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#140d09">
 <title>Splendor · Table Night</title>
 <meta name="description" content="Collect ores, build mines and guilds, win the favour of nobles. Splendor rules for 2–6 players. Start a table, share the link, play.">
@@ -356,8 +356,8 @@ td:first-child,th:first-child{text-align:left}
 .page:has(#link)>.row:has([data-act="rules"])>.muted{flex:1;text-align:center;font-family:var(--display);font-size:17px}
 .page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"][disabled]{opacity:1;background:#3d2c1d;color:#9b8466;box-shadow:inset 0 0 0 1px #5a3e26,0 3px 0 #22170f}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../shared/phone.css?v=1"><link rel="stylesheet" href="../shared/glass.css?v=1"><script type="module" src="../shared/glass.js?v=1"></script></head>
+<body data-phone-game="lodestone">
 <div id="app"></div>
 <script type="module" src="app.js"></script>
 </body>

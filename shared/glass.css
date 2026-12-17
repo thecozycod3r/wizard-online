@@ -1,0 +1,132 @@
+/* Table Night — liquid glass. Loaded last on every page (hub + every game), so it restyles the shared building blocks
+   (.panel .sheet .dock .toast .fx-banner .btn .seg inputs) as translucent glass while keeping each game's own colours:
+   surfaces tint themselves from the game's --bg / --bg2 / --gold. Game-specific selectors (themed lobbies, tables) are
+   more specific and still win. Nothing here animates re-rendered elements (the kit rebuilds the screen on every update). */
+:root{
+  --g-tint:var(--bg2,#151530);
+  --g-blur:22px;
+  --g-edge:rgba(255,255,255,.17);
+  --g-hi:rgba(255,255,255,.34);
+  --g-sheen:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 42%,rgba(255,255,255,.015) 100%);
+  --g-shadow:0 1px 0 rgba(255,255,255,.04),0 22px 50px -18px rgba(0,0,0,.6);
+}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+*{-webkit-tap-highlight-color:transparent}
+
+/* ---------- surfaces: panels, docks, sheets ---------- */
+.panel{
+  background:var(--g-sheen),color-mix(in srgb,var(--g-tint) 52%,transparent);
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(170%);backdrop-filter:blur(var(--g-blur)) saturate(170%);
+  border:1px solid var(--g-edge);border-radius:22px;
+  box-shadow:inset 0 1px 0 var(--g-hi),inset 0 -1px 0 rgba(255,255,255,.05),var(--g-shadow);
+}
+.dock{
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 60%),color-mix(in srgb,var(--bg,#0b0b16) 62%,transparent);
+  -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid var(--g-edge);border-bottom:0;border-radius:24px 24px 0 0;
+  box-shadow:inset 0 1px 0 var(--g-hi),0 -18px 40px -20px rgba(0,0,0,.65);
+}
+.overlay{background:rgba(4,5,14,.58);-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%)}
+.sheet{
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 30%),color-mix(in srgb,var(--g-tint) 90%,transparent);
+  -webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);
+  border:1px solid var(--g-edge);border-bottom:0;border-radius:28px 28px 0 0;
+  box-shadow:inset 0 1px 0 var(--g-hi),0 -24px 60px -20px rgba(0,0,0,.7);
+}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:5px;background:rgba(255,255,255,.28);margin:8px auto -2px;flex:none}
+.toast,.fx-banner{
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),color-mix(in srgb,var(--g-tint) 66%,transparent);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--g-edge);
+  box-shadow:inset 0 1px 0 var(--g-hi),0 24px 60px -16px rgba(0,0,0,.7);
+}
+.toast{border-radius:16px}
+.fx-banner{border-radius:26px}
+
+/* ---------- buttons: a glossy cap on solid buttons, real glass on ghost buttons ---------- */
+.btn{position:relative;isolation:isolate;border-radius:14px;
+  transition:transform .14s cubic-bezier(.2,.9,.3,1.2),filter .2s ease,box-shadow .2s ease}
+.btn::after{content:"";position:absolute;inset:1px 1px 45% 1px;border-radius:inherit;border-bottom-left-radius:40% 30%;border-bottom-right-radius:40% 30%;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06));pointer-events:none;z-index:-1;opacity:.75}
+.btn:active:not(:disabled):not([aria-disabled=true]){transform:scale(.955);filter:brightness(1.06)}
+.btn:disabled{filter:saturate(.6)}
+.btn.ghost{
+  background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.04));
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 8px 20px -10px rgba(0,0,0,.6);
+}
+.btn.ghost::after{opacity:.35}
+@media (hover:hover){.btn:hover:not(:disabled){filter:brightness(1.07)} .btn.ghost:hover:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07))}}
+
+/* ---------- segmented controls: a glass track with a lit pill ---------- */
+.seg{border:1px solid var(--g-edge);border-radius:13px;padding:3px;gap:2px;
+  background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.seg button{border-radius:10px;transition:background-color .2s ease,color .2s ease,transform .12s ease}
+.seg button:active:not([disabled]){transform:scale(.95)}
+.seg button[aria-pressed="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 12px -4px rgba(0,0,0,.5)}
+
+/* ---------- fields ---------- */
+input[type=text],input[type=search],input[type=number],textarea,select{
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.09)),color-mix(in srgb,var(--g-tint) 45%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--g-edge);border-radius:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,.3);
+  transition:border-color .2s ease,box-shadow .2s ease}
+input[type=text]:focus,input[type=search]:focus,textarea:focus{outline:none;border-color:color-mix(in srgb,var(--gold,#fff) 70%,transparent);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.3),0 0 0 4px color-mix(in srgb,var(--gold,#fff) 22%,transparent)}
+
+/* ---------- lists and badges inside glass ---------- */
+.plist li{border-radius:14px}
+.badge{border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.sheethead{border-bottom:1px solid rgba(255,255,255,.08)}
+.tabs button{transition:color .2s ease,border-color .2s ease}
+
+/* ---------- accessibility fallbacks ---------- */
+@media (prefers-reduced-transparency:reduce){
+  .panel,.dock,.sheet,.toast,.fx-banner,.btn.ghost,.seg,input[type=text],.overlay{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .panel,.sheet,.toast,.fx-banner{background:var(--g-tint)} .dock{background:var(--bg,#0b0b16)}
+}
+@media (prefers-contrast:more){.panel,.dock,.sheet,.btn.ghost,.seg{border-color:rgba(255,255,255,.6)}}
+@media (prefers-reduced-motion:reduce){.btn,.seg button{transition:none}.btn:active:not(:disabled){transform:none}}
+
+/* ---------- sign-in gate (shared/auth.js) ---------- */
+#tn-auth iframe{color-scheme:light}   /* lets Google's button frame be see-through on a dark page */
+#tn-auth .card{box-sizing:border-box;padding:28px 18px 22px;border-radius:28px;border:1px solid var(--g-edge);
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--g-hi),0 30px 70px -20px rgba(0,0,0,.75)}
+
+/* ---------- hub (index.html): tiles get a glass rim and a frosted caption ---------- */
+a.game{border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 50px -22px rgba(0,0,0,.7)}
+a.game .body{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),rgba(8,9,26,.34);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border-top:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+a.game .players,a.game .meta span,.steps li{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+a.game .play{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 20px -6px rgba(0,0,0,.6)}
+a.game:active{transform:scale(.985)}
+@media (prefers-reduced-transparency:reduce){a.game .body,a.game .players,a.game .meta span,.steps li{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ---------- the liquid glass lens (shared/glass.js): one pill per strip that springs to the chosen option ---------- */
+.lensed{position:relative}
+.lensed > :not(.tn-lens){position:relative;z-index:1}
+:root:root .seg > [aria-pressed="true"],:root:root .tabs > [aria-selected="true"],:root:root #tagchips > [aria-pressed="true"]{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+.tn-lens{position:absolute;left:0;top:0;z-index:0;pointer-events:none;display:block;border-radius:10px;opacity:0;transform-origin:50% 50%;
+  will-change:transform,width,height;transition:opacity .14s ease;
+  --rim:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.15) 38%,color-mix(in srgb,var(--gold,#ffc969) 80%,#fff) 72%,rgba(255,255,255,.7));
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%,rgba(255,255,255,.12)),linear-gradient(180deg,var(--gold-2,#ffe2a8),var(--gold,#ffc969));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(0,0,0,.14),0 8px 18px -8px rgba(0,0,0,.65),0 0 22px -8px var(--gold,#ffc969)}
+.tn-lens::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.tn-lens::after{content:"";position:absolute;inset:1px;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 50%);mix-blend-mode:screen;opacity:.7}
+/* tabs and hub chips: clear glass instead of a gold pill */
+.tabs > .tn-lens,#tagchips > .tn-lens{border-radius:999px;
+  --rim:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.1) 45%,color-mix(in srgb,var(--gold,#ffc969) 70%,#fff) 80%);
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 55%,rgba(255,255,255,.10)),color-mix(in srgb,var(--gold,#ffc969) 16%,transparent);
+  -webkit-backdrop-filter:blur(8px) saturate(150%) brightness(1.05);backdrop-filter:blur(8px) saturate(150%) brightness(1.05);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px -8px rgba(0,0,0,.55)}
+.tabs{border-bottom:0;padding-block:6px}
+.tabs button{border-radius:999px;padding:8px 12px}
+#tagchips > .tn-lens{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%,rgba(255,255,255,.12)),linear-gradient(180deg,var(--gold-2,#ffe2a8),var(--gold,#ffc969))}
+@media (prefers-reduced-transparency:reduce){.tn-lens{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.tabs > .tn-lens{background:color-mix(in srgb,var(--gold,#ffc969) 30%,#222)}}

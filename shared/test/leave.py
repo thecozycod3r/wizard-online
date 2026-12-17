@@ -94,8 +94,11 @@ with sync_playwright() as pw:
 
     # Henry comes back and takes his seat from the bot
     pg["Henry"].click('[data-act="rejoin"]')
-    pg["Henry"].wait_for_selector("text=Which player are you?", timeout=15000)
-    pg["Henry"].locator('li:has-text("Henry") [data-act="claim"]').click()
+    # his seat is tied to his account: it may come back by itself, or show the seat picker for one tap
+    wait(lambda: pg["Henry"].evaluate(f"() => {J}.S.mode") in ("claim", "game"), 15)
+    if pg["Henry"].evaluate(f"() => {J}.S.mode") == "claim":
+        try: pg["Henry"].locator('li:has-text("Henry") [data-act="claim"]').click(timeout=4000)
+        except Exception: pass
     check("Henry rejoins and gets his own seat back", wait(lambda: pg["Henry"].evaluate(f"() => {J}.S.mode === 'game' && {J}.S.me") == henry_pid, 20))
     check("…and the bot stops playing for him", wait(lambda: henry_pid not in pg["Anya"].evaluate(f"() => {J}.S.bots"), 10))
 

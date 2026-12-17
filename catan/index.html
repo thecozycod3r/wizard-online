@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d2230">
 <title>Catan · Table Night</title>
 <meta name="description" content="Catan: settle a 3D island with friends on your phones. Play the base game, Seafarers, or Cities & Knights. Trade, build cities and defend Catan. 3–6 players.">
@@ -293,8 +293,8 @@ body[data-mode="game"]::before{content:"";position:fixed;inset:0;z-index:0;point
 .resbar.many{gap:5px;padding-top:7px}.resbar.many .res .resource-name{display:none!important}.resbar.many .res b{min-width:19px;height:19px;font-size:12px;top:-6px;right:-5px}.resbar.many .res .face{inset:3px}.resbar.many .res .face .ri{width:88%}
 @media (prefers-reduced-motion:reduce){.res.gained,.res.gained::after{animation:none}.pchip{transition:none}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../shared/phone.css?v=1"><link rel="stylesheet" href="../shared/glass.css?v=1"><script type="module" src="../shared/glass.js?v=1"></script></head>
+<body data-phone-game="catan">
 <canvas id="world" aria-label="The island, in 3D"></canvas>
 <div id="app"></div>
 <script type="module" src="app.js?v=6"></script>

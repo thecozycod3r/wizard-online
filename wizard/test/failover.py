@@ -61,18 +61,16 @@ def main():
         guests[0].screenshot(path=SH + "after-takeover.png")
 
         # 3) Dhruv opens the link on his phone and claims his seat
-        phone = cr.new_context(**pw.devices["Pixel 7"]).new_page()
+        _pc = cr.new_context(**pw.devices["Pixel 7"]); _pc.add_init_script("localStorage.setItem('tn-test-uid', '" + laptop.evaluate("() => localStorage.getItem('tn-test-uid')") + "')"); phone = _pc.new_page()  # same Google account as the laptop
         phone.on("pageerror", lambda e: errs.append(("phone", str(e))))
         phone.goto(link); phone.fill("#nm", "Dhruv"); phone.evaluate("document.fonts.ready.then(() => 0)"); phone.click("text=Join game")
-        phone.wait_for_selector("text=Which player are you?", timeout=20000)
         phone.screenshot(path=SH + "claim.png")
-        phone.locator('li:has-text("Dhruv") [data-act="claim"]').click()
         phone.wait_for_selector(".bar", timeout=20000)
         print("phone took Dhruv's seat:", phone.evaluate("() => window.__wiz.S.view.players[window.__wiz.S.view.me].name"))
 
         # 4) laptop comes back online
         laptop_ctx.set_offline(False)
-        back = wait(lambda: laptop.evaluate("() => !window.__wiz.H && window.__wiz.S.mode === 'claim'"), 40)
+        back = wait(lambda: laptop.evaluate("() => !window.__wiz.H && window.__wiz.S.mode === 'game'"), 40)
         hosts = sum(p.evaluate("() => !!window.__wiz.H") for p in guests + [phone, laptop])
         print("laptop stepped aside:", back, "| devices running the table:", hosts)
         laptop.screenshot(path=SH + "laptop-back.png")

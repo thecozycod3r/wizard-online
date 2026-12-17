@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120e3a">
+<title>Pictionary · Table Night</title>
+<meta name="description" content="DAM office Pictionary for 4–20 players on your phones: six teams draw clients, ad jargon and agency life on a live shared board.">
+<meta property="og:title" content="Pictionary — join my game">
+<meta property="og:description" content="Tap the link, enter your name, pick your team.">
+<meta property="og:image" content="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Gaegu:wght@700&display=swap">
+<link rel="stylesheet" href="../shared/kit.css?v=1">
+<style>
+/* Layout: team scores, whose turn + timer, the live board (a persistent canvas laid over #bslot), the card or the guess feed; tools / guess box in the dock. */
+:root{--bg:#120e3a;--bg2:#1d1856;--panel:rgba(32,26,92,.84);--line:rgba(255,255,255,.14);--ink:#f6f4ff;--dim:#b9b4e0;--gold:#FFC969;--gold-2:#ffe2a8;
+  --mag:#E90A79;--display:"Rubik",system-ui,sans-serif;--body:"Rubik",system-ui,sans-serif;--num:"Rubik",system-ui,sans-serif;color-scheme:dark;--dockbg:rgba(14,11,46,.95)}
+body{background:radial-gradient(120% 80% at 50% 0%,#2416A5 0%,#120e3a 60%)}
+.title{font-family:var(--display);font-weight:900;letter-spacing:-.01em;text-shadow:none;color:#fff}
+.panel{background:rgba(28,22,84,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sheet{background:var(--bg2)} .toast{background:var(--bg2)}
+.fx-banner{background:rgba(14,11,46,.94);border-color:rgba(255,201,105,.4)} .fx-banner .t{font-family:var(--display);text-shadow:0 0 20px var(--mag),0 3px 10px #000}
+.fx-banner.good{border-color:#00B894;box-shadow:0 0 50px rgba(0,184,148,.45),0 30px 80px rgba(0,0,0,.7)}
+.fx-banner.bad{border-color:#ff5d73} .fx-banner.boom{border-color:var(--mag);box-shadow:0 0 50px rgba(233,10,121,.5),0 30px 80px rgba(0,0,0,.7)}
+.easel{width:min(78vw,340px);transform:rotate(-2.5deg);filter:drop-shadow(0 18px 0 rgba(0,0,0,.25))} .easel svg{display:block;width:100%;height:auto}
+.wcard{width:100%;aspect-ratio:3/4;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font:800 12px var(--display);text-align:center;padding:6px;box-shadow:0 8px 20px rgba(0,0,0,.5)} .wcard svg{width:46%;height:auto}
+.ti{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;flex:none} .ti svg{width:16px;height:16px}
+.ti.xl{width:84px;height:84px;border-radius:22px} .ti.xl svg{width:48px;height:48px}
+.rnd{font-weight:800;color:var(--gold)}
+/* scores */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;flex:none;scrollbar-width:none}
+.sc{display:flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:999px;background:rgba(255,255,255,.08);border:2px solid transparent;font:800 16px var(--num);flex:none;position:relative}
+.sc.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)} .sc .crown{width:18px;position:absolute;top:-9px;right:-4px}
+/* turn head */
+.turnhead{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:color-mix(in srgb,var(--c) 26%,rgba(0,0,0,.2));border:1px solid color-mix(in srgb,var(--c) 60%,transparent);flex:none;margin-bottom:6px}
+.turnhead .ti{width:34px;height:34px;border-radius:10px} .turnhead .ti svg{width:20px;height:20px}
+.turnhead.cardhead{background:var(--gold);color:#14121f;border-color:var(--gold)} .turnhead.cardhead .tt small{color:#5a4a14} .turnhead .word{font:900 clamp(20px,6vw,28px)/1.05 var(--display)!important}
+.turnhead.cardhead i{font:700 17px/1.15 Gaegu,cursive;font-style:normal} .turnhead.cardhead .tmr{color:#14121f}
+.turnhead .tt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15} .turnhead .tt b{font-size:18px} .turnhead .tt small{color:var(--dim);font-size:13px}
+.tmr.big{font:900 26px var(--num);font-variant-numeric:tabular-nums;min-width:52px;text-align:right} .tmr.low{color:#ff6b8f;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.1)}}
+/* the board slot: fixed 4:3 so every phone draws on the same shape */
+.bslot{flex:1 1 0;min-height:130px;width:100%;margin:0 0 6px}
+#table.ph-draw .scroll,#table.ph-steal .scroll,#table.ph-reveal .scroll{flex:0 1 auto;max-height:36%;min-height:0}
+#table.drawing .scroll{display:none}
+#ink{position:fixed;z-index:3;display:none;border-radius:16px;touch-action:none;background:#fff}
+#ink.drawer{cursor:crosshair;box-shadow:0 0 0 3px var(--gold)}
+/* card + mask + feed */
+.mask{display:flex;flex-wrap:wrap;gap:4px 3px;justify-content:center;padding:4px 0 8px} .mask u{display:inline-block;width:14px;height:3px;background:var(--gold);border-radius:2px;margin-top:16px} .mask em{width:12px}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.feed li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.06);font-size:15px}
+.feed li .tx{flex:1;overflow-wrap:anywhere} .feed li.close{background:rgba(255,201,105,.18)} .feed li em{font-style:normal;font-weight:800;color:var(--gold);font-size:12px}
+.fe{text-align:center;margin:6px 0}
+/* setup */
+.setup{display:block}
+.setup h2,.pick h2,.wait h2{font:900 26px var(--display);margin:6px 0 2px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tcol{border-radius:14px;padding:10px;background:color-mix(in srgb,var(--c) 14%,rgba(0,0,0,.2));border:2px solid color-mix(in srgb,var(--c) 40%,transparent);display:flex;flex-direction:column;gap:6px}
+.tcol.mine{border-color:var(--c);background:color-mix(in srgb,var(--c) 30%,rgba(0,0,0,.2))} .tcol.short .th small{color:#ff9db6}
+.tcol .th{display:flex;align-items:center;gap:6px} .tcol .th b{flex:1;font-size:15px} .tcol .th small{font-weight:800}
+.tcol ul{list-style:none;margin:0;padding:0;font-size:14px;min-height:20px} .tcol .here{font-size:13px;font-weight:800;color:var(--gold)}
+/* pick */
+.pick,.wait{text-align:center;padding:6px 0} .wait .big{display:flex;justify-content:center;margin:10px 0} .wait .ti{width:64px;height:64px;border-radius:18px} .wait .ti svg{width:36px;height:36px}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.deck{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:16px;border:2px solid var(--c,rgba(255,255,255,.25));background:rgba(255,255,255,.07);color:var(--ink);font:inherit;cursor:pointer;min-height:96px;justify-content:center}
+.deck b{font:900 19px var(--display)} .deck span{font-size:13px;color:var(--dim)} .deck.dash{border-style:dashed;border-color:var(--gold)} .deck:active{transform:scale(.97)}
+/* reveal */
+.reveal{text-align:center;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px} .reveal small{color:var(--dim)} .reveal>b{display:block;font:900 clamp(28px,8vw,44px)/1.05 var(--display);color:var(--gold);margin:2px 0}
+.reveal p{margin:6px 0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap} .pts{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--c);font-weight:900}
+/* dock */
+.myteam{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--dim)}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;width:100%;padding:4px 2px;scrollbar-width:none}
+.dock.draw .opts{margin-top:4px} .dock.draw .opts .btn{flex:1 1 60px;padding-inline:6px;white-space:nowrap;font-size:14px}
+.inkc{flex:none;width:32px;height:32px;min-height:32px!important;min-width:32px!important;border-radius:50%;border:3px solid rgba(255,255,255,.25);background:var(--k);padding:0;cursor:pointer}
+.inkc.er{background:repeating-linear-gradient(45deg,#fff 0 5px,#ddd 5px 10px)} .inkc[aria-pressed=true]{border-color:var(--gold);transform:scale(1.15)}
+.sizes{display:flex;gap:4px;flex:none} .sizes button{width:38px;height:38px;border-radius:10px;border:2px solid transparent;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer}
+.sizes button[aria-pressed=true]{border-color:var(--gold)} .sizes i{display:block;border-radius:50%;background:#fff}
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-top:6px} .opts .btn{flex:1}
+.tbtn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--c);border-radius:12px;background:color-mix(in srgb,var(--c) 30%,transparent);color:#fff;font:800 14px var(--display);min-height:44px;padding:4px 8px;cursor:pointer}
+.tbtn.wide{flex:1 1 140px} .said{font-size:13px}
+.gslot{height:50px;width:100%}
+#gform{position:fixed;z-index:6;display:none;gap:8px;height:50px}
+#gform input{flex:1;min-width:0;font:600 17px var(--body);padding:0 14px;border-radius:12px;border:2px solid var(--gold);background:#fff;color:#14121f}
+#gform .btn{flex:none}
+/* podium */
+.wtitle{text-align:center;font:900 30px var(--display);margin:4px 0 10px}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0 16px}
+.pod div{flex:1;max-width:150px;border-radius:14px 14px 0 0;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:10px 4px;position:relative}
+.pod svg{width:28px;height:28px} .pod b{font-size:13px;text-align:center} .pod span{font:900 28px var(--num)} .pod .crown{position:absolute;top:-20px;width:34px;height:auto}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.awards div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px} .awards small{color:var(--gold);font-weight:700;font-size:12px} .awards b{display:block;font-size:15px;margin-top:2px}
+.tbl table td .ti{width:20px;height:20px;vertical-align:middle} .tbl table td .ti svg{width:12px;height:12px}
+@media (max-height:700px){.turnhead{padding:4px 8px}.chips{padding-bottom:3px}}
+/* a phone held sideways: the board takes the whole left side, everything else stacks on the right */
+@media (orientation:landscape) and (max-height:540px){
+  #table.ph-draw,#table.ph-steal,#table.ph-reveal{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(290px,42%);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:10px;max-width:none}
+  #table.ph-draw>*,#table.ph-steal>*,#table.ph-reveal>*{grid-column:2!important;grid-row:auto!important;min-width:0}
+  #table.ph-draw>.bslot,#table.ph-steal>.bslot,#table.ph-reveal>.bslot{grid-column:1!important;grid-row:1/-1!important;height:calc(100% - 12px);margin:6px 0}
+  #table.ph-draw>.scroll,#table.ph-steal>.scroll,#table.ph-reveal>.scroll{grid-row:4!important;max-height:none!important}
+  #table.ph-draw>.dock,#table.ph-steal>.dock,#table.ph-reveal>.dock{grid-row:5!important;align-self:end;margin:0;max-height:none}
+  #table.drawing .tools{flex-wrap:wrap;overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){.tmr.low{animation:none}}
+</style>
+<link rel="stylesheet" href="../shared/phone.css?v=1"><link rel="stylesheet" href="../shared/glass.css?v=1"><script type="module" src="../shared/glass.js?v=1"></script></head>
+<body data-phone-game="brief">
+<div id="app"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

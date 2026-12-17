@@ -71,7 +71,7 @@ def main():
         wk = pw.webkit.launch(); cr = pw.chromium.launch(channel="chrome")
         devs = [("iPhone 13", wk, "webkit"), ("Pixel 7", cr, "chromium"), ("iPhone SE", wk, "webkit")]
         desk = os.environ.get("DESKTOP")   # DESKTOP=1: laptops and monitors instead of phones
-        names = ["Dhruv", "Anya", "Henry", "Freya", "Omar", "Lena", "Kofi", "Maya", "Ravi", "Zoe", "Ivan", "Nia"][:N]
+        names = ["Dhruv", "Anya", "Henry", "Freya", "Omar", "Lena", "Kofi", "Maya", "Ravi", "Zoe", "Ivan", "Nia", "Theo", "Sana", "Luca", "Priya", "Marcus", "Aditi", "Bartholomew Jones", "Kim"][:N]
         players = []
         for i, nm in enumerate(names):
             dev, br, eng = devs[0] if i == 0 else devs[1 + (i - 1) % 2]

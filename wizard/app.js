@@ -189,7 +189,7 @@ function viewLanding() {
       <div class="fan">${["blue-wizard", "sp-dragon", "sp-witch", "red-jester"].map((id, i) => `<img src="cards/${id}.webp" alt="" style="transform:rotate(${(i - 1.5) * 9}deg) translateY(${Math.abs(i - 1.5) * 8}px)">`).join("")}</div>
       <div class="eyebrow">30th-anniversary rules · all 9 special cards</div>
       <h1 class="title">Wizard</h1>
-      <p class="muted" style="max-width:40ch;margin:0">Start a table, send the link to your friends, and play from any phone or laptop. No accounts.</p>
+      <p class="muted" style="max-width:40ch;margin:0">Start a table, send the link to your friends, and play from any phone or laptop. Sign in once with Google.</p>
     </div>
     <form class="panel" data-form="create">
       <label for="nm" class="eyebrow">Your name</label>

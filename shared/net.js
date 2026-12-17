@@ -21,7 +21,7 @@ export function newCode(letter) {
 export const normCode = g => (g && g.length === 4 ? g.toUpperCase() : g);
 
 let client = null;
-async function supabase() {
+export async function supabase() {
   if (client) return client;
   if (!window.supabase) {
     await new Promise((ok, bad) => {

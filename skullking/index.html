@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08141f">
 <title>Skull King · Table Night</title>
 <meta name="description" content="Skull King for 2–8 players on your phones. Start a table, share the link, play.">
@@ -21,7 +21,7 @@
 /* Layout: scoreboard chips (bid/won) on top, the trick in the middle, your hand and bid buttons in the dock. */
 :root{--bg:#06121c;--bg2:#0d1f2e;--panel:rgba(14,34,50,.82);--line:rgba(255,255,255,.13);--ink:#f3efe2;--dim:#a9bccb;--gold:#e8b24a;--gold-2:#ffd98a;
   --display:"Pirata One","Bricolage Grotesque",serif;--body:"Bricolage Grotesque",system-ui,sans-serif;--num:"Bricolage Grotesque",system-ui,sans-serif;color-scheme:dark;
-  --bgimg:url("/skullking/art/sk-hero@2x.webp?v=1");--dockbg:rgba(8,20,30,.93)}
+  --bgimg:url("/skullking/art/sk-hero-v2@2x.webp?v=1");--dockbg:rgba(8,20,30,.93)}
 .title{font-family:var(--display);font-weight:400;letter-spacing:.02em}
 .btn{background:linear-gradient(180deg,#ffd98a,#e8a53a);color:#2a1a04}
 .panel{background:rgba(10,28,42,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -127,7 +127,7 @@ body:has(#table)::before{filter:none;inset:0;background:
 .seat .av{position:relative;z-index:1;width:42px;height:42px;font-size:19px;color:#2a1a04;border:0;
   box-shadow:0 0 0 3px #c99a3e,0 0 0 4.5px #5a3a12,0 5px 10px rgba(0,0,0,.6);background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 55%)!important}
 .seat .backs{position:absolute;left:50%;top:-4px;width:0;height:0}
-.seat .backs i{position:absolute;left:-12px;top:0;width:24px;height:34px;border-radius:3px;background:url("art/sk-back.webp?v=1") center/cover,#20140a;box-shadow:0 0 0 1px rgba(255,220,150,.45),0 2px 4px rgba(0,0,0,.6);
+.seat .backs i{position:absolute;left:-12px;top:0;width:24px;height:34px;border-radius:3px;background:url("art/sk-back-v2.webp?v=1") center/cover,#20140a;box-shadow:0 0 0 1px rgba(255,220,150,.45),0 2px 4px rgba(0,0,0,.6);
   transform:translateX(calc(var(--k) * 11px)) rotate(calc(var(--k) * 16deg));transform-origin:50% 120%}
 .seat .flag{position:absolute;z-index:2;right:-16px;top:-6px;display:flex;align-items:baseline;gap:1px;padding:2px 6px 2px 5px;min-width:30px;justify-content:center;
   background:#1d140c;color:#f8ebc9;border:1.5px solid #c99a3e;border-radius:4px 10px 10px 4px;font:800 15px/1 var(--num);box-shadow:0 3px 6px rgba(0,0,0,.6)}
@@ -199,8 +199,8 @@ body:has(#table)::before{filter:none;inset:0;background:
 @media (max-width:350px){.leadsuit .ld{display:none}}
 @media (prefers-reduced-motion:reduce){.trick .tp.in{animation:none}.hand .skc{transition:none}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../shared/phone.css?v=1"><link rel="stylesheet" href="../shared/glass.css?v=1"><script type="module" src="../shared/glass.js?v=1"></script></head>
+<body data-phone-game="skullking">
 <div id="app"></div>
 <script type="module" src="app.js"></script>
 </body>

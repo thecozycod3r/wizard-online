@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
-const base=process.argv[2]||'http://127.0.0.1:8775/risk/';
+const base=process.argv[2]||'http://localhost:8765/risk/';
 const contexts=[],pages=[],errors=[];
 try{
  for(let i=0;i<3;i++){const c=await browser.newContext({viewport:{width:1366,height:768}});contexts.push(c);const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));pages.push(p);}
@@ -12,10 +12,14 @@ try{
  const ids=await Promise.all(pages.map(p=>p.evaluate(()=>__risk.S.me)));
  let defended=false;
  for(let i=0;i<180&&!defended;i++){
-  const state=await host.evaluate(()=>({turn:__risk.S.view.turn,seq:__risk.S.view.seq,phase:__risk.S.view.phase}));
-  const who=pages[ids.indexOf(state.turn)];assert(who);
+  const state=await host.evaluate(()=>({who:__risk.V().waiting[0],seq:__risk.S.view.seq,phase:__risk.S.view.phase}));
+  const who=pages[ids.indexOf(state.who)];assert(who);
   // Real room messages; private state used only to drive these disposable QA seats.
-  await who.evaluate(()=>{const T=__risk,G=JSON.parse(localStorage.getItem('shard-state-'+T.S.code)).G;T.room.act(T.E.botAction(G,T.S.me));});
+  // Tables run on the referee server, so the client only has its own view: rebuild the bot's input from it (as e2e.py does).
+  await who.evaluate(()=>{const T=__risk,v=T.V(),me=T.S.me;
+   const G={v:2,owner:v.owner,armies:v.armies,cur:v.cur,phase:v.phase,pending:v.pending,pool:v.pool,battle:v.battle,placementStarted:v.placementStarted,bonusUsed:v.bonusUsed,setupLeft:v.setupLeft,
+    players:v.players.map(p=>({id:p.id})),status:Object.fromEntries(v.players.map(p=>[p.id,p.status])),hands:Object.fromEntries(v.players.map(p=>[p.id,p.id===me?v.hand.map(h=>h.id):[]]))};
+   let a=T.E.botAction(G,me);if(a?.type==='place'&&!['setup','neutral'].includes(v.phase))a={...a,n:v.pool};if(a?.type==='move')a={type:'move',n:v.pending.max};T.room.act(a);});
   for(const p of pages)await p.waitForFunction(seq=>__risk.S.view.seq>seq,state.seq,{timeout:15000});
   defended=state.phase==='defend';
  }

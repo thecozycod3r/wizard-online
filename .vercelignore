@@ -2,3 +2,6 @@ test/
 __pycache__/
 *.py
 .git/
+supabase/
+server/
+*.bak-*

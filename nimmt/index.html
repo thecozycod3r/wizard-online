@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2a0f0c">
 <title>6 Nimmt! · Table Night</title>
 <meta name="description" content="6 Nimmt! for 2–10 players on your phones. Start a table, share the link, play.">
@@ -182,8 +182,8 @@ body:has(#table)::before{filter:none;inset:0;background:
 @keyframes nflip{from{transform:rotateY(180deg) translateY(-6px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.reveal .flip{animation:none}.ncard.drop{animation:none}.nrow.pickable{animation:none}}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="../shared/phone.css?v=1"><link rel="stylesheet" href="../shared/glass.css?v=1"><script type="module" src="../shared/glass.js?v=1"></script></head>
+<body data-phone-game="nimmt">
 <div id="app"></div>
 <script type="module" src="app.js"></script>
 </body>

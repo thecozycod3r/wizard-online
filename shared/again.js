@@ -23,7 +23,7 @@ export function initAgain(room, here) {
     const ov = document.createElement("div"); ov.className = "again-ov";
     ov.innerHTML = `<div class="again-sh" role="dialog" aria-label="Play something else"><button class="again-x" data-x>Close</button><h2>Play something else</h2>
       <p>Everyone at this table (${n}) moves with you — no new link needed.</p>
-      <div class="again-gr">${fits.map(g => `<button class="again-g" data-go="${g.path}" data-l="${g.letter}">${g.name}<small>${g.min}–${g.max} players · ~${g.mins} min</small></button>`).join("") || "<p>No other game fits this many players.</p>"}</div></div>`;
+      <div class="again-gr">${fits.map(g => `<button class="again-g" data-go="${g.path}" data-l="${g.letter}">${g.name}<small>${g.min}–${g.max} players · ~${g.mins} min${g.desktopOnly ? " · Desktop only" : ""}</small></button>`).join("") || "<p>No other game fits this many players.</p>"}</div></div>`;
     document.body.append(ov);
     ov.addEventListener("click", ev => {
       const go = ev.target.closest("[data-go]");

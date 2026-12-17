@@ -50,3 +50,36 @@ CATAN base rules with optional Seafarers (Heading for New Shores) and Cities & K
 - `node catan/test/browser.mjs http://127.0.0.1:8766/catan/` — desktop/phone board clicks and controls (requires a local server and Playwright).
 
 See `catan/RULES-AUDIT.md` for supported scope and official rulebook references.
+
+## Katootsie (`katootsie/`)
+
+Spoken word race for 2–10 players, using the supplied `katootsie-rules.md` as the rules reference. Includes two letters per category, Q/X/Z anywhere, a 10-second bet, steals, FIFO IOUs, simultaneous-answer tiebreaks, and sudden death. Tap **I have it** immediately after speaking to pause a bet before typing; another player records the table's decision. No bot-generated answers or automatic category judgments.
+
+The supplied document omitted the printed decks. This implementation uses 60 original category prompts and two copies of A–Z. The in-game rules describe interpretations for multiple IOUs, tiebreak bets, and a simultaneous tie on the final available letter.
+
+- `node --test katootsie/test/rules.mjs` — scoring, timing, privacy of draw order, IOUs, tiebreaks, sudden death, and 100 complete games.
+- `node katootsie/test/network.mjs http://127.0.0.1:8877` — two isolated browser clients create/join, play an answer, and resolve a timed bet through the existing network service.
+- `node shared/test/party-browser.mjs http://127.0.0.1:8877` — real UI controls with local engine fixtures for Katootsie and Spyfall; checks 320–1280px layouts. Requires Playwright and a running static server.
+
+## Spyfall interface refresh
+
+Compact interrogation table, question prompts, a private location notebook with filtering/reset, confirmation before accusations, and an eight-second secret-card reveal that closes on blur or app switching. The question passes after the answer is heard. Scoring and multiplayer transport are unchanged.
+
+## Device support and layout checks
+
+The 20 games other than **Power Grid, Risk and Azul** load `shared/phone.css`. Phone layouts support portrait and landscape, preserve pinch-to-zoom, use at least 44px-high standard buttons, and keep crowded action panels scrollable. Splendor and Seven Marvels have compact landscape arrangements; Bluff uses separately tappable cards with horizontal hand scrolling.
+
+**Power Grid, Risk and Azul are desktop-only.** They retain their desktop board layouts and require a window at least 1,000px wide. Smaller windows show a clear explanation, a copy-link button and a route back to phone-friendly games. The home page and game-switcher label these games as desktop-only.
+
+Run the complete layout regression sweep against a local static server:
+
+```sh
+node shared/test/device-audit.mjs http://127.0.0.1:8877
+BROWSER=webkit node shared/test/device-audit.mjs http://127.0.0.1:8877
+```
+
+Each sweep checks all 23 games: 320×568, 390×844 and 844×390 for phone games; 1280×800 and 1440×900 for desktop games. It covers landing pages, full-table lobbies, initial and progressed game views, rules and scores panels. Checks include sideways overflow, standard button height, obstructed controls, action-panel visibility and browser errors. Exploding Kittens uses the 10-player Party Pack for the full-table check. The test uses local rules-engine fixtures; it does not require creating live multiplayer rooms. `GAMES=spyfall,bluff` limits the sweep; `AUDIT_DIR` selects the screenshot/JSON output directory.
+
+These are browser-emulation checks, not physical-device testing or an exhaustive traversal of every possible game state. Catan's separate `catan/test/browser.mjs` exercises actual board clicks, building and trading on desktop and phone layouts.
+
+Latest results: [device audit summary](shared/test/device-audit-summary.json). Bluff touch scrolling and selection can be checked with `node bluff/test/touch.mjs http://127.0.0.1:8877/bluff/`.

@@ -11,7 +11,7 @@ const SUIT_ICON = {
   k: `<circle cx="12" cy="10" r="6" fill="#fff"/><circle cx="9.8" cy="9.5" r="1.6" fill="#1b1b22"/><circle cx="14.2" cy="9.5" r="1.6" fill="#1b1b22"/><rect x="9" y="14" width="6" height="3" rx="1" fill="#fff"/><path d="M3 20l18-6M3 14l18 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
 };
 const NAME = { pirate: "Pirate", king: "Skull King", mermaid: "Mermaid", escape: "Escape", tigress: "Tigress" };
-const ART = id => (id.startsWith("pir") ? `sk-pirate${id.slice(4)}` : id === "sk" ? "sk-skullking" : id.startsWith("mer") ? "sk-mermaid" : id.startsWith("esc") ? "sk-escape" : "sk-tigress");
+const ART = id => (id.startsWith("pir") ? `sk-pirate${id.slice(4)}` : id === "sk" ? "sk-skullking-v2" : id.startsWith("mer") ? "sk-mermaid" : id.startsWith("esc") ? "sk-escape" : "sk-tigress");
 const label = id => { const c = E.cardOf(id); return c.kind === "suit" ? `${E.SUIT_NAME[c.suit]} ${c.rank}` : c.kind === "pirate" ? E.PIRATE_NAME[id] : NAME[c.kind]; };
 
 export function cardHtml(id, cls = "", attrs = "", as) {
@@ -52,7 +52,7 @@ const T = startTable({
   confetti: ["#f2b21c", "#2fa84f", "#8d4fe0", "#e5322d", "#fff"],
   hero: () => `<div class="fan">${["mer-1", "sk", "pir-2"].map((id, i) => `<div class="c" style="--r:${(i - 1) * 12}deg;--y:${Math.abs(i - 1) * 10}px;--d:${i * .1}s">${cardHtml(id)}</div>`).join("")}</div>`,
   welcomeFan: () => ["pir-1", "mer-2", "k-14", "sk", "tig", "pir-5"].map(id => cardHtml(id)),
-  preload: ["sk-skullking", "sk-pirate1", "sk-pirate2", "sk-pirate3", "sk-pirate4", "sk-pirate5", "sk-mermaid", "sk-escape", "sk-tigress"].map(a => `art/${a}${devicePixelRatio > 1.5 ? "@2x" : ""}.webp?v=1`),
+  preload: ["sk-skullking-v2", "sk-pirate1", "sk-pirate2", "sk-pirate3", "sk-pirate4", "sk-pirate5", "sk-mermaid", "sk-escape", "sk-tigress"].map(a => `art/${a}${devicePixelRatio > 1.5 ? "@2x" : ""}.webp?v=1`),
   lobby: (L, host, ctx) => { const n = Math.max(2, L.players.length), most = E.roundsFor(n);
     return `<div class="row" style="justify-content:space-between"><span>Rounds</span>${ctx.seg("rounds", [[0, `Full (${most})`], [5, "5"], [3, "3"]].filter(([r]) => !r || r < most), L.settings.rounds || 0, host)}</div>
     <p class="muted" style="margin:0;font-size:14px">Round <i>n</i> deals <i>n</i> cards. ${n >= 8 ? "With 8 players the deck allows 8 rounds." : "Ten rounds in a full game."}</p>`; },

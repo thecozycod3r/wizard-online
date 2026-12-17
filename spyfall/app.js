@@ -5,7 +5,12 @@ import { LOCATIONS, LOC } from "./locations.js";
 import { RULES } from "./rules.js";
 
 const ART = n => `art/spy-${n}@2x.webp?v=1`;
-const ui = { peek: false, crossed: new Set(), guess: null, pick: null, round: 0 };
+const ui = { peek: false, crossed: new Set(), guess: null, pick: null, round: 0, gameId: null, suspect: null, remaining: false, prompt: 0 };
+let peekTimer;
+const PROMPTS = ["What would you wear here?", "What is the first thing you would do here?", "What sound would you expect to hear?", "Would you come here alone?", "What would you bring with you?", "What would make you leave early?"];
+function hideSecret() { clearTimeout(peekTimer); if (ui.peek) { ui.peek = false; T.render(); } }
+document.addEventListener("visibilitychange", () => { if (document.hidden) hideSecret(); });
+window.addEventListener("blur", hideSecret);
 const T = startTable({
   path: "spyfall", letter: "Y", engine: E, hook: "__spy", title: "Spyfall", prefix: "spy-", min: E.MIN_PLAYERS, max: E.MAX_PLAYERS,
   defaults: { rounds: 5, mins: 6, timer: 30 },
@@ -20,7 +25,12 @@ const T = startTable({
     <div class="row" style="justify-content:space-between"><span>Round length</span>${ctx.seg("mins", [[4, "4 min"], [6, "6 min"], [8, "8 min"]], L.settings.mins || 6, host)}</div>
     <p class="muted" style="margin:0;font-size:14px">The turn timer below is for votes and accusations. Play in the same room or on a call — the questions are spoken out loud.</p>`,
   game, scores, podium, effect, onAct,
-  onView: v => { if (v.round !== ui.round) { ui.round = v.round; ui.peek = false; ui.crossed = new Set(); ui.guess = null; ui.pick = null; } if (v.phase !== "play") ui.pick = null; },
+  onView: (v, prev) => {
+    if (v.round !== ui.round || v.gameId !== ui.gameId) {
+      clearTimeout(peekTimer); Object.assign(ui, { round: v.round, gameId: v.gameId, peek: false, crossed: new Set(), guess: null, pick: null, suspect: null, remaining: false, prompt: 0 });
+    }
+    if (prev && v.phase !== prev.phase) { clearTimeout(peekTimer); ui.peek = false; ui.pick = null; ui.suspect = null; }
+  },
 });
 
 function locCard(id) { const l = LOC[id]; return `<div class="sc loc"><img src="${ART("back")}" alt=""><span class="li">${l.icon}</span><span class="ln">${esc(l.name)}</span></div>`; }
@@ -30,10 +40,10 @@ setInterval(() => { const v = T.V(); const el = document.querySelector(".sclock 
 
 function secret(v) {   // your card lies face down in the middle of the table — only a tap turns it over, and only on your phone
   if (!v.you) return `<div class="secret watch"><span><b>Observer</b><small>You're watching this round</small></span></div>`;
-  if (!ui.peek) return `<button class="secret closed" data-act="peek"><img src="${ART("back")}" alt=""><span><em>Top secret</em><b>Your card</b><small>Tap to peek — keep it hidden</small></span></button>`;
-  if (v.you.spy) return `<button class="secret open spy" data-act="peek"><img src="${ART("spy")}" alt=""><span><em>Clearance: none</em><b>You are the spy</b><small>Work out where everyone is — and don't get caught</small></span></button>`;
+  if (!ui.peek) return `<button class="secret closed" data-act="peek"><img src="${ART("back")}" alt=""><span><em>Top secret</em><b>Your card</b><small>Tap to reveal for 8 seconds</small></span></button>`;
+  if (v.you.spy) return `<button class="secret open spy" data-act="peek"><img src="${ART("spy")}" alt=""><span><em>Clearance: none</em><b>You are the spy</b><small>Blend in. Find the location. Tap to hide.</small></span></button>`;
   const l = LOC[v.you.loc];
-  return `<button class="secret open" data-act="peek"><span><em>Location</em><i>${l.icon}</i><b>${esc(l.name)}</b><small>Your role: <u>${esc(v.you.role)}</u></small></span></button>`;
+  return `<button class="secret open" data-act="peek"><span><em>Location</em><i>${l.icon}</i><b>${esc(l.name)}</b><small>Your role: <u>${esc(v.you.role)}</u></small><small>Tap to hide · auto-hides in 8s</small></span></button>`;
 }
 function agent(v, ctx, p, i, ys) {
   const { S } = ctx, me = p.id === S.me, n = v.players.length, mi = Math.max(0, v.me), ang = 90 + ((i - mi + n) % n) * 360 / n, o = v.outcome;
@@ -52,11 +62,12 @@ function game(ctx) {
   const sin = a => Math.sin(a * Math.PI / 180), up = Math.max(...v.players.map((_, j) => -sin(90 + j * 360 / n))), ys = a => (sin(a) < 0 && up > 0 ? sin(a) / up : sin(a));
   const agents = v.players.map((p, i) => agent(v, ctx, p, i, ys)).join("");
   const spyMe = v.you?.spy, over = v.phase === "roundOver" || v.phase === "gameOver";
-  const locs = `<div class="locs ${spyMe ? "spyview" : ""}">${LOCATIONS.map(l => `<button class="lc ${ui.crossed.has(l.id) ? "x" : ""} ${!spyMe && v.you?.loc === l.id && ui.peek ? "here" : ""}" data-act="cross" data-l="${l.id}"><i>${l.icon}</i>${esc(l.name)}</button>`).join("")}</div>`;
+  const locs = `<div class="locs ${spyMe ? "spyview" : ""}">${LOCATIONS.filter(l => !ui.remaining || !ui.crossed.has(l.id)).map(l => `<button aria-pressed="${ui.crossed.has(l.id)}" class="lc ${ui.crossed.has(l.id) ? "x" : ""} ${!spyMe && v.you?.loc === l.id && ui.peek ? "here" : ""}" data-act="cross" data-l="${l.id}"><i>${l.icon}</i>${esc(l.name)}</button>`).join("")}</div>`;
   const centre = over ? caseShut(v, ctx) : secret(v);
+  const briefing = v.phase === "play" ? `<section class="mission"><div><span class="eyebrow">Question on the table</span><h2>${v.asker === S.me ? "Your move. Stay subtle." : `${esc(ctx.plainName(v.asker))} is asking.`}</h2><p>Ask out loud. Let them answer, then pass the question to them. ${v.prevAsker ? "No asking straight back." : "Don't name the location."}</p></div><div class="prompt"><small>Need an opener?</small><p>“${PROMPTS[ui.prompt]}”</p><button data-act="prompt-next">Another question</button></div></section>` : "";
   return `<div id="table">${ctx.topBar(`<span class="rnd"><small>ROUND</small>${v.round}/${v.rounds}</span><span class="sclock"><small>${v.phase === "play" ? "CLOCK" : v.phase === "vote" && !v.vote?.final ? "STOPPED" : "TIME"}</small><b>${mmss(leftOf(v))}</b></span>`)}
-    <div class="scroll">${over ? reveal(v, ctx) : ""}<div class="room n${n}"><div class="desk"><div class="lamp"></div><div class="desk-in">${centre}</div></div><div class="chips">${agents}</div></div>
-      <section class="dossier"><div class="eyebrow">Possible locations <span>${spyMe ? "· tap to cross off" : "· tap to cross off what it's not"}</span></div>${locs}</section></div>${dock(v, ctx, me)}</div>`;
+    <div class="scroll">${over ? reveal(v, ctx) : ""}${briefing}<div class="room n${n}"><div class="desk"><div class="lamp"></div><div class="desk-in">${centre}</div></div><div class="chips">${agents}</div></div>
+      <section class="dossier"><div class="notebook-head"><div><h2>Location notebook</h2><p>${LOCATIONS.length - ui.crossed.size} possible · your marks stay private</p></div><button data-act="reset-locations" ${ui.crossed.size ? "" : "disabled"}>Reset</button></div><div class="notebook-tools"><button data-act="filter-locations" aria-pressed="${ui.remaining}">${ui.remaining ? "Show all locations" : "Hide ruled-out locations"}</button><span>Tap a place to rule it out</span></div>${locs}${ui.remaining && ui.crossed.size === LOCATIONS.length ? `<p class="empty-note">All locations ruled out. Reset your notebook to reconsider.</p>` : ""}</section></div>${dock(v, ctx, me)}</div>`;
 }
 function caseShut(v, ctx) {   // after the round: the location card lies face up in the middle
   const o = v.outcome; if (!o) return "";
@@ -81,15 +92,18 @@ function dock(v, ctx, me) {
   let status = "", actions = "";
   const others = v.players.filter(p => p.id !== S.me);
   const pickBtns = (act, list) => `<div class="targets ${act}">${list.map(p => `<button class="tgt" data-act="${act}" data-t="${p.id}"><span class="av" style="background:${ctx.SEAT[v.players.indexOf(p)]}">${esc(p.name[0]?.toUpperCase())}</span><span class="tn">${esc(p.name)}</span></button>`).join("")}${act === "accuse" && v.phase === "play" ? `<button class="btn ghost small" data-act="unpick">Back</button>` : ""}</div>`;
-  if (v.phase === "play") {
+  if (ui.suspect && (v.phase === "play" || (v.phase === "final" && mine))) {
+    status = `Accuse ${esc(ctx.plainName(ui.suspect))}?`;
+    actions = `<div class="confirm-accuse"><p>${v.phase === "play" ? "This uses your one clock stop this round. " : ""}Everyone except the suspect must agree. Convict an innocent player and the spy wins.</p><div class="opts"><button class="btn reject" data-act="accuse-confirm">Confirm accusation</button><button class="btn ghost" data-act="accuse-cancel">Go back</button></div></div>`;
+  } else if (v.phase === "play") {
     if (ui.pick === "accuse") { status = "Stop the clock — who's the spy?"; actions = pickBtns("accuse", others); }
     else if (ui.pick === "guess") {
       status = ui.guess ? `Guess ${esc(LOC[ui.guess].name)}? You can't take it back.` : "Where are you? Tap a location";
-      actions = `<div class="locs pick">${LOCATIONS.filter(l => !ui.crossed.has(l.id)).map(l => `<button class="lc ${ui.guess === l.id ? "here" : ""}" data-act="guesspick" data-l="${l.id}"><i>${l.icon}</i>${esc(l.name)}</button>`).join("")}</div>
+      actions = `<div class="locs pick">${LOCATIONS.map(l => `<button class="lc ${ui.crossed.has(l.id) ? "ruled-out" : ""} ${ui.guess === l.id ? "here" : ""}" data-act="guesspick" data-l="${l.id}"><i>${l.icon}</i>${esc(l.name)}</button>`).join("")}</div>
         <div class="row" style="justify-content:center;width:100%"><button class="btn" data-act="guessgo" ${ui.guess ? "" : "disabled"}>Reveal & guess</button><button class="btn ghost small" data-act="unpick">Back</button></div>`;
     } else {
       const asking = v.asker === S.me;
-      status = asking ? "Your question — ask someone out loud, then tap who you asked" : `${esc(ctx.nameOf(v.asker))} ${v.asker === S.me ? "are" : "is"} asking a question`;
+      status = asking ? "Ask out loud, hear their answer, then pass to them" : `${esc(ctx.nameOf(v.asker))} ${v.asker === S.me ? "are" : "is"} asking a question`;
       const askable = others.filter(p => p.id !== v.prevAsker || v.players.length <= 2);
       actions = `${asking ? pickBtns("ask", askable) : ""}<div class="row moves">${v.stopped.includes(S.me) ? `<span class="muted" style="font-size:13px">You've used your clock stop this round</span>` : `<button class="btn reject stampbtn" data-act="accuse-open">⏸ Stop the clock & accuse</button>`}${v.you?.spy ? `<button class="btn guessbtn" data-act="guess-open">I know where we are!</button>` : ""}</div>`;
     }
@@ -109,13 +123,18 @@ function dock(v, ctx, me) {
   return `<div class="dock ${mine || (v.phase === "play" && v.asker === S.me) ? "mine" : ""}"><div class="dockhead"><span class="status ${mine ? "you" : ""}">${status}${timer}</span><span class="pts">${me ? `${me.score} pt${me.score === 1 ? "" : "s"}` : ""}</span></div>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
 }
 function onAct(a, el, ctx) {
-  if (a === "peek") { ui.peek = !ui.peek; ctx.render(); return true; }
+  if (a === "peek") { clearTimeout(peekTimer); ui.peek = !ui.peek; if (ui.peek) peekTimer = setTimeout(hideSecret, 8000); ctx.render(); return true; }
+  if (a === "prompt-next") { ui.prompt = (ui.prompt + 1) % PROMPTS.length; ctx.render(); return true; }
+  if (a === "filter-locations") { ui.remaining = !ui.remaining; ctx.render(); return true; }
+  if (a === "reset-locations") { ui.crossed.clear(); ctx.render(); return true; }
+  if (a === "accuse-cancel") { ui.suspect = null; ctx.render(); return true; }
+  if (a === "accuse-confirm") { const target = ui.suspect; if (!target) return true; ui.suspect = null; ui.pick = null; ctx.room.act({ type: "accuse", target }); return true; }
   if (a === "cross") { const l = el.dataset.l; ui.crossed.has(l) ? ui.crossed.delete(l) : ui.crossed.add(l); ctx.render(); return true; }
   if (a === "ask") { ctx.room.act({ type: "ask", target: el.dataset.t }); return true; }
   if (a === "accuse-open") { ui.pick = "accuse"; ctx.render(); return true; }
   if (a === "guess-open") { ui.pick = "guess"; ui.guess = null; ctx.render(); return true; }
   if (a === "unpick") { ui.pick = null; ctx.render(); return true; }
-  if (a === "accuse") { ui.pick = null; ctx.room.act({ type: "accuse", target: el.dataset.t }); return true; }
+  if (a === "accuse") { ui.suspect = el.dataset.t; ctx.render(); return true; }
   if (a === "guesspick") { ui.guess = el.dataset.l; ctx.render(); return true; }
   if (a === "guessgo") { const loc = ui.guess; ui.pick = null; ui.guess = null; ctx.room.act({ type: "guess", loc }); return true; }
   if (a === "vote") { el.parentElement.classList.add("sent"); ctx.room.act({ type: "vote", yes: el.dataset.y === "1" }); return true; }

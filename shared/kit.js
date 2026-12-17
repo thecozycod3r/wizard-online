@@ -9,7 +9,8 @@ import { hscroll } from "./hscroll.js";
 import { preload } from "./preload.js";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-export const SEAT = ["#f3d48a", "#7fb0ff", "#5fd39a", "#ff8a73", "#c6a2ff", "#f5a8d6", "#7fe3e0", "#ffc27a", "#b5e36b", "#ff9fb0", "#9fd0ff", "#e0c3ff"];
+export const SEAT = ["#f3d48a", "#7fb0ff", "#5fd39a", "#ff8a73", "#c6a2ff", "#f5a8d6", "#7fe3e0", "#ffc27a", "#b5e36b", "#ff9fb0", "#9fd0ff", "#e0c3ff",
+  "#d9c7a0", "#8fe0b8", "#ffb3d9", "#a9b8ff", "#f0e07a", "#ff9c6b", "#b0e8e0", "#d8a0c8"];   // 20 seats (Mafia)
 export const CROWN = `<svg class="crown" viewBox="0 0 30 22" aria-label="Leader"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".55" stop-color="#f2c14e"/><stop offset="1" stop-color="#b7832a"/></linearGradient></defs><path d="M2 7l6.5 5L15 2l6.5 10L28 7l-2.6 12H4.6z" fill="url(#cg)" stroke="#7a5418" stroke-width="1.2" stroke-linejoin="round"/><rect x="4.4" y="17.6" width="21.2" height="3.4" rx="1.2" fill="url(#cg)" stroke="#7a5418" stroke-width="1"/></svg>`;
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* off */ } } };
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -217,8 +218,8 @@ initAgain(room, `${cfg.path}`);
         <span class="dot ${p.online ? "" : "off"}"></span>${host && p.id !== S.me ? `<button class="btn ghost small" data-act="kick" data-pid="${p.id}">Remove</button>` : ""}</li>`).join("")}</ul>
         ${n < cfg.min ? `<p class="muted" style="margin:0">Waiting for ${cfg.min - n} more player${cfg.min - n === 1 ? "" : "s"}…</p>` : ""}</section>
       <section class="panel"><div class="eyebrow">This game</div>${cfg.lobby ? cfg.lobby(L, host, ctx) : ""}
-        <div class="row" style="justify-content:space-between"><span>Turn timer</span>${seg("timer", cfg.timers || [[20, "20 s"], [30, "30 s"], [60, "1 min"]], L.settings.timer || 30, host)}</div>
-        <p class="muted" style="margin:0;font-size:14px">If someone runs out of time, the game plays for them.</p></section>
+        ${cfg.turnTimer === false ? "" : `<div class="row" style="justify-content:space-between"><span>Turn timer</span>${seg("timer", cfg.timers || [[20, "20 s"], [30, "30 s"], [60, "1 min"]], L.settings.timer || 30, host)}</div>
+        <p class="muted" style="margin:0;font-size:14px">If someone runs out of time, the game plays for them.</p>`}</section>
       <div class="row" style="justify-content:center">${host ? `<button class="btn" data-act="start" ${n < cfg.min ? "disabled" : ""}>Start game</button>` : `<span class="muted">Waiting for the host to start…</span>`}${rulesBtn()}</div>
       <div class="err" style="text-align:center">${esc(S.error || S.status)}</div></div>`;
   }
@@ -233,7 +234,7 @@ initAgain(room, `${cfg.path}`);
       // rules may be a function of the table's settings and size (once a game exists, the game's; in the lobby, the lobby's)
       const g = S.mode !== "lobby" && v ? v : null;
       const R = typeof cfg.rules === "function" ? cfg.rules({ ...(cfg.defaults || {}), ...((g ? g.settings : S.lobby?.settings) || {}) }, (g || S.lobby)?.players?.length) : cfg.rules;
-      const t = [["basics", "How to play"], ["cards", "Cards"], ["full", "Full rules"]].filter(([k]) => R[k]);
+      const t = [["basics", "How to play"], ["cards", cfg.cardsTab || "Cards"], ["full", "Full rules"]].filter(([k]) => R[k]);
       return sheet("Rules", `${cfg.tutorial === false ? "" : `<a class="tutlink" href="../tutorial/?g=${cfg.path}" target="_blank" rel="noopener">▶ Watch the video tutorial</a>`}<div class="tabs" role="tablist">${t.map(([k, l]) => `<button role="tab" aria-selected="${ui.tab === k}" data-act="tab" data-k="${k}">${l}</button>`).join("")}</div><div class="sheetbody guide">${R[ui.tab] || R.basics}</div>`);
     }
     if (ui.overlay === "scores" && v) return sheet(cfg.scoresTitle || "Scores", `<div class="sheetbody">${cfg.scores(ctx)}</div>`);

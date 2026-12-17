@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1418">
 <title>Bluff · Table Night</title>
 <meta name="description" content="Bluff for 3–8 players on your phones. Start a table, share the link, lie with a straight face.">
@@ -198,8 +198,8 @@ body{background:
 @media (prefers-reduced-motion:reduce){ .hc{transition:none} }
 </style>
 <script type="module">import { CSS } from "../drinks/cards.js"; const s = document.createElement("style"); s.textContent = CSS; document.head.append(s);</script>
-</head>
-<body>
+<link rel="stylesheet" href="../shared/phone.css?v=1"><link rel="stylesheet" href="../shared/glass.css?v=1"><script type="module" src="../shared/glass.js?v=1"></script></head>
+<body data-phone-game="bluff">
 <div id="app"></div>
 <script type="module" src="app.js"></script>
 </body>

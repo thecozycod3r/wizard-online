@@ -1,4 +1,4 @@
-"""Seat guard: a fresh phone can't take a seat being played elsewhere (no role leaks); a dropped player can rejoin with two taps."""
+"""Seat guard: another account can't take any seat (no role leaks); a dropped player signs in on another phone and is back in her seat."""
 import time
 from playwright.sync_api import sync_playwright
 import sys
@@ -30,14 +30,13 @@ with sync_playwright() as pw:
     check("all 5 players still hold their own seats", all(p.evaluate("() => !!window.__ava.S.view?.role") for p in pages))
     x.context.close()
     # 2. Anya's phone dies; she reopens the link in another browser and takes her seat back (two taps)
+    # (signed in with her own Google account: her seat comes straight back, no picking)
+    anya_uid = pages[1].evaluate("() => localStorage.getItem('tn-test-uid')")
     ctxs[1].close(); t = time.time()
-    y = cr.new_context(viewport={"width": 390, "height": 844}).new_page(); y.on("pageerror", lambda e: errs.append(("anya2", str(e))))
-    y.goto(link); y.fill("#nm", "Anya"); y.click("text=Join game"); y.wait_for_selector("text=Which player are you?", timeout=20000)
-    btn = y.locator('li:has-text("Anya") [data-act="claim"]')
-    btn.wait_for(timeout=40000); print(f"   Anya's seat free to take after {time.time() - t:.0f}s")
-    btn.click(); time.sleep(.3)
-    check("first tap only asks to confirm", "Yes, I'm Anya" in btn.inner_text() and not y.evaluate("() => window.__ava.S.me"))
-    btn.click(); y.wait_for_selector(".bar", timeout=20000)
+    yc = cr.new_context(viewport={"width": 390, "height": 844}); yc.add_init_script(f"localStorage.setItem('tn-test-uid', '{anya_uid}')")
+    y = yc.new_page(); y.on("pageerror", lambda e: errs.append(("anya2", str(e))))
+    y.goto(link); y.fill("#nm", "Anya"); y.click("text=Join game")
+    y.wait_for_selector(".bar", timeout=40000); print(f"   Anya back in her seat after {time.time() - t:.0f}s")
     check("second tap rejoins with her own role", y.evaluate("() => window.__ava.S.view.role") == roles["Anya"], y.evaluate("() => window.__ava.S.view.role"))
     print("page errors:", errs or "none"); print("ALL PASS" if all(res) and not errs else "SOME FAILED")
     cr.close()

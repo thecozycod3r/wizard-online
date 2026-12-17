@@ -3,15 +3,13 @@ import {startTable,esc} from '../shared/kit.js';
 import {RULES} from './rules.js';
 import {PACK_INFO} from './packinfo.js';
 
-const SAME='\u2063SAME\u2063';  // invisible-separator token, never in real card text
+import {SAME,tidy} from './tidy.js';
 let data;
 try{const r=await fetch('./catalog.json');if(!r.ok)throw Error('Catalog unavailable');data=await r.json();tidy(data.cards);E.setCatalog(data);}
 catch(e){document.querySelector('#app').innerHTML='<main class="loading"><h1>The library couldn’t load.</h1><p>Check your connection and try again.</p><button class="btn" onclick="location.reload()">Retry</button></main>';throw e;}
 
 // Display-only clean-up of the imported text: convention tags like "(Pax East 2014)" are dropped, and the
 // "repeat your answer here" marker on two prompts becomes a token that fill() replaces with the first answer.
-function tidy(cards){for(const c of cards){c.text=c.text.replace(/\s*\(Pax (?:East|Prime)[^)]*\)\s*$/i,'').replace(/_*\[SAME CARD AGAIN\]_*|\(SAME CARD AGAIN\)\s*/gi,SAME)
-  .replace(/(^|[^#\w])([A-Za-z]+)(_{2,})/g,'$1$2 $3').replace(/(_{2,})([A-Za-z])/g,'$1 $2');}}  // "loves___" → "loves ___" (not #hashtag___ or ___2)
 const packs=data.packs, byId=new Map(packs.map(p=>[p.id,p]));
 const base=packs.find(p=>p.group==='Base edition');
 const ui={selected:[],round:0,query:'',group:'',choice:null,pending:null,open:{themed:false}};
