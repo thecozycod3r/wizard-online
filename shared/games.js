@@ -2,6 +2,9 @@
 // Used by the home page (filters, "Join a game" by code) and by "Play again, same group".
 export const GAMES = [
   { path: "mafia", letter: "V", name: "Mafia", min: 5, max: 20, mins: 30, tags: ["party", "roles", "bluff"] },
+  { path: "forsale", letter: "Q", name: "For Sale", min: 3, max: 6, mins: 20, tags: ["cards", "party", "quick"] },
+  { path: "winecellar", letter: "X", name: "Wine Cellar", min: 2, max: 8, mins: 20, tags: ["cards", "strategy", "quick"] },
+  { path: "spiceroad", letter: "G", name: "Spice Road", min: 2, max: 5, mins: 40, tags: ["cards", "strategy"] },
   { path: "katootsie", letter: "O", name: "Katootsie!", min: 2, max: 10, mins: 60, tags: ["party", "words"] },
   { path: "kittens", letter: "E", name: "Exploding Kittens", min: 2, max: 10, mins: 20, tags: ["cards", "party", "luck", "quick"] },
   { path: "azul", desktopOnly: true, letter: "Z", name: "Azul", min: 2, max: 4, mins: 40, tags: ["strategy"] },

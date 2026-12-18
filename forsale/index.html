@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2a4d">
+<title>For Sale · Table Night</title>
+<meta name="description" content="For Sale for 3–6 players on your phones: bid for houses, then sell them for cheques.">
+<meta property="og:title" content="For Sale — join my game">
+<meta property="og:description" content="Tap the link, enter your name, buy low and sell high.">
+<meta property="og:image" content="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../shared/kit.css?v=1">
+<style>
+/* Layout: what's for sale across the top (houses, then cheques), the other players under it, your wallet and houses in the dock.
+   Look: a 1960s estate agent's brochure — cream paper cards, mint, coral and mustard on navy. */
+:root{--bg:#1d2a4d;--bg2:#26365f;--panel:rgba(38,54,95,.84);--line:rgba(251,243,228,.16);--ink:#fbf3e4;--dim:#c3cbe0;--gold:#f2b134;--gold-2:#ffd27a;
+  --mint:#7fd1b9;--coral:#ff7a59;--cream:#fbf3e4;--navy:#1d2a4d;
+  --display:"DM Serif Display",Georgia,serif;--body:"Outfit",system-ui,sans-serif;--num:"Outfit",system-ui,sans-serif;color-scheme:dark;--dockbg:rgba(20,30,58,.96);
+  --bgimg:url("/forsale/art/fs-hero@2x.webp?v=1")}
+html{background:radial-gradient(ellipse 120% 70% at 50% 0%,#2c3f70,#1d2a4d 60%,#141d38) fixed #1d2a4d}
+.title{font-family:var(--display);font-weight:400;letter-spacing:.01em}
+.btn{background:linear-gradient(180deg,#ffd27a,var(--gold));color:#2b1c00}
+.btn.ghost{background:rgba(251,243,228,.08);color:var(--ink)}
+.fx-banner{background:rgba(20,30,58,.95);border-color:rgba(127,209,185,.45)} .fx-banner .t{font-family:var(--display);font-weight:400}
+.sheet,.toast{background:var(--bg2)}
+.fx-welcome{background:radial-gradient(ellipse at 50% 40%,rgba(44,63,112,.97),rgba(14,20,40,.99) 70%)}
+/* a house card: cream paper, the building on top, the big number below */
+.house{--hw:clamp(54px,15vw,78px);position:relative;width:var(--hw);aspect-ratio:2/3;flex:none;border-radius:9px;overflow:hidden;background:var(--cream);
+  box-shadow:0 0 0 2px var(--cream),0 0 0 3.5px rgba(29,42,77,.5),0 6px 12px rgba(0,0,0,.45);display:flex;flex-direction:column;color:var(--navy)}
+.house img{width:100%;height:64%;object-fit:cover;display:block;background:#dfe9e2}
+.house b{flex:1;display:grid;place-items:center;font:400 calc(var(--hw) * .42)/1 var(--display);border-top:3px solid var(--c,var(--mint))}
+.house.t1{--c:#b8b0a0}.house.t2{--c:var(--mint)}.house.t3{--c:#8fb7ff}.house.t4{--c:var(--gold)}.house.t5{--c:var(--coral)}.house.t6{--c:#c47cff}
+.fan .c .house,.wl-fan .house{--hw:100%;width:100%;height:100%}
+.cheque{--cw:clamp(70px,20vw,104px);width:var(--cw);aspect-ratio:1.9/1;flex:none;border-radius:8px;padding:5px 7px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;
+  background:repeating-linear-gradient(135deg,rgba(29,42,77,.05) 0 3px,transparent 3px 7px),linear-gradient(180deg,#e9f7f1,#cfeee3);color:var(--navy);box-shadow:0 0 0 1.5px #9fd8c5,0 6px 12px rgba(0,0,0,.4)}
+.cheque small{font:700 8px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.cheque b{font:800 calc(var(--cw) * .2)/1 var(--num);text-align:right}
+.cheque.rich{background:repeating-linear-gradient(135deg,rgba(29,42,77,.05) 0 3px,transparent 3px 7px),linear-gradient(180deg,#fff1cc,#ffd98a);box-shadow:0 0 0 1.5px var(--gold),0 6px 14px rgba(242,177,52,.35)}
+.cheque.zero{background:linear-gradient(180deg,#e9e4da,#d3cdc2)} .cheque.zero b{opacity:.6}
+.cheque.mini{--cw:62px}
+/* the table */
+.board{display:flex;flex-direction:column;gap:10px;padding:8px 0 10px}
+.mk{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:14px 8px 8px;border-radius:18px;background:rgba(251,243,228,.06);box-shadow:inset 0 0 0 1px var(--line)}
+.mk .house.low{transform:rotate(-2deg)} .mk .house.best{box-shadow:0 0 0 2px var(--cream),0 0 0 4.5px var(--gold),0 8px 18px rgba(242,177,52,.35)}
+.mk.cheques{gap:8px}
+.hint{margin:0;text-align:center;font-size:14.5px;color:var(--dim)} .hint b{color:var(--ink)}
+.sold{text-align:center;padding:26px 0} .sold b{display:block;font:400 34px var(--display)} .sold span{color:var(--dim)}
+.chips.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.seat.chip{flex:0 1 auto;min-width:0;max-width:calc(50% - 4px);gap:7px;padding:7px 10px 7px 7px}
+.seat .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.seat .nm .sub{display:block;font-size:12px;font-weight:600;color:var(--dim)}
+.seat.top .nm .sub{color:var(--gold-2)} .seat.out{opacity:.6}
+.seat.turn{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(242,177,52,.4)}
+.seat .val{font-weight:800;font-size:14px}
+/* dock */
+.wallet{display:flex;gap:16px} .wallet span{display:flex;flex-direction:column} .wallet small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)} .wallet b{font:800 20px var(--num)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:12px} .stepper .btn{width:52px;min-height:48px;font-size:24px;padding:0} .stepper output{font:800 26px var(--num);min-width:110px;text-align:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap} .actions .btn{flex:1 1 140px}
+.hand{display:flex;gap:7px;overflow-x:auto;padding:12px 4px 4px;scrollbar-width:none} .hand::-webkit-scrollbar{display:none}
+.hand .house{--hw:clamp(46px,13vw,64px);transition:transform .25s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+.hand .house.ok{cursor:pointer} .hand .house.chosen{transform:translateY(-10px) scale(1.05);box-shadow:0 0 0 2px var(--cream),0 0 0 4.5px var(--coral),0 10px 18px rgba(255,122,89,.4)}
+.hand:has(.chosen) .house:not(.chosen){opacity:.5}
+.dock .dockhead{flex-wrap:nowrap} .dock .seat.me .nm{display:none} .dock .seat.me{max-width:none;flex:none}
+/* effects */
+.reveal{display:flex;justify-content:center;padding-top:6px} .reveal .house{--hw:70px}
+.sale{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin-top:8px}
+.sp{display:flex;flex-direction:column;align-items:center;gap:4px;animation:flipin .45s cubic-bezier(.2,1.2,.4,1) both} .sp .house{--hw:48px} .sp span{font-size:12px;font-weight:800;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .sp.mine span{color:var(--gold-2)}
+@keyframes flipin{from{transform:rotateY(90deg) scale(.8);opacity:0}}
+.hist{display:flex;flex-direction:column;gap:10px} .prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--bg2);border-radius:12px;padding:10px 12px} .prow.win{box-shadow:0 0 0 1.5px var(--gold)} .prow .muted{font-size:13px;width:100%;order:3}
+.ftab{width:100%;border-collapse:collapse;font-size:14px} .ftab td,.ftab th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tbl small{color:var(--dim)} h4{margin:14px 0 6px;color:var(--gold-2)}
+/* lobby: a property listing */
+.page:has(#link)>.hero{background:var(--cream);color:var(--navy);border-radius:16px;border-top:10px solid var(--coral);padding:20px 18px;box-shadow:0 16px 34px rgba(0,0,0,.45)}
+.page:has(#link)>.hero .title{color:var(--navy)} .page:has(#link)>.hero .eyebrow{color:#b5462c} .page:has(#link)>.hero p{color:#4a5270!important}
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;padding:22px 0 max(14px,env(safe-area-inset-bottom));flex-wrap:nowrap;background:linear-gradient(to bottom,rgba(29,42,77,0),var(--bg) 38%)}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:18px}
+@media (max-height:640px){.house{--hw:clamp(44px,12vw,62px)}.mk{padding:8px 6px 6px;gap:7px}.board{gap:6px}}
+@media (min-width:700px){.house{--hw:86px}.hand .house{--hw:68px}}
+@media (prefers-reduced-motion:reduce){.sp{animation:none}.hand .house{transition:none}}
+</style>
+<link rel="stylesheet" href="../shared/phone.css?v=1"><link rel="stylesheet" href="../shared/glass.css?v=1"><script type="module" src="../shared/glass.js?v=1"></script></head>
+<body data-phone-game="forsale">
+<div id="app"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

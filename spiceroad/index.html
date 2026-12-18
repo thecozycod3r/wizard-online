@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16302e">
+<title>Spice Road · Table Night</title>
+<meta name="description" content="Century: Spice Road for 2–5 players on your phones: trade spices, fill orders.">
+<meta property="og:title" content="Spice Road — join my game">
+<meta property="og:description" content="Tap the link, enter your name, start trading.">
+<meta property="og:image" content="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../shared/kit.css?v=1">
+<style>
+/* Layout: orders and the merchant row across the top, other caravans below, your caravan / hand / played cards in the dock.
+   Look: a Persian-miniature bazaar — turquoise tiles, parchment cards, gold edges, four spice colours. */
+:root{--bg:#16302e;--bg2:#1f403c;--panel:rgba(31,64,60,.86);--line:rgba(242,230,201,.16);--ink:#f6efdc;--dim:#c4d3c8;--gold:#d9a531;--gold-2:#f2cf74;
+  --parch:#f2e6c9;--Y:#e9b31c;--R:#c8382f;--G:#5c8f3e;--B:#7a4a26;--display:"Marcellus",Georgia,serif;--body:"Manrope",system-ui,sans-serif;--num:"Manrope",system-ui,sans-serif;color-scheme:dark;--dockbg:rgba(14,32,30,.97);
+  --bgimg:url("/spiceroad/art/sr-hero@2x.webp?v=1")}
+html{background:radial-gradient(ellipse 110% 70% at 50% 0%,#24504b,#16302e 60%,#0d1f1d) fixed #16302e}
+.title{font-family:var(--display);font-weight:400;letter-spacing:.02em}
+.btn{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2a1a02} .btn.ghost{background:rgba(242,230,201,.08);color:var(--ink)}
+.fx-banner{background:rgba(14,32,30,.95);border-color:rgba(217,165,49,.45)} .fx-banner .t{font-family:var(--display)}
+.sheet,.toast{background:var(--bg2)} .fx-welcome{background:radial-gradient(ellipse at 50% 40%,rgba(36,80,75,.97),rgba(8,20,18,.99) 70%)}
+/* spice cubes */
+.cu{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.4);margin:1px}
+.cu.Y{background:var(--Y)}.cu.R{background:var(--R)}.cu.G{background:var(--G)}.cu.B{background:var(--B)}.cu.U{background:#9aa;border-radius:50%}.cu.s{width:10px;height:10px}
+/* merchant card: parchment with a tile border */
+.mc{--mw:clamp(64px,18vw,84px);width:var(--mw);aspect-ratio:3/4;flex:none;border-radius:9px;background:var(--parch);color:#3a2a10;display:grid;place-items:center;padding:6px;box-sizing:border-box;
+  box-shadow:0 0 0 2px #2a9d8f,0 0 0 3.5px rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.4);cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.mc.up{box-shadow:0 0 0 2px #8a7bd1,0 0 0 3.5px rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.4)} .mc.spice{box-shadow:0 0 0 2px var(--gold),0 0 0 3.5px rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.4)}
+.mf{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1px;max-width:100%} .mf b{font:800 18px var(--num);width:100%;text-align:center;line-height:1}
+.mf.tr{flex-direction:column;flex-wrap:nowrap} .mf.tr span{display:flex;flex-wrap:wrap;justify-content:center} .mf.up b{width:auto;margin-right:3px}
+.mc.chosen,.pc.chosen{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold-2),0 0 0 6px #c8382f,0 10px 20px rgba(0,0,0,.5)}
+.mc.used{--mw:44px;opacity:.55;cursor:default;padding:3px} .mc.used .cu{width:8px;height:8px} .mc.used .mf b{font-size:11px}
+/* order card */
+.pc{--pw:clamp(58px,16.5vw,78px);position:relative;width:var(--pw);aspect-ratio:3/4;flex:none;border-radius:9px;padding:6px 4px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,#f7e9c4,#e8cf93);color:#3a2a10;box-shadow:0 0 0 2px #c8382f,0 6px 12px rgba(0,0,0,.4);cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.pc b{font:400 calc(var(--pw) * .36)/1 var(--display)} .pc .need{display:flex;flex-wrap:wrap;justify-content:center}
+.pc.can{box-shadow:0 0 0 2px #c8382f,0 0 0 5px rgba(127,220,140,.7),0 6px 14px rgba(0,0,0,.4)}
+.coin{position:absolute;top:-9px;right:-7px;width:20px;height:20px;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.5)} .coin.gold{background:radial-gradient(circle at 35% 30%,#fff3b0,#e2b134 60%,#a87a12)} .coin.silver{background:radial-gradient(circle at 35% 30%,#fff,#c9d2d6 60%,#7d8a90)}
+.fan .c .pc,.fan .c .mc,.wl-fan .pc,.wl-fan .mc{--pw:100%;--mw:100%;width:100%;height:100%}
+/* table */
+.board{display:flex;flex-direction:column;gap:6px;padding:6px 0 10px}
+.lbl{font:800 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);padding:0 4px} .lbl small{letter-spacing:0;text-transform:none;font-weight:600;color:var(--dim);margin-left:6px}
+.prow,.mrow{display:flex;gap:8px;overflow-x:auto;padding:10px 6px 8px;scrollbar-width:none} .prow::-webkit-scrollbar,.mrow::-webkit-scrollbar{display:none}
+.slot{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none} .cost{font-size:11px;font-weight:800;color:var(--dim)} .bonus{font-size:11px;font-weight:800;color:var(--gold-2)}
+.chips.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.seat.chip{flex:0 1 auto;min-width:0;max-width:calc(50% - 4px);gap:7px;padding:7px 10px 7px 7px;flex-wrap:wrap} .seat .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.seat .nm .sub{display:block;font-size:12px;font-weight:600;color:var(--dim)} .seat.turn{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(217,165,49,.4)}
+.seat .mini{display:flex;gap:5px;font-size:12px;font-weight:800;width:100%} .seat .mini .cu{width:10px;height:10px}
+/* dock */
+.car{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .car .cc{display:flex;align-items:center;gap:3px} .car b{font:800 18px var(--num)} .car.big .cu{width:20px;height:20px}
+.car .tot{margin-left:auto;font-weight:800;color:var(--dim);font-size:13px} .car .tot.over{color:#ff8a73}
+.dock .dockhead{flex-wrap:nowrap} .dock .seat.me{max-width:none;flex:none} .dock .seat.me .nm{display:none} .dock .status{font-size:15px;overflow-wrap:anywhere} .dock .status .cu{width:13px;height:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap} .actions .btn{flex:1 1 140px}
+.ups{display:flex;gap:6px;flex-wrap:wrap;justify-content:center} .upb{min-height:44px;padding:6px 10px;display:flex;align-items:center;gap:3px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:12px} .stepper .btn{width:52px;min-height:46px;font-size:24px;padding:0} .stepper output{font:800 22px var(--num);min-width:60px;text-align:center}
+.hand{display:flex;gap:7px;overflow-x:auto;padding:10px 4px 4px;scrollbar-width:none} .hand::-webkit-scrollbar{display:none}
+.played{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none} .played small{font-size:11px;color:var(--dim);margin-right:4px;text-transform:uppercase;letter-spacing:.1em}
+#table:not(.myturn) .mc:not(.used),#table:not(.myturn) .pc{cursor:default}
+.reveal{display:flex;justify-content:center;padding-top:6px} .reveal .pc{--pw:72px}
+.hist{display:flex;flex-direction:column;gap:10px} .prow2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--bg2);border-radius:12px;padding:10px 12px} .prow2.win{box-shadow:0 0 0 1.5px var(--gold)} .prow2 .muted{font-size:13px;width:100%}
+.page:has(#link)>.hero{background:linear-gradient(180deg,#f7e9c4,#e8cf93);color:#3a2a10;border-radius:16px;padding:20px 18px;box-shadow:0 0 0 3px #2a9d8f,0 16px 34px rgba(0,0,0,.45)}
+.page:has(#link)>.hero .title{color:#7a2a18} .page:has(#link)>.hero .eyebrow{color:#2a7d72} .page:has(#link)>.hero p{color:#5a4022!important}
+.page:has(#link)>.row:has([data-act="rules"]){position:sticky;bottom:0;z-index:5;padding:22px 0 max(14px,env(safe-area-inset-bottom));flex-wrap:nowrap;background:linear-gradient(to bottom,rgba(22,48,46,0),var(--bg) 38%)}
+.page:has(#link)>.row:has([data-act="rules"]) .btn[data-act="start"]{flex:1;min-height:54px;font-size:18px}
+@media (max-height:680px){.mc{--mw:clamp(56px,15vw,72px)}.pc{--pw:clamp(52px,14vw,68px)}.prow,.mrow{padding:8px 4px 4px}}
+@media (min-width:700px){.mc{--mw:92px}.pc{--pw:84px}.prow,.mrow{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.mc,.pc{transition:none}}
+</style>
+<link rel="stylesheet" href="../shared/phone.css?v=1"><link rel="stylesheet" href="../shared/glass.css?v=1"><script type="module" src="../shared/glass.js?v=1"></script></head>
+<body data-phone-game="spiceroad">
+<div id="app"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
