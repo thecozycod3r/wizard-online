@@ -48,12 +48,7 @@ export function act(G, pid, a) {
     if (pid in G.bids) throw new Error("You've already bid.");
     if (!G.hands[pid].includes(+a.card)) throw new Error("That bottle isn't in your hand.");
     G.bids[pid] = +a.card; G.seq++;
-    if (!waitingOn(G).length) {
-      for (const [p, c] of Object.entries(G.bids)) G.hands[p].splice(G.hands[p].indexOf(c), 1);
-      G.order = Object.keys(G.bids).sort((x, y) => G.bids[y] - G.bids[x]);
-      G.phase = "take";
-      G.last = { n: ++G.n, kind: "bids", bids: { ...G.bids }, order: G.order.slice() };
-    }
+    if (!waitingOn(G).length) showBids(G);
     return G;
   }
   if (a.type === "take") {
@@ -66,14 +61,22 @@ export function act(G, pid, a) {
     if (end === "top") cel.unshift(c); else cel.push(c);
     G.order.shift(); G.seq++;
     G.last = { n: ++G.n, kind: "take", pid, card: c, end };
-    if (!G.order.length) {
-      G.log.push({ round: G.round, bids: { ...G.bids } });
-      if (G.round === ROUNDS) { G.leftover = Object.values(G.bids); finish(G); G.last.over = true; }
-      else { G.prizes = Object.values(G.bids).sort((x, y) => x - y); G.bids = {}; G.round++; G.phase = "bid"; G.last.next = true; }
-    }
+    if (!G.order.length) endRound(G);
     return G;
   }
   throw new Error("Unknown action.");
+}
+
+function showBids(G) {
+  for (const [p, c] of Object.entries(G.bids)) G.hands[p].splice(G.hands[p].indexOf(c), 1);
+  G.order = Object.keys(G.bids).sort((x, y) => G.bids[y] - G.bids[x]);
+  G.phase = "take";
+  G.last = { n: ++G.n, kind: "bids", bids: { ...G.bids }, order: G.order.slice() };
+}
+function endRound(G) {
+  G.log.push({ round: G.round, bids: { ...G.bids } });
+  if (G.round === ROUNDS) { G.leftover = Object.values(G.bids); finish(G); G.last.over = true; }
+  else { G.prizes = Object.values(G.bids).sort((x, y) => x - y); G.bids = {}; G.round++; G.phase = "bid"; G.last.next = true; }
 }
 
 // a cellar's score, bottle by bottle: age at its final position, plus every client bonus it earns
@@ -136,4 +139,17 @@ export function smartAction(G, pid) {
   let best = null;
   for (const c of G.prizes) for (const end of G.cellar[pid].length ? ["top", "bottom"] : ["top"]) { const v = placeValue(G, pid, c, end); if (!best || v > best.v) best = { v, c, end }; }
   return { type: "take", card: best.c, end: best.end };
+}
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  const owed = G.phase === "client" || G.phase === "bid" || (G.phase === "take" && G.order.includes(pid));
+  G.players = G.players.filter(p => p.id !== pid);
+  for (const k of ["hands", "offers", "client", "cellar", "bids"]) delete G[k][pid];
+  if (owed) G.prizes.shift();                 // one prize each: theirs, the lowest bottle, goes too
+  G.order = G.order.filter(p => p !== pid);
+  G.seq++; G.last = { n: ++G.n, kind: "removed" };
+  if (G.phase === "client" && !waitingOn(G).length) { G.phase = "bid"; G.round = 1; }
+  else if (G.phase === "bid" && !waitingOn(G).length) showBids(G);
+  else if (G.phase === "take" && !G.order.length) endRound(G);
 }

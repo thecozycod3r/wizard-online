@@ -195,3 +195,14 @@ export function smartAction(G, pid) {
   else card = byS.slice().reverse().find(id => !wins(id)) || byS[0];  // keep losing: the strongest card that still loses
   return { type: "play", card, ...(card === "tig" ? { as: need > 0 ? "pirate" : "escape" } : {}) };
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// The round in progress is dealt again without them; points from finished rounds stay.
+export function removeSeat(G, pid) {
+  const i = G.players.findIndex(p => p.id === pid), over = G.phase === "roundOver", n = G.players.length - 1;
+  let d = G.dealer; if (i < d || (over && i === d)) d--;
+  G.players.splice(i, 1); delete G.score[pid];
+  G.dealer = ((over ? d : d - 1) + n) % n;
+  if (over) { G.turn = G.leader = 0; G.trick = []; G.seq++; G.last = { n: ++G.n, kind: "removed" }; return; }
+  G.round--; deal(G);
+}

@@ -1,0 +1,23 @@
+{
+ "id": "/",
+ "name": "Table Night",
+ "short_name": "Table Night",
+ "description": "Card and board games to play with friends.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#08091a",
+ "theme_color": "#08091a",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

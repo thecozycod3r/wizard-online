@@ -81,15 +81,8 @@ export function act(G, pid, a) {
     G.stake[pid] = 0; G.active = G.active.filter(x => x !== pid);
     const ev = { n: ++G.n, kind: "pass", pid, card, paid: b - back, refund: back };
     G.high = Math.max(0, ...G.active.map(x => G.stake[x]));
-    if (G.active.length === 1) {
-      const w = G.active[0], top = G.market.shift(), pay = G.stake[w];
-      G.spent += pay; G.owned[w].push(top); G.got[w] = { card: top, paid: pay }; G.stake[w] = 0;
-      ev.win = { pid: w, card: top, paid: pay };
-      G.log.push({ kind: "auction", round: G.round, got: structuredClone(G.got) });
-      G.starter = w; G.active = []; G.turn = null;
-      if (G.propDeck.length) openAuction(G);
-      else { G.phase = "sell"; G.round = 0; ev.toSell = true; openSale(G); }
-    } else { G.turn = nextActive(G, pid); G.bids++; G.seq++; }
+    if (G.active.length === 1) lastBidder(G, ev);
+    else { G.turn = nextActive(G, pid); G.bids++; G.seq++; }
     G.last = ev;
     return G;
   }
@@ -102,6 +95,17 @@ export function act(G, pid, a) {
     return G;
   }
   throw new Error("Unknown action.");
+}
+
+// everyone else has passed: the last bidder takes the top property and pays in full
+function lastBidder(G, ev) {
+  const w = G.active[0], top = G.market.shift(), pay = G.stake[w];
+  G.spent += pay; G.owned[w].push(top); G.got[w] = { card: top, paid: pay }; G.stake[w] = 0;
+  ev.win = { pid: w, card: top, paid: pay };
+  G.log.push({ kind: "auction", round: G.round, got: structuredClone(G.got) });
+  G.starter = w; G.active = []; G.turn = null;
+  if (G.propDeck.length) openAuction(G);
+  else { G.phase = "sell"; G.round = 0; ev.toSell = true; openSale(G); }
 }
 
 function sell(G) {
@@ -155,4 +159,26 @@ export function smartAction(G, pid) {
   // a wide spread is worth a strong card; a flat one gets your weakest
   const frac = spread >= 10 ? 1 : spread >= 6 ? 0.66 : spread >= 3 ? 0.33 : 0;
   return { type: "sell", card: mine[Math.min(mine.length - 1, Math.round(frac * (mine.length - 1)))] };
+}
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// One property and one cheque a round go with them, so the rounds left still come out even for everybody.
+export function removeSeat(G, pid) {
+  const n = G.players.length, was = nextActive(G, pid), ids = G.players.map(p => p.id), after = ids[(ids.indexOf(pid) + 1) % n];
+  const trim = deck => deck.splice(0, deck.length / n);
+  trim(G.propDeck); trim(G.chequeDeck);
+  G.players = G.players.filter(p => p.id !== pid);
+  for (const k of ["cash", "owned", "cheques", "stake", "picks"]) delete G[k][pid];
+  if (G.got) delete G.got[pid];
+  if (G.starter === pid) G.starter = after;
+  const ev = { n: ++G.n, kind: "removed" }; G.last = ev; G.seq++;
+  if (G.phase === "buy" && G.active.includes(pid)) {
+    G.market.shift(); G.active = G.active.filter(x => x !== pid);
+    G.high = Math.max(0, ...G.active.map(x => G.stake[x])); G.bids++;
+    if (G.turn === pid) G.turn = was;
+    if (G.active.length === 1) lastBidder(G, ev);
+  } else if (G.phase === "sell") {
+    G.market.pop();
+    if (Object.keys(G.picks).length === G.players.length) sell(G);
+  }
 }

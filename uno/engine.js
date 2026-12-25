@@ -427,3 +427,19 @@ export function smartAction(G, pid) {
   const best = ok.slice().sort((a, b) => score(b) - score(a))[0];
   return finish(G, pid, best);
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  const i = idx(G, pid), theirs = i === G.turn;
+  if (theirs) {
+    if (G.phase === "color" || G.phase === "roulette") { G.color = colorsNow(G)[0]; G.phase = "play"; }
+    G.waiter = null; G.drawn = null; G.turnNo++; G.turn = step(G, G.turn);
+  }
+  if (G.unoRisk === pid) G.unoRisk = null;
+  G.aside.push(...G.hands[pid]);
+  if (i < G.turn) G.turn--;
+  G.players.splice(i, 1); G.turn %= G.players.length;
+  G.out = G.out.filter(p => p !== pid); delete G.hands[pid]; delete G.scores[pid];
+  G.seq++; G.last = { kind: "removed" };
+  if (["play", "color", "roulette"].includes(G.phase) && active(G).length === 1) winRound(G, active(G)[0], "last");
+}

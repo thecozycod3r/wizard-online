@@ -193,3 +193,12 @@ export function smartAction(G, pid) {
   const go = gain * (1 - risk) > risk * atStake + (G.round === ROUNDS ? 0 : 0.5);
   return { type: "choose", go };
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  G.players = G.players.filter(p => p.id !== pid);
+  delete G.pl[pid]; delete G.choices[pid]; G.seq++;
+  if (G.phase !== "decide") return;
+  if (!inside(G).length) { const ev = { kind: "turn", round: G.round, choices: {}, leavers: [], cards: [] }; endRound(G, ev, null); G.last = ev; }
+  else if (!waitingOn(G).length) resolve(G);
+}

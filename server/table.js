@@ -2,15 +2,19 @@
 // own engine, plays the turn timer and the bots, and sends each device only what that player may see
 // (engine.viewFor). Seats belong to a Google account (uid), checked when the device connects.
 
+import { outcome } from "./results.js";
+
 const IDLE_MS = 60000;           // a disconnected player can be removed by the host after a minute
+const AWAY_MS = 20000;           // the table can start voting a disconnected player out after this long (someone who tapped Leave: at once)
 const HOST_GRACE_MS = 4000;      // a host who drops for a moment (reload) keeps the host role
 const rid = () => Math.random().toString(36).slice(2, 8);
 const NOT_YOURS = "That seat belongs to another player's Google account. Pick your own seat.";
 
-export function createTable({ code, game, engine, cfg, timers, onDirty = () => {} }) {
+export function createTable({ code, game, engine, cfg, timers, onDirty = () => {}, results = null }) {
   const T = {
     code, game, cfg, players: [], hostPid: null, settings: structuredClone(cfg.defaults || {}), G: null, bots: [],
     note: null, n: 0, clock: null, conns: new Set(), offlineSince: new Map(), hostGone: 0, touched: Date.now(),
+    out: [], votes: {}, seen: Date.now(), startedAt: 0, done: null, night: null,   // out = voted out of this game; votes = { pid: [voters] }
   };
   let timer = null, botTimer = null;
 
@@ -24,7 +28,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
       if (!T.hostGone) T.hostGone = now;
       if (now - T.hostGone < HOST_GRACE_MS) return;
     }
-    const next = T.players.find(p => online(p.id) && !T.bots.includes(p.id)) || T.players[0];
+    const next = T.players.find(p => online(p.id) && !T.bots.includes(p.id)) || T.players.find(p => !T.out.includes(p.id)) || T.players[0];
     T.hostPid = next?.id || null; T.hostGone = 0;
   }
   const isHost = c => !!c.pid && c.pid === T.hostPid;
@@ -37,8 +41,85 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
   function idleSeats() {
     if (!T.G || T.G.phase === "gameOver") return [];
     const now = Date.now();
-    return T.players.filter(p => p.id !== T.hostPid && !T.bots.includes(p.id) && now - (T.offlineSince.get(p.id) ?? now) >= IDLE_MS
+    return T.players.filter(p => p.id !== T.hostPid && !T.bots.includes(p.id) && !T.out.includes(p.id) && now - (T.offlineSince.get(p.id) ?? now) >= IDLE_MS
       && (!engine.canRemove || engine.canRemove(T.G, p.id))).map(p => ({ id: p.id, name: p.name }));
+  }
+
+  // ------------------------------------------------------------ voting out a player who left
+  // Anyone still here can vote; more than half of them decides it. Only players who left or lost connection can be voted out.
+  const playing = () => !!T.G && T.G.phase !== "gameOver";
+  const awaySeats = (now = Date.now()) => (!playing() ? [] : T.players.filter(p => !T.out.includes(p.id) && !online(p.id)
+    && (T.bots.includes(p.id) || now - (T.offlineSince.get(p.id) ?? now) >= AWAY_MS)));
+  const voters = pid => T.players.filter(p => p.id !== pid && online(p.id) && !T.bots.includes(p.id) && !T.out.includes(p.id)).map(p => p.id);
+  // what happens to this game: the seat goes, or stays on the board and passes, or the game restarts, or ends (too few left)
+  function outKind(pid) {
+    const left = T.players.filter(p => p.id !== pid && !T.out.includes(p.id)).length;
+    if (left < (engine.MIN_LEFT || 2)) return "end";
+    if (engine.removeSeat && (!engine.canRemove || engine.canRemove(T.G, pid))) return "remove";
+    if (engine.idleAction) return "freeze";
+    return left >= cfg.min ? "restart" : "end";
+  }
+  const tally = pid => { const v = voters(pid); return { yes: (T.votes[pid] || []).filter(x => v.includes(x)), need: Math.floor(v.length / 2) + 1 }; };
+  const awayList = c => (!c.pid ? [] : awaySeats().map(p => ({ id: p.id, name: p.name, left: T.bots.includes(p.id), kind: outKind(p.id), ...tally(p.id) })));
+  function countVotes() {
+    const away = awaySeats().map(p => p.id);
+    for (const pid of Object.keys(T.votes)) if (!away.includes(pid)) delete T.votes[pid];     // they came back: forget it
+    for (const pid of Object.keys(T.votes)) { const t = tally(pid); if (t.yes.length && t.yes.length >= t.need) { delete T.votes[pid]; voteOut(pid); return true; } }
+    return false;
+  }
+  function voteOut(pid) {
+    const name = nameOf(pid), kind = outKind(pid);
+    const say = msg => { T.note = { n: T.n + 1, msg }; };
+    if (T.hostPid === pid) T.hostPid = null;       // fixHost picks the next player online
+    if (kind === "remove") {
+      const next = structuredClone(T.G);
+      try { engine.removeSeat(next, pid); } catch (e) { say(`${name} can't be taken out right now. Try again in a moment.`); return; }
+      T.G = next; T.out.push(pid); T.bots = T.bots.filter(x => x !== pid);
+      say(`${name} is out. The game goes on without them.`); schedule();
+    } else if (kind === "freeze") {
+      T.out.push(pid); T.bots = [...new Set([...T.bots, pid])];
+      say(`${name} is out. Their pieces stay, and their turns pass by themselves.`);
+    } else {
+      quit(kind === "restart" ? "restarted without a player" : "too few players left");
+      T.players = T.players.filter(p => p.id !== pid && !T.out.includes(p.id));
+      for (const x of T.conns) if (x.pid && !T.players.some(p => p.id === x.pid)) x.pid = null;
+      if (kind === "restart") {
+        T.bots = T.bots.filter(b => T.players.some(p => p.id === b)); T.out = [];
+        try { T.G = newGame(); say(`${name} is out. This game can't lose a player, so it starts again without them.`); schedule(); }
+        catch (e) { toLobby(); say(`${name} is out. Back to the lobby.`); }
+      } else { toLobby(); say(`${name} is out, and that leaves too few players. Back to the lobby.`); }
+    }
+  }
+
+  // ------------------------------------------------------------ remembering what was played (server/results.js)
+  const gameKey = () => `${T.code}.${T.G?.gameId || T.startedAt}`;
+  function newGame() {
+    const G = engine.newGame(T.players.map(p => ({ id: p.id, name: p.name })), T.settings);
+    T.G = G; T.startedAt = Date.now(); T.done = null; T.night = null; T.votes = {};
+    results?.write({ t: "start", id: gameKey(), game: T.game, at: T.startedAt, n: T.players.length });
+    return G;
+  }
+  const minutes = () => (T.startedAt ? Math.round((Date.now() - T.startedAt) / 6000) / 10 : null);
+  function quit(why) { if (playing()) results?.write({ t: "quit", id: gameKey(), game: T.game, at: Date.now(), why, phase: T.G.phase, mins: minutes() }); }
+  function checkOver() {
+    if (!T.G || T.G.phase !== "gameOver" || T.done === gameKey()) return;
+    T.done = gameKey();
+    if (!results) return;
+    try {
+      const o = outcome(T.game, T.G);
+      const gone = pid => T.bots.includes(pid) || T.out.includes(pid);
+      results.write({ t: "end", id: T.done, game: T.game, at: Date.now(), mins: minutes(),
+        players: T.players.map(p => ({ uid: p.uid, name: p.name, won: !gone(p.id) && o.winners.includes(p.id), points: o.points[p.id] ?? null, ...(gone(p.id) ? { left: true } : {}) })) });
+      T.night = results.night(T.players.filter(p => !gone(p.id)).map(p => p.uid));
+    } catch { /* a score that can't be read never stops a game */ }
+  }
+  function toLobby() {
+    T.G = null; T.clock = null; T.votes = {}; clearTimeout(timer);
+    // whoever left during the game isn't in the next one, unless they're back on the page
+    const back = new Set(); for (const x of T.conns) if (!x.left) { const p = seatOf(x.uid); if (p) { back.add(p.id); x.pid = p.id; } }
+    T.players = T.players.filter(p => back.has(p.id) || !(T.bots.includes(p.id) || T.out.includes(p.id)));
+    T.bots = []; T.out = [];
+    if (!T.players.some(p => p.id === T.hostPid)) T.hostPid = null;
   }
 
   // ------------------------------------------------------------ sending
@@ -61,6 +142,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     if (c.pid && T.G) { try { view = engine.viewFor(T.G, c.pid); } catch (e) { view = null; } }
     if (c.lite) trimStrokes(c, view);
     return {
+      away: awayList(c), out: !!T.G && T.players.some(p => p.uid === c.uid && T.out.includes(p.id)), night: T.G?.phase === "gameOver" ? T.night : null,
       code: T.code, game: T.game, n: T.n, hostPid: T.hostPid, settings: T.settings, me: c.pid || null, left: !!c.left,
       players: T.players.map(p => ({ id: p.id, name: p.name, online: online(p.id), mine: p.uid === c.uid })),
       bots: T.bots, G: T.G ? 1 : null, view, note: T.note,
@@ -72,8 +154,9 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
   function broadcast(bump = true) {
     if (bump) T.n += 1;
     trackIdle(Date.now());      // a player who reconnects and drops again within a second must not keep the old "offline since"
-    fixHost();
-    if (T.bots.length && T.G) { clearTimeout(botTimer); botTimer = setTimeout(botTick, 1100); }
+    countVotes(); fixHost(); checkOver();
+    if (T.conns.size) T.seen = Date.now();
+    if (T.bots.length && T.G) { clearTimeout(botTimer); botTimer = setTimeout(botTick, T.out.length && T.bots.some(b => T.out.includes(b) && engine.waitingOn(T.G).includes(b)) ? 250 : 1100); }
     updateClock();
     for (const c of T.conns) send(c, { t: "state", st: stateFor(c) });
     T.touched = Date.now(); onDirty();
@@ -108,7 +191,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     const free = engine.botMovers ? engine.botMovers(T.G, T.bots) : [];
     for (const pid of [...new Set([...engine.waitingOn(T.G), ...free])].filter(p => T.bots.includes(p))) {
       let a = null;
-      try { a = engine.botAction ? engine.botAction(T.G, pid, T.bots) : (engine.smartAction || engine.autoAction)(T.G, pid); } catch { a = null; }
+      try { a = T.out.includes(pid) ? engine.idleAction(T.G, pid) : engine.botAction ? engine.botAction(T.G, pid, T.bots) : (engine.smartAction || engine.autoAction)(T.G, pid); } catch { a = null; }
       if (a) { applyAct(pid, a, null, true); return; }
     }
     if (free.length) { clearTimeout(botTimer); botTimer = setTimeout(botTick, 1500); }
@@ -140,6 +223,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     hello(c, name) {
       name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 18) || "Player";
       const seat = seatOf(c.uid);
+      if (seat && T.G && T.out.includes(seat.id)) { c.pid = null; return broadcast(false); }     // voted out: next game
       if (seat) {
         if (c.left) { c.pid = null; return broadcast(false); }
         c.pid = seat.id;
@@ -158,6 +242,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
       const p = T.players.find(x => x.id === pid);
       if (!p) return;
       if (p.uid !== c.uid) return err(c, NOT_YOURS);
+      if (T.G && T.out.includes(pid)) return err(c, "The table voted to play on without you. You can join the next game.");
       c.pid = p.id; c.left = false;
       T.bots = T.bots.filter(x => x !== p.id);
       broadcast();
@@ -169,7 +254,8 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     start(c) {
       if (!isHost(c) || T.G) return;
       if (T.players.length < cfg.min) return err(c, `You need at least ${cfg.min} players.`);
-      try { T.G = engine.newGame(T.players.map(p => ({ id: p.id, name: p.name })), T.settings); } catch (e) { return err(c, e.message); }
+      T.out = [];
+      try { newGame(); } catch (e) { return err(c, e.message); }
       T.bots = []; T.note = null; schedule(); broadcast();
     },
     settings(c, patch) {
@@ -188,6 +274,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
       T.offlineSince.delete(pid);
       if (!engine.removeSeat) { botSeat(pid, `${p.name} was disconnected and has been removed. A bot is playing their seat.`); return broadcast(); }
       try { engine.removeSeat(T.G, pid); } catch (e) { return err(c, e.message); }
+      T.out.push(pid);
       T.note = { n: T.n + 1, msg: `${p.name} was disconnected and has been removed.` };
       schedule(); broadcast();
     },
@@ -196,7 +283,19 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
       let a = null; try { a = engine.autoAction(T.G, pid); } catch { a = null; }
       if (a) applyAct(pid, a, c, true);
     },
-    back(c) { if (isHost(c) && T.G) { T.G = null; T.bots = []; T.clock = null; clearTimeout(timer); broadcast(); } },
+    // one player's vote to play on without someone who left (yes: false takes it back)
+    voteOut(c, pid, yes) {
+      if (!c.pid || !voters(pid).includes(c.pid) || !awaySeats().some(p => p.id === pid)) return;
+      const v = (T.votes[pid] || []).filter(x => x !== c.pid);
+      T.votes[pid] = yes === false ? v : [...v, c.pid];
+      broadcast();
+    },
+    back(c) { if (isHost(c) && T.G) { quit("host went back to the lobby"); toLobby(); broadcast(); } },
+    // for "Back to your table" on the home page
+    seatFor(uid) {
+      const p = seatOf(uid); if (!p || (T.G && T.out.includes(p.id))) return null;
+      return { game: T.game, code: T.code, seen: T.seen, playing: playing(), over: T.G?.phase === "gameOver", away: T.bots.includes(p.id), here: T.players.filter(x => x.id !== p.id && online(x.id)).map(x => x.name), players: T.players.filter(x => x.id !== p.id).map(x => x.name) };
+    },
     move(c, m) {
       if (!isHost(c) || !m?.path || !m?.code) return;
       for (const x of T.conns) if (x !== c) send(x, { t: "move", path: String(m.path).slice(0, 30), code: String(m.code).slice(0, 8) });
@@ -215,7 +314,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     rejoin(c, name) {
       c.left = false;
       const seat = seatOf(c.uid);
-      if (seat && T.G) return api.claim(c, seat.id);
+      if (seat && T.G && !T.out.includes(seat.id)) return api.claim(c, seat.id);
       api.hello(c, name);
     },
     // every second: turn clock, idle tracking, host hand-over, and a state refresh every few seconds for countdowns
@@ -223,12 +322,15 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
       trackIdle(now);
       const before = T.hostPid; fixHost(now);
       if (T.G && T.clock && now >= T.clock.deadline) expire();
+      if (Object.keys(T.votes).length && countVotes()) broadcast();     // someone dropped, so fewer votes are needed now
       if (before !== T.hostPid || k % 5 === 0) broadcast(false);
     },
     // saving across restarts
-    save: () => ({ code: T.code, game: T.game, cfg: T.cfg, players: T.players, hostPid: T.hostPid, settings: T.settings, G: T.G, bots: T.bots, note: T.note, n: T.n, touched: T.touched }),
+    save: () => ({ code: T.code, game: T.game, cfg: T.cfg, players: T.players, hostPid: T.hostPid, settings: T.settings, G: T.G, bots: T.bots, note: T.note, n: T.n, touched: T.touched,
+      out: T.out, seen: T.seen, startedAt: T.startedAt, done: T.done, night: T.night }),
     restore(s) {
-      Object.assign(T, { players: s.players, hostPid: s.hostPid, settings: s.settings, G: s.G, bots: s.bots, note: s.note, n: s.n, touched: s.touched });
+      Object.assign(T, { players: s.players, hostPid: s.hostPid, settings: s.settings, G: s.G, bots: s.bots, note: s.note, n: s.n, touched: s.touched,
+        out: s.out || [], seen: s.seen || 0, startedAt: s.startedAt || 0, done: s.done || (s.G?.phase === "gameOver" ? `${s.code}.${s.G.gameId || 0}` : null), night: s.night || null });
       if (T.G) schedule();
     },
     stop() { clearTimeout(timer); clearTimeout(botTimer); },

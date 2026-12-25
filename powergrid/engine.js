@@ -206,3 +206,12 @@ export function smartAction(G,pid) {
  const b=bestProduction(p);return {type:'power',plants:b.ids,hybridCoal:b.hybridCoal};
 }
 export const autoAction=smartAction;
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// Their cities stay on the map; the server passes for them at once (round 1 makes everyone buy a plant, so the cheapest).
+export function idleAction(G,pid){
+ if(!waitingOn(G).includes(pid))return null;
+ if(G.discard||(G.phase==='auction'&&!G.auction&&G.round===1))return smartAction(G,pid);
+ if(G.phase==='auction')return{type:'pass'};
+ return G.phase==='bureaucracy'?{type:'power',plants:[]}:{type:'done'};
+}

@@ -1,3 +1,4 @@
+// No longer loaded: shared/away.js (the whole table votes) replaced this in December 2026.
 // Removing a disconnected player mid-game, for every Table Night game. The device running the table sees a bar for anyone
 // who has been disconnected for a full minute: Remove (asks for a second tap) or Wait (asks again a minute later).
 // It lives outside the game's own screen, so games don't have to draw anything and their re-renders can't touch it.

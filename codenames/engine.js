@@ -145,3 +145,14 @@ export function botAction(G, pid, bots = []) {
   const free = G.open.map((o, i) => (o ? -1 : i)).filter(i => i >= 0);
   return { type: "guess", i: free[Math.floor(Math.random() * free.length)] };
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// A team must keep a spymaster and someone to guess. If the spymaster left, the team's first operative takes the key.
+export const canRemove = (G, pid) => (G.phase === "setup" ? G.players.length > MIN_PLAYERS : G.players.filter(p => G.team[p.id] === G.team[pid]).length > 2);
+export function removeSeat(G, pid) {
+  const t = G.team[pid];
+  G.players = G.players.filter(p => p.id !== pid); delete G.team[pid];
+  if (G.spy[t] === pid) G.spy[t] = ids(G).find(p => G.team[p] === t) || null;
+  for (const i of Object.keys(G.marks || {})) G.marks[i] = G.marks[i].filter(p => p !== pid);
+  bump(G, { kind: "removed" });
+}

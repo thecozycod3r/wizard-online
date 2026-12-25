@@ -320,3 +320,18 @@ export function viewFor(G, pid) {
   };
 }
 export const smartAction = autoAction;
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  const i = G.players.findIndex(p => p.id === pid), n = G.players.length, theirs = i === G.turn, isFirst = i === G.first;
+  const wraps = theirs && !isFirst && (i + 1) % n === G.first;
+  for (const o of ALL) G.bank[o] += G.pl[pid].tokens[o];
+  log(G, `${nameOf(G, pid)} is out of the game. Their tokens go back to the bank.`);
+  G.players.splice(i, 1); delete G.pl[pid]; delete G.turns[pid];
+  if (i < G.turn) G.turn--; if (i < G.first) G.first--;
+  G.turn %= n - 1; G.first %= n - 1;
+  G.seq += 1; G.last = { type: "removed" };
+  if (!theirs) return;
+  G.phase = "turn"; G.pending = null;
+  if (wraps) { if (G.final) finish(G); else G.round += 1; }
+}

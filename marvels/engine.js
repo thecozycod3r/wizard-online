@@ -468,3 +468,10 @@ function worth(G, pid, inst) {
   if (ageLeft && DATA.cards.some(x => x.chain.includes(c.id))) v += 1;
   return v;
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// Their wonder stays between its neighbours; the server sells a card for them each turn.
+export function idleAction(G, pid) {
+  if (!waitingOn(G).includes(pid)) return null;
+  return G.phase === "salvage" ? { type: "salvage", card: null } : { type: "pick", card: G.hands[pid][0], how: "sell" };
+}

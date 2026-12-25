@@ -86,7 +86,7 @@ function apply(G,id,a){
   check(G.phase==='attack','Finish the current phase first.');const {from,to}=a;
   check(territory(from)&&territory(to)&&G.owner[from]===me&&G.owner[to]!==me&&MAP.terr[from].adj.includes(to),'Attack an adjacent enemy territory.');
   check(int(a.dice)&&a.dice>=1&&a.dice<=Math.min(3,G.armies[from]-1),'Choose 1–3 attacking dice, leaving one army behind.');
-  G.battle={from,to,na:a.dice,defender:G.owner[to]<0?(me+1)%2:G.owner[to]};G.phase='defend';last(G,'challenge',{from,to});break;
+  G.battle={from,to,na:a.dice,defender:G.owner[to]<0?neutralDice(G,me):G.owner[to]};G.phase='defend';last(G,'challenge',{from,to});break;
  }
  case 'defend':check(G.phase==='defend'&&int(a.dice)&&a.dice>=1&&a.dice<=Math.min(2,G.armies[G.battle.to]),'Choose 1 or 2 defense dice.');resolve(G,a.dice);break;
  case 'move':{
@@ -101,8 +101,20 @@ function apply(G,id,a){
  }
  G.seq++;
 }
-export const canRemove=()=>false;
-export function removeSeat(){fail('Seats stay in play; a bot can take over.');}
+// The table voted a player who left out of the game: their land turns neutral and keeps its armies. While the starting armies are
+// still being placed the map can't lose a player, so the server restarts instead.
+export const canRemove=(G,id)=>G.status[id]==='in'&&!['claim','setup','neutral','gameOver'].includes(G.phase);
+export function removeSeat(G,id){
+ const i=G.players.findIndex(p=>p.id===id),theirs=G.cur===i;
+ G.status[id]='out';G.out.push(id);G.owner=G.owner.map(o=>o===i?-1:o);G.discard.push(...G.hands[id]);G.hands[id]=[];
+ note(G,`${G.players[i].name} is out of the game; their land is neutral`);
+ if(activeIdx(G).length===1){G.cur=activeIdx(G)[0];victory(G);}
+ else if(theirs){const m=G.pending;if(m){G.armies[m.from]-=m.min;G.armies[m.to]+=m.min;}G.captured=false;G.battle=null;G.pending=null;G.forceTrade=false;nextTurn(G);}
+ else{if(G.phase==='defend'&&G.battle.defender===i)G.battle.defender=neutralDice(G,G.cur);last(G,'removed');}
+ G.seq++;
+}
+// someone else at the table rolls for neutral land
+function neutralDice(G,me){const n=G.players.length;for(let k=1;k<n;k++){const j=(me+k)%n;if(G.status[pid(G,j)]==='in')return j;}return me;}
 export function viewFor(G,id){
  const me=G.players.findIndex(p=>p.id===id);
  return {v:G.v,game:G.game,gameId:G.gameId,seq:G.seq,mapId:'world',goal:'all',seed:0,settings:{map:'world',goal:'all'},phase:G.phase,round:G.round,me,cur:G.cur,turn:waitingOn(G)[0]||pid(G),waiting:waitingOn(G),pool:G.pool,trades:G.trades,nextTrade:tradeValue(G.trades),pending:structuredClone(G.pending),battle:structuredClone(G.battle),owner:G.owner.slice(),armies:G.armies.slice(),roll:structuredClone(G.roll),setupLeft:G.setupLeft.slice(),setupBatch:G.setupBatch,placementStarted:G.placementStarted,bonusUsed:G.bonusUsed,mustTrade:['reinforce','interrupt'].includes(G.phase)&&mustTrade(G),hand:(G.hands[id]||[]).map(c=>({...CARDS[c]})),players:G.players.map((p,i)=>({...p,status:G.status[p.id],crates:G.hands[p.id].length,provinces:owned(G,i).length,armies:owned(G,i).reduce((s,t)=>s+G.armies[t],0),income:G.status[p.id]==='in'?income(G,i):0})),log:G.log.slice(),last:structuredClone(G.last),winner:G.winner,result:structuredClone(G.result)};

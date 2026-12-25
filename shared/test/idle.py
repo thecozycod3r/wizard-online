@@ -1,4 +1,6 @@
-"""Removing a disconnected player mid-game, for any Table Night game.
+"""RETIRED: tests shared/idle.js, which voteout.py --drop and shared/away.js replaced in December 2026.
+
+Removing a disconnected player mid-game, for any Table Night game.
 
     python3 shared/test/idle.py <game> <base_url> [--blip]
 

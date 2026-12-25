@@ -221,3 +221,16 @@ export function smartAction(G, pid) {
   if (best) return best.a;
   return fallback(G, pid);
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  const i = G.players.findIndex(p => p.id === pid);
+  G.players.splice(i, 1);
+  for (const k of ["caravan", "hand", "played", "won", "gold", "silver"]) delete G[k][pid];
+  G.seq++; G.last = { n: ++G.n, kind: "removed" };
+  if (i < G.turnIdx) G.turnIdx--;
+  else if (i === G.turnIdx) {
+    G.phase = "turn";
+    if (G.turnIdx >= G.players.length) { G.turnIdx = 0; if (G.ending) finish(G); else G.round++; }
+  }
+}

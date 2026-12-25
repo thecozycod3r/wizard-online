@@ -101,3 +101,16 @@ export function autoAction(G, pid) {
   return { type: "done", ...(rule.target ? { target: others[Math.floor(Math.random() * others.length)].id } : {}) };
 }
 export const smartAction = autoAction;
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  const i = G.players.findIndex(p => p.id === pid);
+  G.players.splice(i, 1); delete G.counts[pid];
+  for (const [a, b] of Object.entries(G.mates)) if (a === pid || b === pid) delete G.mates[a];
+  for (const r of Object.keys(G.roles)) if (G.roles[r] === pid) G.roles[r] = null;
+  G.rules = G.rules.filter(r => r.by !== pid);
+  if (i < G.turn) G.turn--;
+  else if (i === G.turn) { G.phase = "draw"; G.card = null; }
+  G.turn %= G.players.length;
+  G.seq++; G.last = { n: ++G.n, kind: "removed" };
+}

@@ -103,7 +103,7 @@ function winner(G) {
 }
 function finish(G, side) {
   G.phase = "gameOver"; G.deadline = 0;
-  const won = p => ROLES[p.role].side === side || G.jesterWon.includes(p.id);
+  const won = p => p.out?.how !== "left" && (ROLES[p.role].side === side || G.jesterWon.includes(p.id));
   const rows = G.players.map(p => ({ pid: p.id, points: won(p) ? 1 : 0, role: p.role })).sort((a, b) => b.points - a.points);
   G.result = { side, rows, winners: rows.filter(r => r.points).map(r => r.pid) };
   bump(G, { kind: "gameOver", side });
@@ -137,7 +137,7 @@ export function act(G, pid, a) {
   if (a.type === "ready") {
     if (G.phase !== "deal") throw new Error("The game has started.");
     if (!G.ready.includes(pid)) G.ready.push(pid);
-    if (G.ready.length === G.players.length) return startNight(G);
+    if (G.ready.length >= alive(G).length) return startNight(G);
     quiet(G); return G;
   }
   if (!me.alive) throw new Error("You're out of the game. Watch quietly!");
@@ -244,3 +244,24 @@ export function botAction(G, pid) {
 }
 export const smartAction = botAction, autoAction = botAction;
 export const botMovers = (G, bots) => bots.filter(b => { try { return !!botAction(G, b); } catch { return false; } });
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export const canRemove = (G, pid) => !!P(G, pid)?.alive && G.phase !== "gameOver";
+export function removeSeat(G, pid) {
+  Object.assign(P(G, pid), { alive: false, out: { day: Math.max(1, G.day), how: "left", by: "table" } });
+  G.ready = G.ready.filter(p => p !== pid);
+  if (G.silenced === pid) G.silenced = null;
+  bump(G, { kind: "removed" });
+  const w = winner(G); if (w) return finish(G, w);
+  if (G.phase === "deal" && G.ready.length >= alive(G).length) return startNight(G);
+  if (G.phase === "night") {
+    for (const m of [G.N.picks, G.N.silence]) { delete m[pid]; for (const [p, t] of Object.entries(m)) if (t === pid && duty(G, P(G, p)) !== "check") delete m[p]; }
+    return settleNight(G);
+  }
+  if (G.phase === "day" && G.ready.length >= needToCall(G)) return startVote(G);
+  if (G.phase === "vote") {
+    delete G.votes[pid]; for (const [p, t] of Object.entries(G.votes)) if (t === pid) delete G.votes[p];
+    if (voters(G).every(p => p.id in G.votes)) return endVote(G);
+  }
+  return G;
+}

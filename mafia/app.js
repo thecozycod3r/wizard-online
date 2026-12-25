@@ -195,7 +195,7 @@ function effect(last, v, prev, ctx) {
 function scores(ctx) {
   const v = ctx.V(), left = v.players.filter(p => p.alive).length;
   return `<p>${left} of ${v.players.length} still alive. Roles dealt at the start:</p><div class="cast"><p>${v.lineup.map(([r, c]) => `<b class="${isMafia(r) ? "bad" : ""}">${c} ${ROLES[r].name}${c > 1 && r === "civilian" ? "s" : ""}</b>`).join("")}</p></div>
-    <ul class="notes">${v.players.filter(p => !p.alive).sort((a, b) => a.out.day - b.out.day).map(p => `<li><span>Day ${p.out.day}</span><b>${esc(p.name)}</b>${p.out.how === "vote" ? "voted out" : "killed at night"}${p.role ? `<em class="${isMafia(p.role) ? "bad" : "ok"}">${ROLES[p.role].name}</em>` : ""}</li>`).join("") || "<li>Nobody is out yet.</li>"}</ul>`;
+    <ul class="notes">${v.players.filter(p => !p.alive).sort((a, b) => a.out.day - b.out.day).map(p => `<li><span>Day ${p.out.day}</span><b>${esc(p.name)}</b>${p.out.how === "vote" ? "voted out" : p.out.how === "left" ? "left the game" : "killed at night"}${p.role ? `<em class="${isMafia(p.role) ? "bad" : "ok"}">${ROLES[p.role].name}</em>` : ""}</li>`).join("") || "<li>Nobody is out yet.</li>"}</ul>`;
 }
 function podium(ctx) {
   const v = ctx.V(), r = v.result, nm = id => esc(ctx.plainName(id)), role = id => v.players.find(p => p.id === id).role;

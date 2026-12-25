@@ -164,3 +164,20 @@ export function botAction(G, pid) {
   }
   return smartAction(G, pid);
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export const MIN_LEFT = 3;
+// If the spy left, or a final vote was under way, that round is dropped and a new one is dealt.
+export function removeSeat(G, pid) {
+  const i = G.players.findIndex(p => p.id === pid), R = G.R, v = R.vote, next = ids(G)[(i + 1) % G.players.length];
+  const redo = G.phase !== "roundOver" && (R.spy === pid || G.phase === "final" || !!v?.final);
+  G.players.splice(i, 1); delete G.scores[pid]; delete R.roles[pid];
+  if (i < G.dealer) G.dealer--; G.dealer %= G.players.length;
+  bump(G, { kind: "removed" });
+  if (redo) { G.round--; startRound(G); return; }
+  if (R.prevAsker === pid) R.prevAsker = null;
+  if (R.asker === pid) { R.asker = next; R.prevAsker = null; R.askedAt = Date.now(); }
+  if (G.phase !== "vote") return;
+  if (v.suspect === pid || v.by === pid) { R.vote = null; G.phase = "play"; R.deadline = Date.now() + R.left; R.left = null; }
+  else { delete v.votes[pid]; settle(G); }
+}

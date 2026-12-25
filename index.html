@@ -9,7 +9,10 @@
 <meta property="og:title" content="Table Night">
 <meta property="og:description" content="Free card games with friends: start a table, share the link, play.">
 <meta property="og:image" content="wizard/og.jpg">
-<link rel="icon" href="wizard/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Table Night"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-180.png">
 <script>
   // Old Wizard links were /?g=<code>; send them to the game.
   if (new URLSearchParams(location.search).get("g")) location.replace("wizard/" + location.search);
@@ -160,6 +163,30 @@ body.leaving .wrap{transition:opacity .5s,filter .5s,transform .7s var(--ease);o
 .game.hide{display:none}
 @media (max-width:640px){.chipsrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;width:calc(100% + 32px)}.chipsrow::-webkit-scrollbar{display:none}.fchip{flex:none}}
 .none{color:var(--dim);font-size:15px;padding:8px 0}
+/* back to your table, scores, recents, what to play */
+.backcard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;padding:16px 18px;border-radius:18px;background:#1b1f45;border:1px solid rgba(94,230,176,.45)}
+.backcard[hidden],.mystats[hidden],.recent[hidden]{display:none}
+.backcard div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}.backcard b{font-size:20px;line-height:1.2}.backcard span{color:var(--dim);font-size:15px;overflow-wrap:anywhere}
+.backcard a{flex:0 1 auto;text-align:center;font-weight:800;padding:13px 20px;border-radius:12px;background:var(--mint);color:#06281a;text-decoration:none}
+.mystats{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:26px;font-size:16px;color:var(--dim)}.mystats b{color:var(--ink)}
+.mystats button,.tnsheet .again{all:unset;box-sizing:border-box;cursor:pointer;font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.05)}
+.recent{align-items:center;margin-bottom:16px}.recent a{color:inherit}
+.whatplay{all:unset;box-sizing:border-box;cursor:pointer;font-weight:800;font-size:15px;padding:11px 18px;border-radius:999px;background:var(--gold);color:#1c1606}
+.tnsheet{box-sizing:border-box;width:min(520px,calc(100vw - 20px));max-height:min(88dvh,820px);padding:0;border:1px solid var(--line);border-radius:22px;background:#14173a;color:var(--ink);overflow:hidden}
+.tnsheet[open]{display:flex;flex-direction:column}
+.tnsheet::backdrop{background:rgba(4,5,14,.72)}
+.tnsheet .sh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 14px 10px 20px}.tnsheet h2{margin:0;font-size:24px;letter-spacing:-.01em;line-height:1.15}
+.tnsheet [data-x]{all:unset;cursor:pointer;flex:none;width:44px;height:44px;border-radius:12px;text-align:center;font-size:22px;line-height:44px;background:rgba(255,255,255,.07)}
+.tnsheet .sb{overflow:auto;overscroll-behavior:contain;padding:0 20px 22px}
+.tnsheet h3{margin:18px 0 8px;font-size:15px;color:var(--gold)}.tnsheet .sb>h3:first-child{margin-top:4px}
+.tnsheet p{margin:8px 0;color:var(--dim)}.tnsheet .fine{margin-top:18px;font-size:13px}
+.tnsheet table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}.tnsheet thead th{font-size:13px;font-weight:500;color:var(--dim)}
+.tnsheet th,.tnsheet td{padding:8px 0;border-bottom:1px solid var(--line);text-align:right;width:22%}.tnsheet th:first-child{text-align:left;width:auto;overflow-wrap:anywhere}.tnsheet tbody th{font-weight:700}
+.tnsheet ul{list-style:none;margin:0;padding:0}.tnsheet li{padding:8px 0;border-bottom:1px solid var(--line)}.tnsheet li span{color:var(--dim);font-size:15px}
+.tnsheet .stepper{display:inline-flex}.tnsheet .stepper button{width:46px;height:46px}.wrapit{flex-wrap:wrap!important;overflow:visible!important;margin:0!important;padding:0!important;width:auto!important}
+.tnsheet .pick{display:flex;flex-direction:column;gap:2px;margin:8px 0;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);text-decoration:none}.tnsheet .pick b{font-size:18px}.tnsheet .pick span{color:var(--dim);font-size:15px}
+.tnsheet .pick:hover{border-color:var(--gold)}.tnsheet .again{margin-top:8px}
+.mystats button:focus-visible,.whatplay:focus-visible,.fchip:focus-visible,.stepper button:focus-visible,.tnsheet button:focus-visible,.tnsheet a:focus-visible,.backcard a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width:70ch}
 @media (max-width:760px){
   .hero{grid-template-columns:1fr;min-height:0;gap:0}
@@ -179,6 +206,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
 <body>
 <div class="aura"></div><div class="grain"></div><div class="sparks" id="sparks"></div>
 <div class="wrap">
+  <section id="back" class="backcard" aria-label="Your table" hidden></section>
   <header class="hero">
     <div>
       <h1 class="mark" id="mark" aria-label="Table Night">Table Night</h1>
@@ -198,8 +226,12 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
     </div>
   </header>
 
-  <div class="shelf-h" id="games"><h2>Pick a game</h2><span id="count" role="status">14 games · 2 to 12 players</span></div>
+  <section id="mystats" class="mystats" aria-label="Your scores" hidden></section>
+
+  <div class="shelf-h" id="games"><h2>Pick a game</h2><span id="count" role="status">27 games · 2 to 20 players</span></div>
+  <div class="chipsrow recent" id="recent" hidden></div>
   <div class="filters" id="filters">
+    <button type="button" class="whatplay" id="whatplay">What should we play?</button>
     <div class="fgroup"><span class="flabel">How many of you?</span>
       <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer players">−</button><output id="npl">Any</output><button type="button" data-step="1" aria-label="More players">+</button></div></div>
     <div class="chipsrow" id="tagchips"></div>
@@ -210,7 +242,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
       <span class="players" aria-label="2–10 players">👥 2–10</span>
       <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
       <div class="art"><img class="sq" src="kittens/art/kittens-icon@2x.webp?v=1" alt=""></div>
-      <div class="body"><div class="name">Exploding Kittens <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
+      <div class="body"><div class="name">Exploding Kittens</div>
         <p class="desc">Defuse kittens, dodge attacks and Nope your friends. Choose your edition and mix expansion packs for a chaotic game night.</p>
         <div class="meta"><span>2–10 players</span><span>~20 min</span><span>Cards · Party</span></div>
       </div>
@@ -220,7 +252,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
       <span class="players" aria-label="2–4 players">👥 2–4</span>
       <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
       <div class="art"><img class="sq" src="azul/art/azul-icon@2x.webp?v=1" alt=""></div>
-      <div class="body"><div class="name">Azul <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
+      <div class="body"><div class="name">Azul</div>
         <p class="desc">Draft beautiful tiles, fill your pattern lines and build a magnificent mosaic. The classic tile-laying board game, with friends.</p>
         <div class="meta"><span>2–4 players</span><span>~40 min</span><span>Strategy</span></div>
       </div>
@@ -234,7 +266,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
         <img src="mafia/art/maf-mafia@2x.webp?v=1" alt="">
         <img src="mafia/art/maf-doctor@2x.webp?v=1" alt="">
       </div>
-      <div class="body"><div class="name">Mafia <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
+      <div class="body"><div class="name">Mafia</div>
         <p class="desc">Kill by night, lie by day. Doctor, Police and a Sniper with one bullet try to save the town. No narrator: your phones run the night.</p>
         <div class="meta"><span>5–20 players</span><span>~30 min</span><span>Hidden roles</span></div>
       </div>
@@ -286,7 +318,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
       <span class="players" aria-label="4–12 players">👥 4–12</span>
       <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
       <div class="art" aria-hidden="true"><div class="cc k">Cards<br>Against<br>Humanity.</div><div class="cc w">Your friends’ questionable sense of humor.</div></div>
-      <div class="body"><div class="name">Cards Against Humanity <small style="font-size:.5em;color:var(--accent)">NEW</small></div>
+      <div class="body"><div class="name">Cards Against Humanity</div>
         <p class="desc">One prompt. Everyone’s worst ideas. Classic International, seven major expansions and 34 themed packs. Pick the funniest answer and let the Card Czar judge.</p>
         <div class="meta"><span>4–12 players</span><span>~30 min</span><span>Party</span></div>
       </div>
@@ -296,7 +328,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
       <span class="players" aria-label="2–6 players">👥 2–6</span>
       <span class="play">Play <svg viewBox="0 0 12 12"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></span>
       <div class="art"><img src="powergrid/art/coal.webp" alt=""><img src="powergrid/art/uranium.webp" alt=""><img src="powergrid/art/green.webp" alt=""></div>
-      <div class="body"><div class="name">Power Grid <small style="font-size:.5em;color:var(--accent)">NEW · PC</small></div>
+      <div class="body"><div class="name">Power Grid <small style="font-size:.5em;color:var(--accent)">PC</small></div>
         <p class="desc">Build your energy empire across the USA, Germany or India. Bid for power plants, secure fuel, and connect cities. A complete strategy game for your laptop or desktop.</p>
         <div class="meta"><span>2–6 players</span><span>~120 min</span><span>Strategy</span></div>
       </div>
@@ -311,7 +343,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
         <img src="catan/art/c-surveyor.webp?v=1" alt="">
       </div>
       <div class="body">
-        <div class="name">Catan <small style="font-size:.55em;color:var(--accent)">NEW · 3D</small></div>
+        <div class="name">Catan <small style="font-size:.55em;color:var(--accent)">3D</small></div>
         <p class="desc">Build settlements and cities on a 3D board. Trade resources, open shipping routes, and defend Catan with knights. Base game, Seafarers, and Cities &amp; Knights.</p>
         <div class="meta"><span>3–6 players</span><span>~60 min</span><span>Strategy</span></div>
       </div>
@@ -558,6 +590,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
   <footer>Specially made by Dhruv for his friends. All artwork on this site is original.</footer>
 </div>
 <script>
+  import("./shared/hub.js?v=1");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Join a game by room code (the first character names the game) — or a pasted link
@@ -595,7 +628,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
       document.getElementById("npl").textContent = n || "Any";
       const drinksShown = tiles.some(t => t.g.tags.includes("drinking") && !t.a.classList.contains("hide"));
       document.getElementById("drinks-h").style.display = document.getElementById("drinks-shelf").style.display = drinksShown ? "" : "none";
-      document.getElementById("count").innerHTML = shown === tiles.length ? `${tiles.length} games · 2 to 12 players`
+      document.getElementById("count").innerHTML = shown === tiles.length ? `${tiles.length} games · 2 to 20 players`
         : `${shown} of ${tiles.length} games${n ? ` for ${n} players` : ""} · <button type="button" class="showall" data-showall>Show all ${tiles.length}</button>`;
       // this visit only: a filter remembered from last time quietly hid games
       try { sessionStorage.setItem("tn-filter", JSON.stringify({ n, tag })); localStorage.removeItem("tn-filter"); } catch { /* off */ }
@@ -603,7 +636,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
     document.getElementById("count").addEventListener("click", e => { if (e.target.closest("[data-showall]")) { n = 0; tag = "all"; for (const b of chips.children) b.setAttribute("aria-pressed", b.dataset.tag === "all"); apply(); } });
     document.getElementById("filters").addEventListener("click", e => {
       const s = e.target.closest("[data-step]");
-      if (s) { n = Math.max(0, Math.min(12, (n || (+s.dataset.step > 0 ? 1 : 0)) + +s.dataset.step)); if (n === 1) n = +s.dataset.step > 0 ? 2 : 0; apply(); }
+      if (s) { n = Math.max(0, Math.min(20, (n || (+s.dataset.step > 0 ? 1 : 0)) + +s.dataset.step)); if (n === 1) n = +s.dataset.step > 0 ? 2 : 0; apply(); }
       const c = e.target.closest("[data-tag]");
       if (c) { tag = c.dataset.tag; for (const b of chips.children) b.setAttribute("aria-pressed", b === c); apply(); }
     });

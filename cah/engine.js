@@ -1,5 +1,5 @@
 // Pure rules engine. Catalog stays local; only seed, cursors and active cards travel over the room channel.
-export const MIN_PLAYERS=4, MAX_PLAYERS=12;
+export const MIN_PLAYERS=4, MAX_PLAYERS=12, MIN_LEFT=3;
 let C=new Map(), P=new Map(), cache=new Map();
 export function setCatalog(data){C=new Map(data.cards.map(c=>[c.id,c]));P=new Map(data.packs.map(p=>[p.id,p]));cache.clear();}
 export const card=id=>C.get(id);
@@ -19,6 +19,7 @@ export function newGame(players,settings={}){
 export function waitingOn(G){return G.phase==='submit'?G.players.filter(p=>p.id!==czar(G)&&!G.submissions[p.id]).map(p=>p.id):G.phase==='judge'?[czar(G)]:[];}
 export const timerKey=G=>`${G.round}.${G.phase}`;
 export const pause=G=>G.phase==='roundOver'?{ms:15000,action:{type:'next'}}:null;
+function reveal(G){G.entries=shuffle(G.players.filter(p=>p.id!==czar(G)).map(p=>({pid:p.id,cards:G.submissions[p.id].cards}))).map((e,i)=>({...e,id:`r${G.round}-${i}`}));G.phase='judge';}
 function bump(G,kind){G.seq++;G.last={n:++G.n,kind};return G;}
 export function act(G,pid,a){
  if(!G.players.some(p=>p.id===pid))throw Error('You are not at this table.');
@@ -28,7 +29,7 @@ export function act(G,pid,a){
   const ids=a.cards,need=C.get(G.prompt).pick;
   if(!Array.isArray(ids)||ids.length!==need||new Set(ids).size!==need||!ids.every(id=>G.hands[pid].includes(id)))throw Error(`Choose ${need} different cards from your hand, in order.`);
   G.submissions[pid]={cards:ids.slice()};G.hands[pid]=G.hands[pid].filter(id=>!ids.includes(id));
-  if(!waitingOn(G).length){G.entries=shuffle(G.players.filter(p=>p.id!==czar(G)).map(p=>({pid:p.id,cards:G.submissions[p.id].cards}))).map((e,i)=>({...e,id:`r${G.round}-${i}`}));G.phase='judge';}
+  if(!waitingOn(G).length)reveal(G);
   return bump(G,G.phase==='judge'?'reveal':'submit');
  }
  if(a.type==='choose'){
@@ -48,3 +49,14 @@ export function act(G,pid,a){
 export function viewFor(G,pid){const reveal=G.phase==='roundOver'||G.phase==='gameOver';return {game:'cah',gameId:G.gameId,seq:G.seq,phase:G.phase,me:G.players.findIndex(p=>p.id===pid),players:G.players.map(p=>({...p,score:G.scores[p.id],submitted:!!G.submissions[p.id]})),settings:G.settings,round:G.round,czar:czar(G),prompt:C.get(G.prompt),hand:(G.hands[pid]||[]).map(id=>C.get(id)),submitted:!!G.submissions[pid],ownSubmission:(G.submissions[pid]?.cards||[]).map(id=>C.get(id)),entries:G.phase==='submit'?[]:G.entries.map(e=>({id:e.id,cards:e.cards.map(id=>C.get(id)),...(reveal?{pid:e.pid}: {})})),winner:reveal?G.winner:null,waiting:waitingOn(G),history:G.history.slice(),last:{...G.last},result:G.result};}
 export function smartAction(G,pid){if(!waitingOn(G).includes(pid))return null;if(G.phase==='submit')return {type:'submit',cards:shuffle(G.hands[pid]).slice(0,C.get(G.prompt).pick)};if(G.phase==='judge')return {type:'choose',entry:G.entries[Math.floor(Math.random()*G.entries.length)].id};return null;}
 export const autoAction=smartAction;
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G,pid){
+ const i=G.players.findIndex(p=>p.id===pid),wasCzar=i===G.dealer;
+ G.players.splice(i,1);delete G.scores[pid];delete G.hands[pid];delete G.submissions[pid];G.entries=G.entries.filter(e=>e.pid!==pid);
+ if(i<G.dealer)G.dealer--;
+ if(wasCzar){G.dealer%=G.players.length;round(G);}          // the next player reads a fresh prompt
+ else if(G.phase==='submit'&&!waitingOn(G).length)reveal(G);
+ else if(G.phase==='judge'&&!G.entries.length)round(G);
+ bump(G,'removed');
+}

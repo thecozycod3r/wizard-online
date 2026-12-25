@@ -126,3 +126,22 @@ export function viewFor(G,pid){return {
   sudden:structuredClone(G.sudden),players:G.players.map(p=>({...p,score:G.scores[p.id]})),debts:structuredClone(G.debts),
   history:structuredClone(G.history),last:structuredClone(G.last),result:structuredClone(G.result),settings:{...G.settings}
 };}
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G,pid){
+  G.players=G.players.filter(p=>p.id!==pid);delete G.scores[pid];
+  G.debts=G.debts.filter(d=>d.from!==pid&&d.to!==pid);
+  if(G.tieCaller===pid)G.tieCaller=null;
+  if(G.caller===pid){G.caller=null;G.deadline=null;}
+  if(G.pending?.pid===pid){const left=G.pending.left;G.pending=null;G.phase='race';if(G.caller)G.deadline=Date.now()+left;}
+  bump(G,'removed');
+  if(G.sudden){
+    G.sudden.players=G.sudden.players.filter(p=>p!==pid);delete G.sudden.wins[pid];
+    if(G.sudden.players.length===1&&G.phase!=='gameOver')return finish(G,G.sudden.players.slice());
+  }
+  if(G.contenders){
+    G.contenders=G.contenders.filter(p=>p!==pid);
+    if(G.contenders.length===1&&G.phase==='race')return award(G,G.contenders[0],'Last player in the tiebreak');
+    if(!G.contenders.length)G.contenders=null;
+  }
+}

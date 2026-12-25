@@ -65,3 +65,14 @@ export function smartAction(G,pid){
  if(score>value){value=score;best=a;}}
  return best;
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G,pid){
+ const i=G.players.findIndex(p=>p.id===pid),p=G.players[i],next=G.players[(i+1)%G.players.length].id;
+ for(const line of p.lines)G.discard.push(...line);
+ G.discard.push(...p.floor.filter(t=>t!==-1));
+ p.wall.forEach((row,r)=>row.forEach((on,c)=>{if(on)G.discard.push(wallColor(r,c));}));
+ G.players.splice(i,1);
+ for(const k of ['turn','starter','nextStarter'])if(G[k]===pid)G[k]=next;
+ G.seq++;G.last={n:++G.n,kind:'removed'};
+}

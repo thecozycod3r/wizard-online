@@ -1,11 +1,11 @@
 // "Add to your home screen" nudge for phones. room.js calls installNudge() the first time a player takes a seat in a
-// lobby. It shows once per visit, never mid-game, never when the game is already open from the home screen, and not
+// lobby. It installs Table Night as one app (every game shares /manifest.webmanifest), so it asks once per phone, not per
+// game. It shows once per visit, never mid-game, never when the game is already open from the home screen, and not
 // inside Instagram / Facebook etc. (alert.js already tells those people to open the real browser first).
 // "Not now" hides it for 3 days on this phone; "Done" for good.
 import { inApp } from "./alert.js";
 
-const GAME = location.pathname.split("/").filter(Boolean)[0] || "hub";
-const KEY = `tn-install-${GAME}`;
+const KEY = "tn-install";
 const UA = navigator.userAgent;
 const IOS = /iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 600);
 const ANDROID = /Android/.test(UA);
@@ -27,14 +27,6 @@ function snoozed() {
 
 let shown = false, box = null;
 function close() { box?.classList.remove("on"); setTimeout(() => { box?.remove(); box = null; }, 260); }
-
-async function gameName() {
-  try {
-    const href = document.querySelector('link[rel="manifest"]')?.href;
-    if (href) { const m = await (await fetch(href)).json(); if (m.short_name || m.name) return m.short_name || m.name; }
-  } catch { /* fall through */ }
-  return (document.title.split("·")[0] || "Table Night").trim();
-}
 
 const SHARE = `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const DOTS = `<b aria-label="menu">⋮</b>`;
@@ -60,13 +52,13 @@ export async function installNudge(inLobby) {
   if (shown || !inLobby || !phone() || standalone() || inApp || (snoozed() && !force)) return;
   if (document.querySelector(".desktop-notice")) return;     // Power Grid / Risk / Azul: computer only
   shown = true;
-  const name = await gameName();
+  const name = "Table Night";
   await new Promise(r => setTimeout(r, 1500));      // let the lobby settle first
   if (standalone()) return;
   if (!document.getElementById("tn-inst-css")) {
     const s = document.createElement("style"); s.id = "tn-inst-css"; s.textContent = CSS; document.head.append(s);
   }
-  const why = `It opens full screen like an app, with no browser bars, and it's one tap to get back into a game.`;
+  const why = `Every game in one app: full screen, no browser bars, and one tap to get back to your table.`;
   let body, go = "";
   if (IOS) {
     body = `<ol><li>Tap ${SHARE} <b>Share</b> (bottom of Safari, or next to the address bar).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`;

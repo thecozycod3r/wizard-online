@@ -539,3 +539,15 @@ function smart(G, pid) {
   }
   return autoAction(G, pid);
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// The round in progress is dealt again without them; points from finished rounds stay.
+export function removeSeat(G, pid) {
+  const i = idxOf(G, pid), name = nameOf(G, pid), over = G.phase === "roundEnd", n = G.players.length - 1;
+  let d = G.dealer; if (i < d || (over && i === d)) d--;
+  G.players.splice(i, 1); delete G.total[pid]; delete G.hands[pid];
+  G.dealer = ((over ? d : d - 1) + n) % n; G.seq += 1;
+  if (over) { G.turn = 0; log(G, `${name} is out of the game.`); return; }
+  log(G, `${name} is out of the game, so round ${G.round} is dealt again.`);
+  G.round -= 1; startRound(G);
+}

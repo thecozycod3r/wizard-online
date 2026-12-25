@@ -3,7 +3,7 @@ import {RECIPES} from './recipes.js';
 export const MIN_PLAYERS=2,MAX_PLAYERS=10;
 const clone=x=>structuredClone(x),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const opaqueId=()=>globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
-const player=(G,id)=>G.players.find(p=>p.id===id),live=G=>G.players.filter(p=>p.alive),dead=G=>G.players.filter(p=>!p.alive);
+const player=(G,id)=>G.players.find(p=>p.id===id),live=G=>G.players.filter(p=>p.alive),dead=G=>G.players.filter(p=>!p.alive&&!p.gone);
 const current=G=>G.players[G.current];
 const has=(p,type)=>p.hand.some(c=>c.type===type);
 const now=type=>CARDS[type]?.kind==='now';
@@ -40,7 +40,7 @@ export function newGame(players,settings={}){
  for(let i=0;i<imploding;i++)pool.push(card('imploding_kitten'));
  G.nextUid=serial;G.deck=shuffle(pool);log(G,'The kittens are shuffled. Last living player wins.');return G;
 }
-function eligible(G,p){return p.alive||!!G.settings.zombie||G.settings.edition==='zombie';}
+function eligible(G,p){return !p.gone&&(p.alive||!!G.settings.zombie||G.settings.edition==='zombie');}
 export function waitingOn(G){if(G.phase==='gameOver')return[];if(G.phase==='reaction')return G.players.filter(p=>eligible(G,p)&&!G.pending.passed.includes(p.id)).map(p=>p.id);if(G.phase==='choice')return[G.choice.actor];return[current(G).id];}
 export const timerKey=G=>`${G.seq}.${G.phase}`;
 export const pause=G=>G.phase==='reaction'?{ms:G.settings.reactionSeconds*1000,action:{type:'close'}}:null;
@@ -115,7 +115,7 @@ function pump(G){while(G.phase!=='gameOver'&&!G.choice&&!G.pending){const job=G.
  switch(job.kind){case'effect':effect(G,job.action);break;case'finish':finish(G,job.actor,job.all);break;case'draw':draw(G,job.actor,job.index);break;case'scan':scan(G);break;case'shuffle':touchDeck(G);shuffle(G.deck);break;case'contribution':{const p=player(G,job.actor);if(p.hand.length)choose(G,{...job,options:p.hand});break;}case'revival_insert':choose(G,{kind:'insert',actor:job.actor,card:job.card,cards:[job.card],maxIndex:G.deck.length,reason:'revival'});break;case'hazard':resolveHazard(G,player(G,job.actor),job.card,job.origin);break;}
  }if(G.choice)G.phase='choice';}
 const targetTypes=new Set(['favor','targeted_attack_2x','mark','curse_of_cat_butt','ill_take_that','feed_the_dead','armageddon']);
-function validateTarget(G,p,type,target){if(!targetTypes.has(type))return;const t=player(G,target);if(!t)fail('Choose a player.');if(type==='feed_the_dead'){if(t.alive)fail('Choose a dead player.');return;}if(!t.alive||(t.id===p.id&&type!=='targeted_attack_2x'))fail('Choose a living opponent.');if(['favor','mark'].includes(type)&&!t.hand.length&&!(t.tower&&G.stash.length))fail('That player has no cards.');}
+function validateTarget(G,p,type,target){if(!targetTypes.has(type))return;const t=player(G,target);if(!t)fail('Choose a player.');if(type==='feed_the_dead'){if(t.alive||t.gone)fail('Choose a dead player.');return;}if(!t.alive||(t.id===p.id&&type!=='targeted_attack_2x'))fail('Choose a living opponent.');if(['favor','mark'].includes(type)&&!t.hand.length&&!(t.tower&&G.stash.length))fail('That player has no cards.');}
 function begin(G,p,a,cards,type){
  let effectType=type;
  if(type==='clone'){const previous=G.discard.at(-1);const copied=previous?.copiedType||previous?.type;if(!previous||!['action','now'].includes(CARDS[copied]?.kind)||copied==='clone'||copied==='ill_take_it_from_here')fail('The top discard cannot be cloned.');effectType=copied;}
@@ -140,7 +140,7 @@ function selectChoice(G,p,a){const q=G.choice;if(q.actor!==p.id)fail('Another pl
  case 'survive':{
  if(a.keep===false){G.choice=null;if(q.card.type==='devilcat')G.playmat.devilcat=true;die(G,p,q.card);pump(G);return;}
  const c=getCard(p.hand);if(!survival(c)){if(p.blind){p.hand.splice(p.hand.indexOf(c),1);if(c.type==='exploding_kitten')task(G,{kind:'hazard',actor:p.id,card:c,origin:'played'});else G.discard.push(clear(c));G.choice.options=p.hand.map(c=>({uid:c.uid,type:null}));log(G,`${p.name} blindly discards a card while searching for protection.`);return;}fail('Use a Defuse, Zombie Kitten or Godcat.');}
- if(c.type==='zombie_kitten'&&dead(G).length){const revived=player(G,a.target);if(!revived||revived.alive)fail('Choose a dead player to revive.');revived.alive=true;if(revived.fatal){task(G,{kind:'revival_insert',actor:p.id,card:revived.fatal});delete revived.fatal;}log(G,`${revived.name} returns from the dead.`,{fx:'revive',pid:revived.id});}
+ if(c.type==='zombie_kitten'&&dead(G).length){const revived=player(G,a.target);if(!revived||revived.alive||revived.gone)fail('Choose a dead player to revive.');revived.alive=true;if(revived.fatal){task(G,{kind:'revival_insert',actor:p.id,card:revived.fatal});delete revived.fatal;}log(G,`${revived.name} returns from the dead.`,{fx:'revive',pid:revived.id});}
  p.hand.splice(p.hand.indexOf(c),1);if(c.type==='godcat')G.playmat.godcat=true;else G.discard.push(clear(c));
  if(['barking_kitten','devilcat'].includes(q.card.type)){if(q.card.type==='devilcat')G.playmat.devilcat=true;log(G,`${p.name} survives.`,{fx:'survive',pid:p.id});break;}
  G.choice={kind:'insert',actor:p.id,card:q.card,cards:[q.card],maxIndex:G.deck.length,reason:'defuse',defuser:p.id};G.phase='choice';log(G,`${p.name} defuses the kitten.`,{fx:'defuse',pid:p.id});return;
@@ -230,4 +230,27 @@ export function smartAction(G,pid){
  const types=danger?['super_skip','attack_2x','reverse_attack_2x','skip','reverse','shuffle','catomic_bomb']:['tower_of_power','barking_kitten'];
  for(const type of types){const c=p.hand.find(c=>c.type===type);if(c)return{type:'play',card:c.uid};}
  return autoAction(G,pid);
+}
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// Their cards leave the game, one Exploding Kitten goes with them, and anything waiting on them is dropped.
+export const canRemove=(G,pid)=>G.phase!=='gameOver'&&!!player(G,pid)&&!player(G,pid).gone;
+export function removeSeat(G,pid){
+ const p=player(G,pid),q=G.choice,wasAlive=p.alive;
+ p.alive=false;p.gone=true;p.blind=false;p.forced=false;p.tower=false;delete p.fatal;
+ G.discard.push(...p.face.splice(0).map(clear),...p.hand.splice(0).filter(c=>c.type!=='exploding_kitten').map(clear));
+ let spare=wasAlive;
+ if(q&&[q.actor,q.target,q.recipient].includes(pid)){
+  if(q.kind==='survive'&&q.card.type==='exploding_kitten')spare=false;
+  else if(q.kind==='survive'||q.kind==='insert'){if(!['barking_kitten','devilcat'].includes(q.card.type))G.deck.splice(Math.floor(Math.random()*(G.deck.length+1)),0,q.card);}
+  G.choice=null;
+ }else if(q?.deadTargets)q.deadTargets=q.deadTargets.filter(id=>id!==pid);
+ if(spare){const i=G.deck.findIndex(c=>c.type==='exploding_kitten');if(i>=0&&G.deck.filter(c=>c.type==='exploding_kitten').length>live(G).length-1){touchDeck(G);G.deck.splice(i,1);}}
+ const theirs=a=>a&&(a.actor===pid||a.target===pid);
+ if(theirs(G.pending))G.pending=null;
+ G.suspended=G.suspended.filter(a=>!theirs(a));
+ G.queue=G.queue.filter(j=>j.actor!==pid&&!theirs(j.action));
+ log(G,`${p.name} is out of the game.`);G.seq++;
+ if(checkWin(G))return;
+ if(G.pending){if(!waitingOn(G).length)resolvePending(G);}else if(!G.choice)pump(G);
 }

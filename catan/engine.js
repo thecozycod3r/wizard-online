@@ -384,3 +384,7 @@ export function botAction(G,p){if(G.phase!=='act'||G.queue.length||cur(G)!==p)re
  for(const goal of goals){const missing=Object.keys(goal).filter(r=>h[r]<goal[r]&&G.bank[r]>0);for(const get of missing){const give=(G.raiders?GOODS:RES).filter(r=>r!==get&&h[r]-(goal[r]||0)>=tradeRate(G,p,r)).sort((a,b)=>h[b]-h[a])[0];if(give)return{type:'bank',give,get};}}
  return{type:'end'};
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// Their pieces stay on the board; the server plays this at once whenever the game waits for them.
+export const idleAction=smartAction;

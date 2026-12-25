@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { WebSocketServer } from "ws";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { createTable } from "./table.js";
+import { openResults } from "./results.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +process.env.PORT || 8787;
@@ -64,6 +65,7 @@ function cleanCfg(c, E) {
 }
 
 // ------------------------------------------------------------------ tables
+const results = openResults(DATA, log);
 const tables = new Map();
 let dirty = false;
 const codeOk = c => typeof c === "string" && /^[A-Za-z0-9]{4,8}$/.test(c);
@@ -72,7 +74,7 @@ async function getTable(code, game, cfg, create) {
   if (t) return t.T.game === game ? t : null;
   if (!create) return null;
   const E = await engineFor(game);
-  t = createTable({ code, game, engine: E, cfg: cleanCfg(cfg, E), timers: timersFor(game, E), onDirty: () => { dirty = true; } });
+  t = createTable({ code, game, engine: E, cfg: cleanCfg(cfg, E), timers: timersFor(game, E), onDirty: () => { dirty = true; }, results });
   tables.set(code, t); log("table", code, game);
   return t;
 }
@@ -120,6 +122,11 @@ wss.on("connection", (ws, req) => {
         c.left = !!m.left; c.lite = !!m.lite; c.ink = null;      // a fresh hello gets the whole drawing once
         return t.hello(c, m.name);
       }
+      if (m.t === "home") {                             // the home page: my scores and the tables I'm sitting at
+        const { uid } = await verify(m.jwt), now = Date.now();
+        const mine = [...tables.values()].map(t => t.seatFor(uid)).filter(t => t && now - t.seen < 12 * 36e5).sort((a, b) => b.seen - a.seen).slice(0, 3);
+        return ws.send(JSON.stringify({ t: "home", tables: mine.map(({ seen, ...t }) => ({ ...t, ago: now - seen })), stats: results.statsFor(uid, now) }));
+      }
       const t = c.table; if (!t || !c.uid) return;
       switch (m.t) {
         case "act": return t.act(c, m.a);
@@ -128,6 +135,7 @@ wss.on("connection", (ws, req) => {
         case "settings": return t.settings(c, m.patch);
         case "kick": return t.kick(c, String(m.pid || ""));
         case "removeIdle": return t.removeIdle(c, String(m.pid || ""));
+        case "voteOut": return t.voteOut(c, String(m.pid || ""), m.yes);
         case "playFor": return t.playFor(c, String(m.pid || ""));
         case "back": return t.back(c);
         case "move": return t.move(c, m);
@@ -136,7 +144,7 @@ wss.on("connection", (ws, req) => {
         case "ping": return ws.send('{"t":"pong"}');
       }
     } catch (e) {
-      if (m?.t === "hello") { ws.send(JSON.stringify({ t: "autherr", msg: "Please sign in again." })); }
+      if (m?.t === "hello" || m?.t === "home") { ws.send(JSON.stringify({ t: "autherr", msg: "Please sign in again." })); }
       else log("error", m?.t, e.stack || e);
     }
   });

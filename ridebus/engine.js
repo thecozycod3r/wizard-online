@@ -166,3 +166,17 @@ export function smartAction(G, pid) {
   return null;
 }
 export const autoAction = smartAction;
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  const i = G.players.findIndex(p => p.id === pid);
+  G.players.splice(i, 1);
+  for (const k of ["hands", "taken", "given"]) delete G[k][pid];
+  G.holders = G.holders.filter(p => p !== pid); G.answered = G.answered.filter(p => p !== pid);
+  G.seq++; G.last = { n: ++G.n, kind: "removed" };
+  if (G.stage === "guess") {
+    if (i < G.turn) G.turn--;
+    else if (i === G.turn) { G.give = null; G.turn--; nextGuess(G); }
+  } else if (G.phase === "match" && !waitingOn(G).length) { if (G.flipped >= 10) startBus(G); else G.phase = "flip"; }
+  else if (G.phase === "bus" && G.rider === pid) startBus(G);
+}

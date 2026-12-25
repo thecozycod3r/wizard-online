@@ -172,3 +172,16 @@ export function botAction(G, pid) {
   if (Math.random() < 0.3 && h.length) return { type: "play", cards: [h[Math.floor(Math.random() * h.length)]] };
   return { type: "pass" };
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  const n = G.players.length, i = idxOf(G, pid), after = G.players[(i + 1) % n].id, lp = G.plays.at(-1), back = (G.turn - i + n) % n;
+  if (back >= 1 && back <= G.passes) G.passes--;
+  G.cleared += G.hands[pid].length;
+  G.players.splice(i, 1); delete G.hands[pid]; delete G.called[pid];
+  if (i < G.turn) G.turn--; G.turn %= G.players.length;
+  G.seq++; G.last = { n: ++G.n, kind: "removed" };
+  if (lp?.pid === pid) { G.cleared += G.pile.length; newRound(G, after); }
+  else if (lp && G.passes >= G.players.length - 1) { if (!G.hands[lp.pid].length) return finish(G, lp.pid); G.cleared += G.pile.length; newRound(G, lp.pid); }
+  return G;
+}

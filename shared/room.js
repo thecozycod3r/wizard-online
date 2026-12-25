@@ -6,17 +6,21 @@
 //   const room = createRoom({ prefix, letter, engine, defaults, minPlayers, maxPlayers, hostOnly, onUpdate, toast })
 //   room.create(name) · room.join(name) · room.claim(pid) · room.act(action) · room.start()
 //   room.settings(patch) · room.kick(pid) · room.playFor(pid) · room.backToLobby() · room.leave() · room.rejoin()
-//   room.idleSeats() · room.removeIdle(pid) · room.moveTo(path, letter) · room.clock()
-//   room.S — { mode, code, me, lobby, view, online, status, error, net, isHost, bots, left }
+//   room.voteOut(pid, yes) · room.moveTo(path, letter) · room.clock()
+//   room.S — { mode, code, me, lobby, view, online, status, error, net, isHost, bots, left, away, out, night }
+//     away = players who left or dropped, with the votes to play on without them; out = the table voted me out of this game
 //
 // "Host" is the player who started the table (or, if they drop, the next player online): they start the game, change
 // the settings, remove players. The game itself runs on the server, so nobody's phone has to stay awake for it.
 // (The old peer-to-peer version is in git history, before this date.)
 
 import { newCode, normCode } from "./net.js";
-import { CONFIG } from "./config.js";
+import { refereeWs } from "./config.js";
 import { debugShow } from "./debug.js";
-import { idleBar } from "./idle.js";
+import { awayBar } from "./away.js";
+import { nightBar } from "./night.js";
+import { firstGuide } from "./guide.js";
+import { notePlayed } from "./recent.js";
 import { requireUser, idToken, logJoin } from "./auth.js";
 import { installNudge } from "./install.js";
 
@@ -24,8 +28,7 @@ const LS = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage off */ } },
 };
-const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
-const URL_WS = (LOCAL && !new URLSearchParams(location.search).has("liveref")) ? `ws://${location.hostname}:8787/ws` : CONFIG.refereeUrl;
+const URL_WS = refereeWs();
 const GAME = location.pathname.split("/").filter(Boolean)[0] || "";
 
 export function createRoom(cfg) {
@@ -33,8 +36,8 @@ export function createRoom(cfg) {
   const userP = requireUser();
   const Q = new URLSearchParams(location.search);
   const arrive = { name: Q.get("n"), create: normCode(Q.get("new")) };
-  const S = { bots: [], left: false, mode: "landing", code: normCode(Q.get("g")), me: null, lobby: null, view: null, online: {}, status: "", error: "", net: true, isHost: false };
-  let ws = null, ME = null, last = null, lastAt = 0, wasSeated = false, creating = false, lastNote = null, idle = [];
+  const S = { bots: [], left: false, away: [], out: false, night: null, mode: "landing", code: normCode(Q.get("g")), me: null, lobby: null, view: null, online: {}, status: "", error: "", net: true, isHost: false };
+  let ws = null, ME = null, last = null, lastAt = 0, wasSeated = false, creating = false, lastNote = null;
   let clockSeen = null, clockAt = 0, backoff = 500, reconnectT = null, helloT = null, joined = false, triedAt = 0;
   const meKey = () => `${prefix}me-${S.code}`;
 
@@ -117,10 +120,11 @@ export function createRoom(cfg) {
     clockSeen = st.clock; clockAt = Date.now();
     if (lastNote === null) lastNote = st.note?.n ?? 0;
     else if (st.note && st.note.n > lastNote) { lastNote = st.note.n; (S.notes ||= []).push(st.note.msg); toast(st.note.msg); }
-    idle = st.idle || [];
+    S.away = st.away || []; S.out = !!st.out; S.night = st.night || null;
     S.me = st.me || null; S.bots = st.bots || [];
     S.isHost = !!st.me && st.me === st.hostPid;
-    if (S.me) { S.left = false; wasSeated = true; if (!joined) { joined = true; logJoin(prefix, S.code, ME?.name); } installNudge(!st.G); }
+    if (S.me) { S.left = false; wasSeated = true; if (!joined) { joined = true; logJoin(prefix, S.code, ME?.name); notePlayed(GAME); }
+      if (st.G) firstGuide(GAME, false); else firstGuide(GAME, true).then(() => installNudge(S.mode === "lobby")); }
     S.lobby = { code: st.code, hostId: st.hostPid, settings: st.settings, players: st.players.map(p => ({ id: p.id, name: p.name, online: p.online })) };
     S.online = Object.fromEntries(st.players.map(p => [p.id, p.online]));
     const prev = S.view;
@@ -175,8 +179,7 @@ export function createRoom(cfg) {
     },
     settings(patch) { if (S.isHost) send({ t: "settings", patch }); },
     kick(pid) { if (S.isHost) send({ t: "kick", pid }); },
-    idleSeats: () => (S.isHost && S.mode === "game" ? idle : []),
-    removeIdle(pid) { if (!idle.some(p => p.id === pid)) return false; send({ t: "removeIdle", pid }); idle = idle.filter(p => p.id !== pid); return true; },
+    voteOut(pid, yes = true) { send({ t: "voteOut", pid, yes }); },
     playFor(pid) { send({ t: "playFor", pid }); },
     backToLobby() { send({ t: "back" }); },
     // host only: take everyone at this table to a new table of another game
@@ -201,7 +204,7 @@ export function createRoom(cfg) {
       return c ? { ...c, left: Math.max(0, c.left) } : null;
     },
   };
-  idleBar(api);
+  awayBar(api); nightBar(api);
   window.__tnRoom = api;
   // arriving from "play again": a guest joins with the name they had; the host opens the new table
   if (arrive.name) {

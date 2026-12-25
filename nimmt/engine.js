@@ -142,3 +142,14 @@ export function smartAction(G, pid) {
   const best = h.slice().sort((a, b) => cost(G, a, k) - cost(G, b, k) || a - b)[0];
   return { type: "pick", card: best };
 }
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+export function removeSeat(G, pid) {
+  G.players = G.players.filter(p => p.id !== pid);
+  for (const k of ["hands", "score", "taken", "picks"]) delete G[k][pid];
+  const choosing = G.phase === "row" && G.chooser === pid;
+  G.queue = G.queue.filter(q => q.pid !== pid);
+  G.seq++; G.last = { n: ++G.n, kind: "removed", steps: [] };
+  if (choosing) { G.phase = "pick"; G.chooser = null; place(G, G.last); }
+  else if (G.phase === "pick" && !waitingOn(G).length) reveal(G);
+}

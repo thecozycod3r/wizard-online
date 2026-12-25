@@ -367,3 +367,19 @@ export function smartAction(G, pid) {
   return null;
 }
 export const autoAction = smartAction;
+
+// ---------------------------------------------------------------- the table voted a player who left out of the game
+// Both their influences are turned up. Whatever they had started, blocked or been the target of is settled first.
+export function removeSeat(G, pid) {
+  const T = G.T, mine = cur(G) === pid;
+  G.last = { n: ++G.n, kind: "removed", items: [] }; G.seq++;
+  if (T?.actor === pid && T.pool) { G.deck.push(...T.pool); shuffle(G.deck); T.pool = null; }
+  G.cards[pid].forEach((c, i) => { if (!c.up) reveal(G, pid, i); });
+  if (living(G).length <= 1) return finish(G);
+  if (!T) return mine ? endTurn(G) : G;
+  if (G.phase === "lose") { if (T.lose.pid !== pid) return G; const next = T.lose.next; T.lose = null; return go(G, next); }
+  if (T.actor === pid || T.target === pid) return endTurn(G);
+  if (T.blocker === pid) return doAction(G);
+  if ((G.phase === "respond" || G.phase === "blockRespond") && !responders(G).length) return G.phase === "respond" ? afterWindow(G) : blockStands(G);
+  return G;
+}
