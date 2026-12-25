@@ -238,7 +238,7 @@ initAgain(room, `${cfg.path}`);
       return sheet("Rules", `${cfg.tutorial === false ? "" : `<a class="tutlink" href="../tutorial/?g=${cfg.path}" target="_blank" rel="noopener">▶ Watch the video tutorial</a>`}<div class="tabs" role="tablist">${t.map(([k, l]) => `<button role="tab" aria-selected="${ui.tab === k}" data-act="tab" data-k="${k}">${l}</button>`).join("")}</div><div class="sheetbody guide">${R[ui.tab] || R.basics}</div>`);
     }
     if (ui.overlay === "scores" && v) return sheet(cfg.scoresTitle || "Scores", `<div class="sheetbody">${cfg.scores(ctx)}</div>`);
-    if (ui.overlay === "over" && v?.phase === "gameOver") return sheet("Game over", `<div class="sheetbody">${cfg.podium(ctx)}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
+    if (ui.overlay === "over" && v?.phase === "gameOver") return sheet("Game over", `<div class="sheetbody">${cfg.podium(ctx)}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-rematch>Play again</button><button class="btn ghost" data-act="again">Change settings</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
     return "";
   }
 

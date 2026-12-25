@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     host.click('[data-act="start"]')
     for _, p in joiners: p.wait_for_selector(".bar", timeout=20000)
     cn, pn = page("late"); pn.goto(link); pn.fill("#nm", "Latecomer"); pn.evaluate("document.fonts.ready.then(() => 0)"); pn.click("text=Join game")
-    check("a newcomer after the start sees 'Which player are you?'", wait(lambda: "which player are you?" in pn.inner_text("body").lower(), 20))
+    check("a newcomer after the start waits, or watches", wait(lambda: pn.locator("#waitcard").is_visible(), 20))
     check("…and no seat was added", host.evaluate(f"() => {J}.S.view.players.length") == MAX - 1)
     cn.close()
     time.sleep(5)

@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     # 1. a stranger's phone (fresh storage, e.g. WhatsApp's in-app browser) opens the link mid-game
     x = cr.new_context(viewport={"width": 390, "height": 844}).new_page(); x.on("pageerror", lambda e: errs.append(("stranger", str(e))))
     x.goto(link); x.fill("#nm", "Anya"); x.click("text=Join game")
-    x.wait_for_selector("text=Which player are you?", timeout=20000); time.sleep(2)
+    x.wait_for_selector("text=in the next game", timeout=20000); time.sleep(2)
     print("   stranger sees online:", x.evaluate("() => window.__ava.S.lobby.players.map(p => p.name + ':' + p.online)"), "| host sees:", h.evaluate("() => window.__ava.S.lobby.players.map(p => p.name + ':' + p.online)"))
     btns = x.locator('[data-act="claim"]').count(); inuse = x.locator("text=in use").count()
     check("busy seats show no 'This is me' button", btns == 0 and inuse == 5, f"(buttons {btns}, in use {inuse})")

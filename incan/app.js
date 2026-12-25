@@ -422,7 +422,7 @@ function viewOverlay() {
   if (ui.overlay === "leave" && v) return sheet("Leave the game?", `<div class="sheetbody"><p style="margin-top:0">A bot will play your seat for the rest of this game, so everyone else can finish. Changed your mind? Open the same link and tap <b>This is me</b> to take your seat back.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="leave">Leave the game</button><button class="btn ghost" data-act="close">Stay</button></div></div>`);
   if (ui.overlay === "rules") return sheet("Rules", `<a class="tutlink" href="../tutorial/?g=incan" target="_blank" rel="noopener">▶ Watch the video tutorial</a>` + rulesTabs() + `<div class="sheetbody guide">${RULES[ui.tab] || RULES.basics}</div>`);
   if (ui.overlay === "scores" && v) return sheet("Explorers", `<div class="sheetbody">${scores()}</div>`);
-  if (ui.overlay === "over" && v?.phase === "gameOver") return sheet("The tents are opened", `<div class="sheetbody">${podium()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
+  if (ui.overlay === "over" && v?.phase === "gameOver") return sheet("The tents are opened", `<div class="sheetbody">${podium()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-rematch>Play again</button><button class="btn ghost" data-act="again">Change settings</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
   return "";
 }
 function rulesTabs() {

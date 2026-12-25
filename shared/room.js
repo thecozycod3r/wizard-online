@@ -19,6 +19,7 @@ import { refereeWs } from "./config.js";
 import { debugShow } from "./debug.js";
 import { awayBar } from "./away.js";
 import { nightBar } from "./night.js";
+import { waitCard } from "./waiting.js";
 import { firstGuide } from "./guide.js";
 import { notePlayed } from "./recent.js";
 import { requireUser, idToken, logJoin } from "./auth.js";
@@ -36,7 +37,7 @@ export function createRoom(cfg) {
   const userP = requireUser();
   const Q = new URLSearchParams(location.search);
   const arrive = { name: Q.get("n"), create: normCode(Q.get("new")) };
-  const S = { bots: [], left: false, away: [], out: false, night: null, tally: null, mode: "landing", code: normCode(Q.get("g")), me: null, lobby: null, view: null, online: {}, status: "", error: "", net: true, isHost: false };
+  const S = { bots: [], left: false, away: [], out: false, night: null, tally: null, wait: null, watching: null, canWatch: false, watchers: [], mode: "landing", code: normCode(Q.get("g")), me: null, lobby: null, view: null, online: {}, status: "", error: "", net: true, isHost: false };
   let ws = null, ME = null, last = null, lastAt = 0, wasSeated = false, creating = false, lastNote = null;
   let clockSeen = null, clockAt = 0, backoff = 500, reconnectT = null, helloT = null, joined = false, triedAt = 0;
   const meKey = () => `${prefix}me-${S.code}`;
@@ -120,14 +121,19 @@ export function createRoom(cfg) {
     clockSeen = st.clock; clockAt = Date.now();
     if (lastNote === null) lastNote = st.note?.n ?? 0;
     else if (st.note && st.note.n > lastNote) { lastNote = st.note.n; (S.notes ||= []).push(st.note.msg); toast(st.note.msg); }
-    S.away = st.away || []; S.out = !!st.out; S.night = st.night || null; S.tally = st.tally || null;
+    S.away = st.away || []; S.out = !!st.out; S.night = st.night || null; S.tally = st.tally || null; S.wait = st.wait || null; S.canWatch = !!st.canWatch; S.watchers = st.watchers || [];
+    const wasWatching = S.watching; S.watching = st.watch || null;
     S.me = st.me || null; S.bots = st.bots || [];
     S.isHost = !!st.me && st.me === st.hostPid;
     if (S.me) { S.left = false; wasSeated = true; if (!joined) { joined = true; logJoin(prefix, S.code, ME?.name); notePlayed(GAME); }
-      if (st.G) firstGuide(GAME, false); else firstGuide(GAME, true).then(() => installNudge(S.mode === "lobby")); }
+      if (st.G) firstGuide(GAME, false); else if (!st.soon) firstGuide(GAME, true).then(() => installNudge(S.mode === "lobby")); }
     S.lobby = { code: st.code, hostId: st.hostPid, settings: st.settings, players: st.players.map(p => ({ id: p.id, name: p.name, online: p.online })) };
     S.online = Object.fromEntries(st.players.map(p => [p.id, p.online]));
     const prev = S.view;
+    if (S.watching && st.view) {          // drawn exactly as that player sees it; nothing can be played (the server refuses it too)
+      S.me = S.watching; S.isHost = false; S.view = st.view; S.mode = "game"; S.error = ""; firstGuide(GAME, false);
+      return onUpdate(wasWatching === S.watching ? prev : st.view);
+    }
     if (!S.me) {
       const keepErr = S.mode === "claim" && S.error;
       S.view = null;
@@ -171,7 +177,8 @@ export function createRoom(cfg) {
     savedName: () => LS.get(meKey())?.name || null,
     lastName: () => LS.get("g4f-name") || "",
     claim(pid) { S.status = "Taking your seat…"; S.error = ""; onUpdate(S.view); send({ t: "claim", pid }); },
-    act(a) { if (!S.net) toast("Reconnecting… try again in a moment."); send({ t: "act", a }); },
+    watch(pid) { send({ t: "watch", pid }); },
+    act(a) { if (S.watching) return toast("You're watching this game."); if (!S.net) toast("Reconnecting… try again in a moment."); send({ t: "act", a }); },
     start() {
       if (!S.isHost) return;
       if ((S.lobby?.players.length || 0) < minPlayers) return toast(`You need at least ${minPlayers} players.`);
@@ -182,6 +189,7 @@ export function createRoom(cfg) {
     endNight() { send({ t: "endNight" }); },
     voteOut(pid, yes = true) { send({ t: "voteOut", pid, yes }); },
     playFor(pid) { send({ t: "playFor", pid }); },
+    rematch() { send({ t: "rematch" }); },
     backToLobby() { send({ t: "back" }); },
     // host only: take everyone at this table to a new table of another game
     moveTo(path, letter) {
@@ -191,6 +199,7 @@ export function createRoom(cfg) {
       setTimeout(() => { location.href = `../${path}/?new=${code}&n=${encodeURIComponent(ME.name)}`; }, 300);
     },
     leave() {
+      if (S.watching) return api.watch(null);
       if (!S.me) return;
       S.left = true; send({ t: "leave" });
       S.mode = "left"; S.view = null; onUpdate(null);
@@ -205,7 +214,7 @@ export function createRoom(cfg) {
       return c ? { ...c, left: Math.max(0, c.left) } : null;
     },
   };
-  awayBar(api); nightBar(api);
+  awayBar(api); nightBar(api); waitCard(api, GAME);
   window.__tnRoom = api;
   // arriving from "play again": a guest joins with the name they had; the host opens the new table
   if (arrive.name) {

@@ -345,7 +345,7 @@ function viewOverlay() {
   else if (ui.overlay === "player" && v) h = sheet(nameOf(ui.player) === "You" ? "Your ledger" : `${nameOf(ui.player)}'s ledger`, `<div class="sheetbody">${playerDetail()}</div>`);
   else if (ui.overlay === "noble" && v) h = sheet("Noble", `<div class="sheetbody">${nobleDetail()}</div>`);
   else if (ui.overlay === "scores" && v) h = sheet("Scores", `<div class="sheetbody">${scoreTable()}</div>`);
-  else if (ui.overlay === "over" && v?.phase === "gameOver") h = sheet("Final scores", `<div class="sheetbody">${podium()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
+  else if (ui.overlay === "over" && v?.phase === "gameOver") h = sheet("Final scores", `<div class="sheetbody">${podium()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-rematch>Play again</button><button class="btn ghost" data-act="again">Change settings</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
   if (ui.zoom) h += `<div class="zoom" data-act="unzoom"><img src="${ui.zoom}" alt=""></div>`;
   return h;
 }

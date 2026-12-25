@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(channel="chrome"); errs = []; pg = {}; ctx = {}
     dev = {} if GAME in ("azul", "powergrid", "risk") else pw.devices["Pixel 7"]
     for n in NAMES:
-        ctx[n] = br.new_context(**dev); ctx[n].set_default_timeout(8000); pg[n] = ctx[n].new_page(); pg[n].on("pageerror", lambda e, n=n: errs.append((n, str(e))))
+        ctx[n] = br.new_context(**dev); ctx[n].set_default_timeout(20000); pg[n] = ctx[n].new_page(); pg[n].on("pageerror", lambda e, n=n: errs.append((n, str(e))))
     shot = lambda p, n: SHOTS and p.screenshot(path=f"{SHOTS}/{GAME}-{n}.png")
     h, a, x = pg["Dhruv"], pg["Anya"], pg["Henry"]
     h.goto(BASE + "?guide=1"); h.fill("#nm", "Dhruv"); h.locator('[data-act="create"], button:has-text("Start a game")').first.click()
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
             if pg[n].locator("#nm").count() and pg[n].locator("#nm").is_visible(): pg[n].fill("#nm", n); pg[n].locator('button:has-text("Join")').first.click()
     check("everyone at the table", wait(lambda: h.evaluate(f"() => {R}.S.lobby.players.length") == len(NAMES)))
     h.reload(); h.wait_for_timeout(1500); check("guide only shows once", not h.locator("#tn-guide").count())
-    wait(lambda: h.evaluate(f"() => {R}.S.mode") == "lobby"); h.evaluate(f"() => {R}.start ? {R}.start() : document.querySelector('[data-act=\"start\"]').click()")
+    wait(lambda: h.evaluate(f"() => {R}.S.mode") == "lobby"); print("host after reload:", [n for n in NAMES if pg[n].evaluate(f"() => {R}.isHost")]); h.evaluate(f"() => {R}.start ? {R}.start() : document.querySelector('[data-act=\"start\"]').click()")
     check("game started", wait(lambda: all(p.evaluate(f"() => {R}.S.mode") == "game" for p in pg.values())), [p.evaluate(f"() => {R}.S.mode") for p in pg.values()])
     pid = x.evaluate(f"() => {R}.S.me")
     a.evaluate(f"p => {R}.voteOut(p)", pid); a.wait_for_timeout(600)

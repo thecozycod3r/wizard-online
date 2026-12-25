@@ -156,3 +156,13 @@ export function removeSeat(G, pid) {
   for (const i of Object.keys(G.marks || {})) G.marks[i] = G.marks[i].filter(p => p !== pid);
   bump(G, { kind: "removed" });
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+// into the smaller team, to guess: spymasters are already chosen
+export const JOIN = "now", canAdd = G => G.phase !== "gameOver" && G.players.length < MAX_PLAYERS;
+export function addSeat(G, p) {
+  const size = t => G.players.filter(x => G.team[x.id] === t).length;
+  G.team[p.id] = size("red") < size("blue") ? "red" : size("blue") < size("red") ? "blue" : other(G.turn);
+  G.players.push({ id: p.id, name: p.name }); bump(G, { kind: "joined" });
+}

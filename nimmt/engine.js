@@ -153,3 +153,11 @@ export function removeSeat(G, pid) {
   if (choosing) { G.phase = "pick"; G.chooser = null; place(G, G.last); }
   else if (G.phase === "pick" && !waitingOn(G).length) reveal(G);
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+export const JOIN = "roundOver", canAdd = G => G.players.length < MAX_PLAYERS;
+export function addSeat(G, p) {
+  G.score[p.id] = Math.max(...Object.values(G.score));      // bull heads are bad: level with whoever has most
+  G.players.push({ id: p.id, name: p.name }); G.hands[p.id] = []; G.taken[p.id] = 0;
+}

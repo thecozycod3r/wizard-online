@@ -397,7 +397,7 @@ initAgain(room, `${variant === "flip" ? "unoflip" : "nomercy"}`);
     if (ui.overlay === "scores" && v) return sheet("Players", `<div class="sheetbody">${scores()}</div>`);
     if (ui.overlay === "color" && v && ui.pick != null) return sheet("Pick a colour", `<div class="sheetbody"><div class="pickcard">${cardSvg(v.hand.find(c => c.id === ui.pick)?.face || v.topFace)}</div>${colorRow("pickcolor")}</div>`);
     if (ui.overlay === "target" && v && ui.pick != null) return sheet("Swap hands with…", `<div class="sheetbody"><div class="targets">${v.players.filter(p => p.id !== S.me && !p.out).map(p => `<button class="btn ghost tbtn" data-act="picktarget" data-pid="${p.id}">${esc(p.name)} <small>${p.count} card${p.count === 1 ? "" : "s"}</small></button>`).join("")}</div></div>`);
-    if (ui.overlay === "over" && v?.phase === "gameOver") return sheet("Game over", `<div class="sheetbody">${podium()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
+    if (ui.overlay === "over" && v?.phase === "gameOver") return sheet("Game over", `<div class="sheetbody">${podium()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-rematch>Play again</button><button class="btn ghost" data-act="again">Change settings</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
     return "";
   }
   function rulesTabs() {

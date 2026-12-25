@@ -403,7 +403,7 @@ function viewOverlay() {
   else if (ui.overlay === "rules") h = sheet("Rules", `<a class="tutlink" href="../tutorial/?g=avalon" target="_blank" rel="noopener">▶ Watch the video tutorial</a>` + rulesTabs() + `<div class="sheetbody guide">${rulesBody()}</div>`);
   else if (ui.overlay === "history" && v) h = sheet("History", `<div class="sheetbody">${history()}</div>`);
   else if (ui.overlay === "ladyres" && v) h = sheet("Lady of the Lake", `<div class="sheetbody">${ladyResult()}</div>`);
-  else if (ui.overlay === "over" && v?.phase === "gameOver") h = sheet(v.result.winner === "good" ? "Good wins" : "Evil wins", `<div class="sheetbody">${gameOver()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
+  else if (ui.overlay === "over" && v?.phase === "gameOver") h = sheet(v.result.winner === "good" ? "Good wins" : "Evil wins", `<div class="sheetbody">${gameOver()}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-rematch>Play again</button><button class="btn ghost" data-act="again">Change settings</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
   return h;
 }
 

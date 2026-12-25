@@ -477,7 +477,7 @@ function viewOverlay() {
   else if (ui.overlay === "salvage" && v?.salvage) h = sheet("Royal Tomb", `<div class="sheetbody"><p style="margin-top:0">Build one card from the discard pile for free.</p><div class="cardgrid">${v.salvage.map(c => cardHtml(c, "", "")).join("")}</div>
       <div class="row" style="margin-top:14px">${v.salvage.map(c => `<button class="btn small" data-act="salvage" data-card="${c}">Build ${esc(cardOf(c).name)}</button>`).join("")}<button class="btn ghost small" data-act="salvage-skip">Take nothing</button></div></div>`, "", true);
   else if (ui.overlay === "battle" && v && ui.battle) h = sheet(`Battles of Age ${ROMAN[ui.battle.age - 1]}`, `<div class="sheetbody">${battleBody(ui.battle)}</div>`);
-  else if (ui.overlay === "over" && v?.phase === "gameOver") h = sheet("Final scores", `<div class="sheetbody">${podium()}${scoreTable(true)}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
+  else if (ui.overlay === "over" && v?.phase === "gameOver") h = sheet("Final scores", `<div class="sheetbody">${podium()}${scoreTable(true)}</div>`, `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-rematch>Play again</button><button class="btn ghost" data-act="again">Change settings</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`);
   return h;
 }
 

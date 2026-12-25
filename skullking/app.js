@@ -150,7 +150,7 @@ function effect(last, v, prev, ctx) {
 }
 function scores(ctx) {
   const v = ctx.V();
-  const rows = v.history.map(h => `<tr><td>${h.round}</td>${v.players.map(p => `<td class="${h.pts[p.id] >= 0 ? "pos" : "neg"}">${h.won[p.id]}/${h.bids[p.id]} <b>${h.pts[p.id] >= 0 ? "+" : ""}${h.pts[p.id]}</b></td>`).join("")}</tr>`).join("");
+  const rows = v.history.map(h => `<tr><td>${h.round}</td>${v.players.map(p => !(p.id in h.pts) ? "<td>–</td>" : `<td class="${h.pts[p.id] >= 0 ? "pos" : "neg"}">${h.won[p.id]}/${h.bids[p.id]} <b>${h.pts[p.id] >= 0 ? "+" : ""}${h.pts[p.id]}</b></td>`).join("")}</tr>`).join("");
   return `<div class="tbl"><table><tr><th>R</th>${v.players.map(p => `<th>${esc(ctx.nameOf(p.id))}</th>`).join("")}</tr>${rows}<tr><td>Σ</td>${v.players.map(p => `<td><b>${p.score}</b></td>`).join("")}</tr></table></div>
     <p class="muted" style="font-size:13px">Exact bid: 20 per trick plus bonuses. Missed: −10 per trick off. Bid zero: ±10 × the round number.</p>`;
 }

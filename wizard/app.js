@@ -530,7 +530,7 @@ function scoreTable() {
   const v = S.view;
   if (!v) return `<p class="muted">Scores appear once the game starts.</p>`;
   const head = `<tr><th>Round</th>${v.players.map(p => `<th>${p.id === S.me ? "You" : esc(p.name)}</th>`).join("")}</tr>`;
-  const rows = v.scores.map(s => `<tr><td>${s.round}</td>${v.players.map(p => { const r = s.rows[p.id]; return `<td><span class="${r.pts >= 0 ? "pos" : "neg"}">${r.pts > 0 ? "+" : ""}${r.pts}</span> <span class="muted" style="font-size:12px">${r.won}/${r.bid}</span></td>`; }).join("")}</tr>`).join("");
+  const rows = v.scores.map(s => `<tr><td>${s.round}</td>${v.players.map(p => { const r = s.rows[p.id]; if (!r) return "<td>–</td>"; return `<td><span class="${r.pts >= 0 ? "pos" : "neg"}">${r.pts > 0 ? "+" : ""}${r.pts}</span> <span class="muted" style="font-size:12px">${r.won}/${r.bid}</span></td>`; }).join("")}</tr>`).join("");
   const tot = `<tr><th>Total</th>${v.players.map(p => `<th style="color:var(--ink);font-size:15px">${p.total}</th>`).join("")}</tr>`;
   return `<div class="tbl"><table>${head}${rows || `<tr><td colspan="${v.players.length + 1}" class="muted">No rounds finished yet.</td></tr>`}${tot}</table></div><p class="muted" style="font-size:13px">Small numbers: tricks won / bid.</p>`;
 }
@@ -550,7 +550,7 @@ function podium() {
   const lead = leaderOf(S.view);
   return `<div class="podium">${ps.map((p, i) => `<div class="p"><span class="av" style="background:${SEAT_COLORS[seatOf(p.id)]}">${i + 1}</span><span>${p.id === S.me ? "You" : esc(p.name)}</span>${p.id === lead ? CROWN : ""}<span class="pts">${p.total}</span></div>`).join("")}</div><div style="height:14px"></div>`;
 }
-const overFoot = () => `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-act="again">Play again</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`;
+const overFoot = () => `<div class="row" style="justify-content:center;padding:6px 16px 16px">${room.isHost ? `<button class="btn" data-rematch>Play again</button><button class="btn ghost" data-act="again">Change settings</button>${againButton(true)}` : `<span class="muted">The host can start a new game.</span>`}</div>`;
 
 // ---------------------------------------------------------------- hand sizing
 // Small screens / large text: if the middle doesn't fit, drop the big trump card (the top bar shows it too),

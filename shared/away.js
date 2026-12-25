@@ -22,6 +22,7 @@ const CSS = `
 #awaybar button:focus-visible,#outcard a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #outcard{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:#08091a;color:#f5f0e3;font:16px/1.5 system-ui,sans-serif;text-align:center}
 #outcard div{max-width:360px}#outcard h2{margin:0 0 10px;font-size:26px;line-height:1.15}#outcard p{margin:0 0 20px;color:#c3c3d0}
+#outcard button{all:unset;cursor:pointer;display:inline-block;padding:13px 22px;border-radius:12px;background:rgba(255,255,255,.14);font-weight:800;margin:0 6px 10px}
 #outcard a{display:inline-block;padding:13px 22px;border-radius:12px;background:#f1c75b;color:#1c1606;font-weight:800;text-decoration:none}`;
 
 export function awayBar(room) {
@@ -30,9 +31,9 @@ export function awayBar(room) {
   function draw() {
     const S = room.S, now = Date.now();
     if (armed && now - armedAt > ARMED) armed = null;
-    outCard(S.out);
+    outCard(S.out && !S.watching);
     // "Wait" hides it for three minutes, unless someone else votes in the meantime
-    const rows = S.mode !== "game" ? [] : S.away.filter(p => { const z = snoozed.get(p.id); return !z || z.until < now || p.yes.length > z.votes; });
+    const rows = S.mode !== "game" || S.watching ? [] : S.away.filter(p => { const z = snoozed.get(p.id); return !z || z.until < now || p.yes.length > z.votes; });
     const html = rows.map(p => {
       const mine = p.yes.includes(S.me), votes = p.need > 1 ? ` · ${p.yes.length} of ${p.need} votes` : "";
       return `<div class="ab" role="status"><span><b>${esc(p.name)}</b> ${p.left ? "left the game. A bot has their seat." : "lost connection."}<small>${WHAT[p.kind] || ""}</small></span>
@@ -58,7 +59,8 @@ export function awayBar(room) {
     if (!on) { card?.remove(); card = null; return; }
     if (card) return;
     css(); card = document.createElement("div"); card.id = "outcard"; card.setAttribute("role", "dialog");
-    card.innerHTML = `<div><h2>The table is playing on without you</h2><p>You were away, so the others voted to finish this game. Keep this page open and you'll be back in for the next one.</p><a href="../">All games</a></div>`;
+    card.innerHTML = `<div><h2>The table is playing on without you</h2><p>You were away, so the others voted to finish this game. Keep this page open and you'll be back in for the next one.</p><button type="button">Watch the game</button> <a href="../">All games</a></div>`;
+    card.querySelector("button").onclick = () => { const p = room.S.lobby?.players.find(p => p.id !== room.S.me && room.S.online[p.id]) || room.S.lobby?.players[0]; if (p) room.watch(p.id); };
     document.body.append(card);
   }
   setInterval(draw, 500);

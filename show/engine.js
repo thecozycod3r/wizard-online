@@ -270,3 +270,12 @@ export function botAction(G, pid) {
   const cheap = top && cardValue(top, jr) <= 2 && cardValue(best[0], jr) > cardValue(top, jr);
   return { type: "turn", cards: best, draw: cheap ? "pile" : "stock" };
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+export const JOIN = "roundEnd", canAdd = G => G.players.length < MAX_PLAYERS;
+export function addSeat(G, p) {
+  G.score[p.id] = Math.max(0, ...activeIds(G).map(x => G.score[x]));      // points are bad: level with whoever has most
+  G.players.push({ id: p.id, name: p.name }); G.status[p.id] = "in"; G.misses[p.id] = 0; G.hands[p.id] = [];
+  G.decks = decksFor(G.players.length); G.total = buildDeck(G.players.length).length;
+}

@@ -114,3 +114,8 @@ export function removeSeat(G, pid) {
   G.turn %= G.players.length;
   G.seq++; G.last = { n: ++G.n, kind: "removed" };
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+export const JOIN = "now", canAdd = G => G.phase === "draw" && G.players.length < MAX_PLAYERS;
+export function addSeat(G, p) { G.players.push({ id: p.id, name: p.name }); G.counts[p.id] = 0; G.seq++; G.last = { n: ++G.n, kind: "joined" }; }

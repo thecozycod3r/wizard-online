@@ -58,6 +58,12 @@ function close(seen, key) {
   document.removeEventListener("keydown", onKey); finish?.(); finish = null;
 }
 let onKey = () => {};
+// open the cards whenever someone asks for them (the waiting screen's "How to play")
+export function showGuide(path) {
+  if (path === "splendor") path = "lodestone";
+  if (box || !GUIDE[path]) return;
+  open(path, GUIDE[path], `tn-guide-${path}`);
+}
 // inLobby false = the game has started: put the cards away (they'll be offered again next time). Resolves when they're gone.
 export function firstGuide(path, inLobby) {
   if (path === "splendor") path = "lodestone";
@@ -67,6 +73,9 @@ export function firstGuide(path, inLobby) {
   state = "shown";
   let seen = false; try { seen = !!localStorage.getItem(key); } catch { /* storage off */ }
   if (!G || seen || (OFF)) return Promise.resolve();   // kept off the automated tests
+  return open(path, G, key);
+}
+function open(path, G, key) {
   const name = GAMES.find(g => g.path === path)?.name || ""; let at = 0;
   const st = document.createElement("style"); st.textContent = CSS; document.head.append(st);
   box = document.createElement("div"); box.id = "tn-guide"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", `How to play ${name}`);

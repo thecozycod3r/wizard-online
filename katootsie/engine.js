@@ -145,3 +145,8 @@ export function removeSeat(G,pid){
     if(!G.contenders.length)G.contenders=null;
   }
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+export const JOIN='now',canAdd=G=>!G.sudden&&!G.contenders&&['ready','race','scored'].includes(G.phase)&&G.players.length<MAX_PLAYERS;
+export function addSeat(G,p){G.scores[p.id]=Math.min(...Object.values(G.scores));G.players.push({id:p.id,name:p.name});bump(G,'joined');}

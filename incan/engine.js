@@ -202,3 +202,11 @@ export function removeSeat(G, pid) {
   if (!inside(G).length) { const ev = { kind: "turn", round: G.round, choices: {}, leavers: [], cards: [] }; endRound(G, ev, null); G.last = ev; }
   else if (!waitingOn(G).length) resolve(G);
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+export const JOIN = "roundOver", canAdd = G => G.players.length < MAX_PLAYERS && G.round < ROUNDS;
+export function addSeat(G, p) {
+  G.pl[p.id] = { tent: Math.min(...G.players.map(x => G.pl[x.id].tent)), artifacts: [], inside: true, roundsSafe: 0 };
+  G.players.push({ id: p.id, name: p.name });
+}

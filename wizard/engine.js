@@ -551,3 +551,13 @@ export function removeSeat(G, pid) {
   log(G, `${name} is out of the game, so round ${G.round} is dealt again.`);
   G.round -= 1; startRound(G);
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+const roundsWith = G => Math.min(G.totalRounds, roundsFor(G.players.length + 1, G.settings.specials));
+export const JOIN = "roundEnd", canAdd = G => G.players.length < MAX_PLAYERS && G.round < roundsWith(G);
+export function addSeat(G, p) {
+  G.totalRounds = G.settings.rounds = roundsWith(G);      // a bigger table has cards for fewer rounds
+  G.total[p.id] = Math.min(...Object.values(G.total));
+  G.players.push({ id: p.id, name: p.name }); log(G, `${p.name} joins the game.`);
+}

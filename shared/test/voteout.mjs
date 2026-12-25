@@ -16,7 +16,7 @@ for (const g of GAMES) {
   const dir = new URL(`../../${FOLDER[g.path] || g.path}/`, import.meta.url), E = await import(dir + "engine.js");
   let packs;
   if (g.path === "cah") { const d = JSON.parse(fs.readFileSync(new URL("catalog.json", dir))); try { (await import(dir + "tidy.js")).tidy(d.cards); } catch { /* none */ } E.setCatalog(d); packs = d.packs.slice(0, 3).map(p => p.id); }
-  const kit = { removed: 0, froze: 0, no: 0, ended: 0, long: 0 }, errs = new Map();
+  const kit = { joined: 0, removed: 0, froze: 0, no: 0, ended: 0, long: 0 }, errs = new Map();
   for (let run = 0; run < RUNS; run++) {
     const n = g.min + rnd(g.max - g.min + 1), ids = Array.from({ length: n }, (_, i) => "p" + i);
     const settings = { ...(SETTINGS[g.path] || {}) };
@@ -30,6 +30,13 @@ for (const g of GAMES) {
     let steps = 0, stuck = 0; const LIMIT = 6000;
     try {
       while (G.phase !== "gameOver" && steps++ < LIMIT) {
+        if (E.addSeat && ids.length < g.max && !rnd(25) && (E.JOIN === "now" || G.phase === E.JOIN) && E.canAdd(G)) {
+          const id = "j" + ids.length, N = JSON.parse(JSON.stringify(G)); where = `join at ${G.phase}`; E.addSeat(N, { id, name: id });
+          if (E.JOIN === "now") { G = N; ids.push(id); kit.joined++; }
+          else { const T = g.path === "wizard" ? { ms: 1, action: { type: "nextRound" } } : E.pause(N); E.act(N, ids.find(x => !gone.has(x)), T.action); if (N.phase !== "gameOver") { G = N; ids.push(id); kit.joined++; } }
+          for (const p of ids) if (!gone.has(p)) { const v = E.viewFor(G, p); JSON.stringify(v); if (!v || v.me === -1) throw Error("no view after a join"); }
+          continue;
+        }
         const left = ids.filter(p => !gone.has(p));
         if (at.has(steps) && left.length > min) {
           const pid = pick(left); where = `remove at ${G.phase}`;

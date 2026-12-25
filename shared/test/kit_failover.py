@@ -74,10 +74,11 @@ with sync_playwright() as pw:
     # 1) someone on another account types "Dhruv" and taps his seat: refused
     intr = cr.new_context(**pw.devices["iPhone 13"]).new_page(); intr.on("pageerror", lambda e: errs.append(("intruder", str(e))))
     intr.goto(link); intr.fill("#nm", "Dhruv"); intr.evaluate("document.fonts.ready.then(() => 0)"); intr.click("text=Join game")
-    intr.wait_for_selector("text=Which player are you?", timeout=20000); intr.screenshot(path=SH + "claim.png")
-    intr.locator('li:has-text("Dhruv") [data-act="claim"]').click()
-    refused = not wait(lambda: intr.evaluate("() => window.__T.S.mode === 'game'"), 8)
+    intr.wait_for_function("() => window.__tnRoom.S.wait || window.__tnRoom.S.me", timeout=20000); dh = laptop.evaluate("() => window.__tnRoom.S.me") or guests[0].evaluate("() => window.__tnRoom.S.lobby.players.find(p => p.name === 'Dhruv').id"); intr.screenshot(path=SH + "claim.png")
+    intr.evaluate("() => window.__tnRoom.claim(window.__tnRoom.S.lobby.players.find(p => p.name === 'Dhruv').id)")
+    refused = not wait(lambda: intr.evaluate("d => window.__T.S.me === d", dh), 5)      # (some games deal a newcomer in, on their own seat)
     print("other account refused Dhruv's seat:", refused)
+    intr.evaluate("() => window.__tnRoom.leave()"); time.sleep(1)     # if they were dealt in, a bot takes over their seat
     intr.context.close()
     # 2) Dhruv signs in on his phone with the same account: straight back into his seat, no picking
     uid = laptop.evaluate("() => localStorage.getItem('tn-test-uid')")

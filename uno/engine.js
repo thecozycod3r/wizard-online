@@ -443,3 +443,11 @@ export function removeSeat(G, pid) {
   G.seq++; G.last = { kind: "removed" };
   if (["play", "color", "roulette"].includes(G.phase) && active(G).length === 1) winRound(G, active(G)[0], "last");
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+export const JOIN = "now", canAdd = G => G.phase === "play" && G.players.length < VARIANTS[G.variant].max && G.draw.length >= 12;
+export function addSeat(G, p) {
+  G.scores[p.id] = Math.min(...Object.values(G.scores)); G.hands[p.id] = G.draw.splice(-7);
+  G.players.push({ id: p.id, name: p.name }); G.seq++; G.last = { kind: "joined" };
+}

@@ -138,6 +138,8 @@ wss.on("connection", (ws, req) => {
         case "voteOut": return t.voteOut(c, String(m.pid || ""), m.yes);
         case "playFor": return t.playFor(c, String(m.pid || ""));
         case "back": return t.back(c);
+        case "rematch": return t.rematch(c);
+        case "watch": return t.watch(c, m.pid ? String(m.pid) : null);
         case "endNight": return t.endNight(c);
         case "move": return t.move(c, m);
         case "leave": return t.leave(c);

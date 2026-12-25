@@ -206,3 +206,13 @@ export function removeSeat(G, pid) {
   if (over) { G.turn = G.leader = 0; G.trick = []; G.seq++; G.last = { n: ++G.n, kind: "removed" }; return; }
   G.round--; deal(G);
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+const roundsWith = G => Math.min(G.totalRounds, roundsFor(G.players.length + 1));
+export const JOIN = "roundOver", canAdd = G => G.players.length < MAX_PLAYERS && G.round < roundsWith(G);
+export function addSeat(G, p) {
+  G.totalRounds = roundsWith(G);
+  G.score[p.id] = Math.min(...Object.values(G.score));
+  G.players.push({ id: p.id, name: p.name }); G.hands[p.id] = [];
+}

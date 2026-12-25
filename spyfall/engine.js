@@ -181,3 +181,8 @@ export function removeSeat(G, pid) {
   if (v.suspect === pid || v.by === pid) { R.vote = null; G.phase = "play"; R.deadline = Date.now() + R.left; R.left = null; }
   else { delete v.votes[pid]; settle(G); }
 }
+
+// ---------------------------------------------------------------- someone joins while the game is on (server/table.js)
+// JOIN: "now" = straight in; otherwise the phase between rounds, just before the next deal. They start on the lowest score.
+export const JOIN = "roundOver", canAdd = G => G.players.length < MAX_PLAYERS && G.round < G.settings.rounds;
+export function addSeat(G, p) { G.scores[p.id] = Math.min(...Object.values(G.scores)); G.players.push({ id: p.id, name: p.name }); }

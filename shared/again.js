@@ -16,6 +16,7 @@ export function initAgain(room, here) {
 @keyframes agf{from{opacity:0}}`;
   document.head.append(css);
   document.addEventListener("click", e => {
+    const r = e.target.closest("[data-rematch]"); if (r) { e.stopPropagation(); r.textContent = "Dealing…"; return room.rematch(); }
     const b = e.target.closest("[data-again]"); if (!b) return;
     e.stopPropagation();
     const n = room.S.lobby?.players?.length || room.S.view?.players?.length || 0;
