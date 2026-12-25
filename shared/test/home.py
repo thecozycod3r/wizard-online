@@ -9,7 +9,7 @@ U = {n: f"test-home-{n.lower()}" for n in ("Dhruv", "Anya", "Henry", "Freya")}
 if sys.argv[1] == "--seed":
     now = int(time.time() * 1000); rows = []
     for i, (game, won, ago) in enumerate([("wizard", "Dhruv", 50), ("coup", "Anya", 49), ("show", "Dhruv", 1), ("nimmt", "Dhruv", .6), ("coup", "Henry", .2)]):
-        rows.append({"t": "end", "id": f"seed{i}", "game": game, "at": now - int(ago * 36e5), "mins": 20, "players": [{"uid": U[n], "name": n, "won": n == won, "points": 5} for n in U]})
+        rows.append({"t": "end", "id": f"seed{i}", "game": game, "at": now - int(ago * 36e5), "mins": 20, "s": "seedA" if ago > 12 else "seedB", "players": [{"uid": U[n], "name": n, "won": n == won, "points": 5} for n in U]})
     open(sys.argv[2] + "/games.jsonl", "a").write("".join(json.dumps(r) + "\n" for r in rows)); sys.exit()
 SITE, SHOTS = sys.argv[1].rstrip("/"), sys.argv[2]; fails = []
 def check(n, ok, d=""):
@@ -24,14 +24,14 @@ with sync_playwright() as pw:
         p.evaluate("u => { localStorage.setItem('tn-test-uid', u); localStorage.setItem('tn-recent', JSON.stringify(['coup','nimmt','show','gone','<img src=x>'])); }", U["Dhruv"]); p.reload()
         p.wait_for_selector("#mystats button"); p.wait_for_timeout(1500)
         check(f"{label}: total", "3 wins from 5 games" in p.inner_text("#mystats").replace("\n", " "), p.inner_text("#mystats"))
-        check(f"{label}: tonight's leader", "tonight Dhruv leads with 2 wins" in p.inner_text("#mystats"), p.inner_text("#mystats"))
+        check(f"{label}: session leader", "this session Dhruv leads with 2 wins" in p.inner_text("#mystats"), p.inner_text("#mystats"))
         check(f"{label}: recently played", p.locator("#recent a").all_inner_texts() and len(p.locator("#recent a").all_inner_texts()) == 3, p.locator("#recent a").all_inner_texts())
         check(f"{label}: NEW on three games", p.locator(".game small", has_text="NEW").count() == 3)
         check(f"{label}: no sideways scroll", p.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
         p.screenshot(path=f"{SHOTS}/home-{label}.png")
         p.locator("#games").scroll_into_view_if_needed(); p.wait_for_timeout(700); p.screenshot(path=f"{SHOTS}/home-{label}-games.png")
         p.click("#mystats button"); t = p.inner_text(".tnsheet"); p.wait_for_timeout(300); p.screenshot(path=f"{SHOTS}/home-{label}-scores.png")
-        check(f"{label}: scores sheet", all(x in t for x in ("Tonight", "You against", "By game", "Last games", "Henry")) and "test-home" not in t, t[:200])
+        check(f"{label}: scores sheet", all(x in t for x in ("This session", "You against", "By game", "Last games", "Henry")) and "test-home" not in t, t[:200])
         p.keyboard.press("Escape"); p.click("#whatplay"); p.wait_for_selector(".pick"); first = p.locator(".pick b").all_inner_texts()
         check(f"{label}: three picks", len(first) == 3, first); p.wait_for_timeout(300); p.screenshot(path=f"{SHOTS}/home-{label}-pick.png")
         p.click("[data-again]"); check(f"{label}: others are different", not set(first) & set(p.locator(".pick b").all_inner_texts()), (first, p.locator(".pick b").all_inner_texts()))

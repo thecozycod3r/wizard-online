@@ -2,7 +2,7 @@
 import fs from "node:fs";
 const file = process.argv[2] || "/var/lib/table-ref/games.jsonl", by = new Map();
 const last = new Map();     // game id → its latest line
-if (fs.existsSync(file)) for (const l of fs.readFileSync(file, "utf8").split("\n")) { if (!l) continue; try { const r = JSON.parse(l); last.set(r.id, { ...last.get(r.id), ...r }); } catch { /* skip */ } }
+if (fs.existsSync(file)) for (const l of fs.readFileSync(file, "utf8").split("\n")) { if (!l) continue; try { const r = JSON.parse(l); if (r.t !== "over") last.set(r.id, { ...last.get(r.id), ...r }); } catch { /* skip */ } }
 for (const r of last.values()) {
   const g = by.get(r.game) || { started: 0, finished: 0, stopped: 0, quiet: 0, playing: 0, mins: [], quit: {} }; by.set(r.game, g);
   g.started++;

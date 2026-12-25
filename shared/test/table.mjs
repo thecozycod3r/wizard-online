@@ -66,9 +66,11 @@ for (const g of GAMES) {
         const e = end[0], won = e.players.filter(p => p.won);
         if (g.path !== "kingscup") ok("someone won", won.length > 0, JSON.stringify(e));
         ok("the voted-out player didn't win", !e.players.some(p => p.uid === "u1" && (p.won || (!p.left && kind !== "restart"))));
-        const st = results.statsFor("u0", Date.now()); ok("scores show it", st.played === 1 && st.tonight?.games === 1 && !JSON.stringify(st).match(/"u\d/), JSON.stringify(st));
+        const st = results.statsFor("u0", Date.now()); ok("scores show it", st.played === 1 && st.session?.games.length === 1 && !JSON.stringify(st).match(/"u\d/), JSON.stringify(st));
         ok("reopened file gives the same scores", JSON.stringify(openResults(data).statsFor("u0", Date.now())) === JSON.stringify(st));
-        if (kind !== "restart") { t.back(c.find(x => x.pid === t.T.hostPid)); ok("back in for the next game", victim.pid === vid && !victim.last.out && t.T.players.length === n, `${victim.pid} ${t.T.players.length}`); }
+        if (kind !== "restart") { t.back(c.find(x => x.pid === t.T.hostPid)); ok("score still there in the lobby", c.find(x => x.pid === t.T.hostPid).last.night?.games.length === 1);
+          t.endNight(victim); ok("only the host ends the session", !t.T.tally); t.endNight(c.find(x => x.pid === t.T.hostPid)); ok("everyone gets the final tally", c.filter(x => x.pid).every(x => x.last.tally?.ended && x.last.night === null));
+          ok("back in for the next game", victim.pid === vid && !victim.last.out && t.T.players.length === n, `${victim.pid} ${t.T.players.length}`); }
       }
     } else ok("only ends when too few are left", kind === "end");
   } catch (e) { fails.push(e.stack.split("\n").slice(0, 3).join(" | ")); }

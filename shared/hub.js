@@ -2,6 +2,7 @@
 import { GAMES } from "./games.js";
 import { loadHome } from "./home.js";
 import { recent } from "./recent.js";
+import { tallyHtml } from "./night.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id), game = path => GAMES.find(g => g.path === path);
 const list = (a, max = 3) => (a.length <= max ? a : [...a.slice(0, max), `${a.length - max} more`]).map(esc).join(", ");
@@ -40,7 +41,7 @@ async function refresh() {
   const st = home?.stats, el = $("mystats");
   el.hidden = !st?.played;
   if (st?.played) {
-    const n = st.tonight, top = n?.rows[0], lead = top && top.won > (n.rows[1]?.won ?? 0) ? ` · tonight ${esc(top.name)} leads with ${s(top.won, "win")}` : "";
+    const n = st.session, top = n?.rows[0], lead = !n?.ended && top && top.won > (n.rows[1]?.won ?? 0) ? ` · this session ${esc(top.name)} leads with ${s(top.won, "win")}` : "";
     el.innerHTML = `<span><b>${s(st.won, "win")}</b> from ${s(st.played, "game")}${lead}</span><button type="button">See scores</button>`;
     el.querySelector("button").onclick = scores;
   }
@@ -49,9 +50,8 @@ function ago(at) { const h = (Date.now() - at) / 36e5; return h < 1 ? "just now"
 function scores() {
   const st = home.stats, row = (a, b, c) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`;
   const table = (cap, h, rows) => (rows.length ? `<h3>${cap}</h3><table><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>` : "");
-  const tie = st.tonight && st.tonight.rows[0].won > (st.tonight.rows[1]?.won ?? 0);
   sheet("Your scores", [
-    st.tonight ? table("Tonight", ["Player", "Wins", "Games"], st.tonight.rows.map((r, i) => row(`${i === 0 && tie ? "👑 " : ""}${esc(r.name)}`, r.won, r.played))) : "",
+    st.session ? `<h3>${st.session.ended ? "Last session" : "This session"}</h3>${tallyHtml(st.session)}` : "",
     table("You against", ["Player", "You won", "They won"], st.vs.map(r => row(esc(r.name), r.me, r.them))),
     table("By game", ["Game", "Wins", "Games"], Object.entries(st.games).sort((a, b) => b[1].played - a[1].played).map(([p, r]) => row(esc(game(p)?.name || p), r.won, r.played))),
     st.recent.length ? `<h3>Last games</h3><ul>${st.recent.map(r => `<li><b>${esc(game(r.game)?.name || r.game)}</b> <span>${r.winners.length ? `${list(r.winners)} won` : "No winner"} · ${ago(r.at)}</span></li>`).join("")}</ul>` : "",

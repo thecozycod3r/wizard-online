@@ -36,7 +36,7 @@ export function createRoom(cfg) {
   const userP = requireUser();
   const Q = new URLSearchParams(location.search);
   const arrive = { name: Q.get("n"), create: normCode(Q.get("new")) };
-  const S = { bots: [], left: false, away: [], out: false, night: null, mode: "landing", code: normCode(Q.get("g")), me: null, lobby: null, view: null, online: {}, status: "", error: "", net: true, isHost: false };
+  const S = { bots: [], left: false, away: [], out: false, night: null, tally: null, mode: "landing", code: normCode(Q.get("g")), me: null, lobby: null, view: null, online: {}, status: "", error: "", net: true, isHost: false };
   let ws = null, ME = null, last = null, lastAt = 0, wasSeated = false, creating = false, lastNote = null;
   let clockSeen = null, clockAt = 0, backoff = 500, reconnectT = null, helloT = null, joined = false, triedAt = 0;
   const meKey = () => `${prefix}me-${S.code}`;
@@ -120,7 +120,7 @@ export function createRoom(cfg) {
     clockSeen = st.clock; clockAt = Date.now();
     if (lastNote === null) lastNote = st.note?.n ?? 0;
     else if (st.note && st.note.n > lastNote) { lastNote = st.note.n; (S.notes ||= []).push(st.note.msg); toast(st.note.msg); }
-    S.away = st.away || []; S.out = !!st.out; S.night = st.night || null;
+    S.away = st.away || []; S.out = !!st.out; S.night = st.night || null; S.tally = st.tally || null;
     S.me = st.me || null; S.bots = st.bots || [];
     S.isHost = !!st.me && st.me === st.hostPid;
     if (S.me) { S.left = false; wasSeated = true; if (!joined) { joined = true; logJoin(prefix, S.code, ME?.name); notePlayed(GAME); }
@@ -179,6 +179,7 @@ export function createRoom(cfg) {
     },
     settings(patch) { if (S.isHost) send({ t: "settings", patch }); },
     kick(pid) { if (S.isHost) send({ t: "kick", pid }); },
+    endNight() { send({ t: "endNight" }); },
     voteOut(pid, yes = true) { send({ t: "voteOut", pid, yes }); },
     playFor(pid) { send({ t: "playFor", pid }); },
     backToLobby() { send({ t: "back" }); },

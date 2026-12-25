@@ -138,6 +138,7 @@ wss.on("connection", (ws, req) => {
         case "voteOut": return t.voteOut(c, String(m.pid || ""), m.yes);
         case "playFor": return t.playFor(c, String(m.pid || ""));
         case "back": return t.back(c);
+        case "endNight": return t.endNight(c);
         case "move": return t.move(c, m);
         case "leave": return t.leave(c);
         case "rejoin": return t.rejoin(c, m.name);
@@ -157,7 +158,7 @@ setInterval(() => {
   for (const ws of wss.clients) { /* budget refill */ }
   for (const t of tables.values()) {
     try { t.tick(now, k); } catch (e) { log("tick", t.T.code, e.message); }
-    if (!t.T.conns.size && now - t.T.touched > 2 * 864e5) { t.stop(); tables.delete(t.T.code); dirty = true; }   // quiet for 2 days
+    if (!t.T.conns.size && now - t.T.seen > 2 * 864e5) { t.stop(); tables.delete(t.T.code); dirty = true; }   // quiet for 2 days
   }
   if (k % 5 === 0) save();
 }, 1000);

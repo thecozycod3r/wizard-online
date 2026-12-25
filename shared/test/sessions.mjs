@@ -1,0 +1,24 @@
+// Session scores: who carries on, who doesn't, and when it ends.   node shared/test/sessions.mjs
+import fs from "node:fs"; import os from "node:os"; import path from "node:path";
+import { openResults } from "../../server/results.js";
+const real = Date.now, H = 36e5; let now = real(), bad = 0, k = 0; Date.now = () => now;
+const ok = (n, c, d) => { console.log(c ? "PASS" : "FAIL", n, c ? "" : JSON.stringify(d)); if (!c) bad++; };
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tn-")); let R = openResults(dir);
+const play = (game, who, win, left = []) => { now += H / 2; R.finish({ t: "end", id: "g" + ++k, game, at: now, mins: 20, players: [...who].map(u => ({ uid: u, name: u.toUpperCase(), won: win.includes(u), ...(left.includes(u) ? { left: true } : {}) })) }); };
+const wins = t => t && Object.fromEntries(t.rows.map(r => [r.name, r.won]));
+play("wizard", "abcd", "a"); play("coup", "abcd", "b"); play("show", "abce", "a");
+let t = R.night(["a", "b"]);
+ok("score carries across games, and a newcomer joins in", t.games.map(g => g.game).join() === "wizard,coup,show" && wins(t).A === 2 && wins(t).E === 0 && t.rows.find(r => r.name === "D").played === 2, t);
+play("nimmt", "xyz", "x"); ok("another group has its own score", R.night(["x", "y"]).games.length === 1 && R.night(["a", "b"]).games.length === 3);
+play("nimmt", "ax", "x"); ok("one shared player doesn't join two groups", R.night(["a", "b"]).games.length === 3);
+play("catan", "abcd", "d", ["d"]); ok("someone who left gets no game", R.night(["a", "b"]).rows.find(r => r.name === "D").played === 2);
+R = openResults(dir); ok("a server restart keeps it", R.night(["a", "b"]).games.length === 4 && !R.night(["a", "b"]).ended);
+ok("home page shows it as running", R.statsFor("b").session.ended === false);
+t = R.endNight(["a", "b", "c"]); ok("ending gives the full tally", t.ended && t.games.length === 4 && t.mins === 170, t);
+ok("no account ids leak", !/"uid/.test(JSON.stringify([t, R.statsFor("b")])));
+ok("nothing running after that", R.night(["a", "b"]) === null && R.statsFor("b").session.ended === true);
+R = openResults(dir); ok("still ended after a restart", R.night(["a", "b"]) === null);
+play("show", "abcd", "c"); t = R.night(["a", "b"]); ok("the next game starts from zero", t.games.length === 1 && wins(t).A === 0 && wins(t).C === 1, t);
+ok("all-time total is untouched", R.statsFor("a").played === 6, R.statsFor("a").played);
+now += 13 * H; ok("quiet for 12 hours ends it", R.night(["a", "b"]) === null && R.statsFor("a").session.ended === true);
+process.exit(bad ? 1 : 0);

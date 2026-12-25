@@ -2,7 +2,7 @@
 // room.moveTo opens it and every phone at the table follows. Draws its own sheet, so any game can use it.
 import { GAMES } from "./games.js";
 
-export const againButton = isHost => (isHost ? `<button class="btn ghost" data-again>Play something else together</button>` : "");
+export const againButton = isHost => (isHost ? `<button class="btn ghost" data-again>Play something else together</button><button class="btn ghost" data-endnight>End session</button>` : "");
 
 export function initAgain(room, here) {
   const css = document.createElement("style");

@@ -182,7 +182,7 @@ body.leaving .wrap{transition:opacity .5s,filter .5s,transform .7s var(--ease);o
 .tnsheet p{margin:8px 0;color:var(--dim)}.tnsheet .fine{margin-top:18px;font-size:13px}
 .tnsheet table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}.tnsheet thead th{font-size:13px;font-weight:500;color:var(--dim)}
 .tnsheet th,.tnsheet td{padding:8px 0;border-bottom:1px solid var(--line);text-align:right;width:22%}.tnsheet th:first-child{text-align:left;width:auto;overflow-wrap:anywhere}.tnsheet tbody th{font-weight:700}
-.tnsheet ul{list-style:none;margin:0;padding:0}.tnsheet li{padding:8px 0;border-bottom:1px solid var(--line)}.tnsheet li span{color:var(--dim);font-size:15px}
+.tnsheet ul{list-style:none;margin:0;padding:0}.tnsheet ol{margin:0;padding:0 0 0 22px}.tnsheet li{padding:8px 0;border-bottom:1px solid var(--line)}.tnsheet li span{color:var(--dim);font-size:15px}
 .tnsheet .stepper{display:inline-flex}.tnsheet .stepper button{width:46px;height:46px}.wrapit{flex-wrap:wrap!important;overflow:visible!important;margin:0!important;padding:0!important;width:auto!important}
 .tnsheet .pick{display:flex;flex-direction:column;gap:2px;margin:8px 0;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);text-decoration:none}.tnsheet .pick b{font-size:18px}.tnsheet .pick span{color:var(--dim);font-size:15px}
 .tnsheet .pick:hover{border-color:var(--gold)}.tnsheet .again{margin-top:8px}
@@ -590,7 +590,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
   <footer>Specially made by Dhruv for his friends. All artwork on this site is original.</footer>
 </div>
 <script>
-  import("./shared/hub.js?v=1");
+  import("./shared/hub.js?v=2");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Join a game by room code (the first character names the game) — or a pasted link

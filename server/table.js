@@ -14,7 +14,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
   const T = {
     code, game, cfg, players: [], hostPid: null, settings: structuredClone(cfg.defaults || {}), G: null, bots: [],
     note: null, n: 0, clock: null, conns: new Set(), offlineSince: new Map(), hostGone: 0, touched: Date.now(),
-    out: [], votes: {}, seen: Date.now(), startedAt: 0, done: null, night: null,   // out = voted out of this game; votes = { pid: [voters] }
+    out: [], votes: {}, seen: Date.now(), startedAt: 0, done: null, tally: null,   // tally = the session the host just ended; out = voted out of this game; votes = { pid: [voters] }
   };
   let timer = null, botTimer = null;
 
@@ -95,7 +95,7 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
   const gameKey = () => `${T.code}.${T.G?.gameId || T.startedAt}`;
   function newGame() {
     const G = engine.newGame(T.players.map(p => ({ id: p.id, name: p.name })), T.settings);
-    T.G = G; T.startedAt = Date.now(); T.done = null; T.night = null; T.votes = {};
+    T.G = G; T.startedAt = Date.now(); T.done = null; T.tally = null; T.votes = {};
     results?.write({ t: "start", id: gameKey(), game: T.game, at: T.startedAt, n: T.players.length });
     return G;
   }
@@ -108,11 +108,12 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     try {
       const o = outcome(T.game, T.G);
       const gone = pid => T.bots.includes(pid) || T.out.includes(pid);
-      results.write({ t: "end", id: T.done, game: T.game, at: Date.now(), mins: minutes(),
+      results.finish({ t: "end", id: T.done, game: T.game, at: Date.now(), mins: minutes(),
         players: T.players.map(p => ({ uid: p.uid, name: p.name, won: !gone(p.id) && o.winners.includes(p.id), points: o.points[p.id] ?? null, ...(gone(p.id) ? { left: true } : {}) })) });
-      T.night = results.night(T.players.filter(p => !gone(p.id)).map(p => p.uid));
     } catch { /* a score that can't be read never stops a game */ }
   }
+  // the group's running score, between games only
+  const nightNow = () => (results && !playing() && !T.tally ? results.night(T.players.filter(p => !T.bots.includes(p.id) && !T.out.includes(p.id)).map(p => p.uid)) : null);
   function toLobby() {
     T.G = null; T.clock = null; T.votes = {}; clearTimeout(timer);
     // whoever left during the game isn't in the next one, unless they're back on the page
@@ -137,12 +138,12 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     delete view.strokes;
     c.ink = now.map(s => [s, s.p.length]);
   }
-  function stateFor(c) {
+  function stateFor(c, night) {
     let view = null;
     if (c.pid && T.G) { try { view = engine.viewFor(T.G, c.pid); } catch (e) { view = null; } }
     if (c.lite) trimStrokes(c, view);
     return {
-      away: awayList(c), out: !!T.G && T.players.some(p => p.uid === c.uid && T.out.includes(p.id)), night: T.G?.phase === "gameOver" ? T.night : null,
+      away: awayList(c), out: !!T.G && T.players.some(p => p.uid === c.uid && T.out.includes(p.id)), night, tally: T.tally,
       code: T.code, game: T.game, n: T.n, hostPid: T.hostPid, settings: T.settings, me: c.pid || null, left: !!c.left,
       players: T.players.map(p => ({ id: p.id, name: p.name, online: online(p.id), mine: p.uid === c.uid })),
       bots: T.bots, G: T.G ? 1 : null, view, note: T.note,
@@ -158,7 +159,8 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     if (T.conns.size) T.seen = Date.now();
     if (T.bots.length && T.G) { clearTimeout(botTimer); botTimer = setTimeout(botTick, T.out.length && T.bots.some(b => T.out.includes(b) && engine.waitingOn(T.G).includes(b)) ? 250 : 1100); }
     updateClock();
-    for (const c of T.conns) send(c, { t: "state", st: stateFor(c) });
+    const night = nightNow();
+    for (const c of T.conns) send(c, { t: "state", st: stateFor(c, night) });
     T.touched = Date.now(); onDirty();
   }
   const err = (c, msg) => send(c, { t: "err", msg });
@@ -290,6 +292,12 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
       T.votes[pid] = yes === false ? v : [...v, c.pid];
       broadcast();
     },
+    // the host ends the session: everyone gets the full tally, and the next game starts a new score
+    endNight(c) {
+      if (!isHost(c) || playing() || !results) return;
+      const t = results.endNight(T.players.filter(p => !T.bots.includes(p.id) && !T.out.includes(p.id)).map(p => p.uid));
+      if (t) { T.tally = t; broadcast(); }
+    },
     back(c) { if (isHost(c) && T.G) { quit("host went back to the lobby"); toLobby(); broadcast(); } },
     // for "Back to your table" on the home page
     seatFor(uid) {
@@ -327,10 +335,10 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     },
     // saving across restarts
     save: () => ({ code: T.code, game: T.game, cfg: T.cfg, players: T.players, hostPid: T.hostPid, settings: T.settings, G: T.G, bots: T.bots, note: T.note, n: T.n, touched: T.touched,
-      out: T.out, seen: T.seen, startedAt: T.startedAt, done: T.done, night: T.night }),
+      out: T.out, seen: T.seen, startedAt: T.startedAt, done: T.done, tally: T.tally }),
     restore(s) {
       Object.assign(T, { players: s.players, hostPid: s.hostPid, settings: s.settings, G: s.G, bots: s.bots, note: s.note, n: s.n, touched: s.touched,
-        out: s.out || [], seen: s.seen || 0, startedAt: s.startedAt || 0, done: s.done || (s.G?.phase === "gameOver" ? `${s.code}.${s.G.gameId || 0}` : null), night: s.night || null });
+        out: s.out || [], seen: s.seen || Date.now(), startedAt: s.startedAt || 0, done: s.done || (s.G?.phase === "gameOver" ? `${s.code}.${s.G.gameId || 0}` : null), tally: s.tally || null });
       if (T.G) schedule();
     },
     stop() { clearTimeout(timer); clearTimeout(botTimer); },
