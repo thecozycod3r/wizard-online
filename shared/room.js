@@ -20,6 +20,7 @@ import { debugShow } from "./debug.js";
 import { awayBar } from "./away.js";
 import { nightBar } from "./night.js";
 import { waitCard } from "./waiting.js";
+import { roomFriends } from "./friends.js";
 import { firstGuide } from "./guide.js";
 import { notePlayed } from "./recent.js";
 import { requireUser, idToken, logJoin } from "./auth.js";
@@ -86,6 +87,8 @@ export function createRoom(cfg) {
   function onMessage(raw) {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === "state") { setNet(true); return apply(m.st); }
+    if (m.t === "social") { S.social = m; return friendsUi.update(); }
+    if (m.t === "socmsg") return friendsUi.say(m);
     if (m.t === "err") {
       toast(m.msg);
       if (S.mode === "connecting") { S.mode = "join"; S.error = m.msg; S.status = ""; onUpdate(null); }
@@ -209,12 +212,14 @@ export function createRoom(cfg) {
       send({ t: "rejoin", name: ME?.name });
     },
     linkFor: code => `${location.origin}${location.pathname}?g=${code}`,
+    soc(op, more) { send({ t: "soc", op, ...more }); },
+    get name() { return ME?.name || ""; },
     clock() {
       const c = clockSeen && { ...clockSeen, left: clockSeen.left - (Date.now() - clockAt) };
       return c ? { ...c, left: Math.max(0, c.left) } : null;
     },
   };
-  awayBar(api); nightBar(api); waitCard(api, GAME);
+  awayBar(api); nightBar(api); waitCard(api, GAME); const friendsUi = roomFriends(api, GAME);
   window.__tnRoom = api;
   // arriving from "play again": a guest joins with the name they had; the host opens the new table
   if (arrive.name) {

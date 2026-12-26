@@ -3,6 +3,7 @@ import { GAMES } from "./games.js";
 import { loadHome } from "./home.js";
 import { recent } from "./recent.js";
 import { tallyHtml } from "./night.js";
+import { homeFriends } from "./friends.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id), game = path => GAMES.find(g => g.path === path);
 const list = (a, max = 3) => (a.length <= max ? a : [...a.slice(0, max), `${a.length - max} more`]).map(esc).join(", ");
@@ -95,7 +96,7 @@ function picker() {
 }
 
 $("whatplay").addEventListener("click", picker);
-drawRecent(); refresh();
+drawRecent(); refresh(); homeFriends($("friendsbtn"));
 // coming back to this page (or the app) later: the table may have moved on
 let at = Date.now();
 const again = () => { if (document.visibilityState === "visible" && Date.now() - at > 4000) { at = Date.now(); drawRecent(); refresh(); } };

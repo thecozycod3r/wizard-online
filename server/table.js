@@ -370,6 +370,11 @@ export function createTable({ code, game, engine, cfg, timers, onDirty = () => {
     },
     back(c) { if (isHost(c) && T.G) { quit("host went back to the lobby"); toLobby(); broadcast(); } },
     // for "Back to your table" on the home page
+    // for friends: what's on here, and could one more person sit down ("join"), only watch, or neither (null)
+    social() {
+      const on = playing(), full = T.players.length >= cfg.max;
+      return { game: T.game, code: T.code, playing: on, how: full ? (on ? "watch" : null) : on && !engine.JOIN ? "watch" : "join" };
+    },
     seatFor(uid) {
       const p = seatOf(uid); if (!p || (T.G && T.out.includes(p.id))) return null;
       return { game: T.game, code: T.code, seen: T.seen, playing: playing(), over: T.G?.phase === "gameOver", away: T.bots.includes(p.id), here: T.players.filter(x => x.id !== p.id && online(x.id)).map(x => x.name), players: T.players.filter(x => x.id !== p.id).map(x => x.name) };

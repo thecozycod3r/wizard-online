@@ -165,6 +165,9 @@ body.leaving .wrap{transition:opacity .5s,filter .5s,transform .7s var(--ease);o
 .none{color:var(--dim);font-size:15px;padding:8px 0}
 /* back to your table, scores, recents, what to play */
 .backcard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;padding:16px 18px;border-radius:18px;background:#1b1f45;border:1px solid rgba(94,230,176,.45)}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:14px}
+.friendsbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(94,230,176,.5);background:#0c2e24;font-weight:800;font-size:16px}
+.friendsbtn small{font-size:14px;font-weight:500;color:var(--mint)}.friendsbtn i{font-style:normal;min-width:22px;text-align:center;padding:2px 6px;border-radius:99px;background:var(--mint);color:#06281a;font-size:13px}.friendsbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .backcard[hidden],.mystats[hidden],.recent[hidden]{display:none}
 .backcard div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}.backcard b{font-size:20px;line-height:1.2}.backcard span{color:var(--dim);font-size:15px;overflow-wrap:anywhere}
 .backcard a{flex:0 1 auto;text-align:center;font-weight:800;padding:13px 20px;border-radius:12px;background:var(--mint);color:#06281a;text-decoration:none}
@@ -206,6 +209,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
 <body>
 <div class="aura"></div><div class="grain"></div><div class="sparks" id="sparks"></div>
 <div class="wrap">
+  <div class="topbar"><button type="button" id="friendsbtn" class="friendsbtn">Friends</button></div>
   <section id="back" class="backcard" aria-label="Your table" hidden></section>
   <header class="hero">
     <div>
@@ -590,7 +594,7 @@ footer{margin-top:48px;color:var(--dim);font-size:13px;line-height:1.5;max-width
   <footer>Specially made by Dhruv for his friends. All artwork on this site is original.</footer>
 </div>
 <script>
-  import("./shared/hub.js?v=2");
+  import("./shared/hub.js?v=3");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Join a game by room code (the first character names the game) — or a pasted link

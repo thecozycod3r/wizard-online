@@ -306,6 +306,7 @@ function viewLobby() {
   return `<div class="page"><div class="hero" style="gap:4px"><div class="eyebrow">Room code</div><h1 class="title" style="font-size:52px;letter-spacing:.14em;margin:0">${esc(L.code)}</h1><p class="muted" style="margin:0;font-size:14px;text-align:center">Friends can open <b>${location.host}</b>, tap <b>Join a game</b> and type this code — or use the link below.</p></div>
     <section class="panel"><div class="eyebrow">Invite players</div>
       <div class="share"><code id="link">${esc(link)}</code><button class="btn small" data-act="share">Share link</button><button class="btn ghost small" data-act="copy">Copy</button></div>
+      <button class="btn invitefr" data-invite>Invite friends</button>
       <p class="muted" style="margin:0;font-size:15px">Anyone with the link types a name and joins. 3–8 players. If someone drops out, the game keeps going and they can rejoin from any device.</p></section>
     <section class="panel"><div class="eyebrow">Players · ${n}/8</div><ul class="plist">${L.players.map((p, i) => `<li><span class="av" style="background:${SEAT[i]}">${esc(p.name[0]?.toUpperCase())}</span>
       <span style="flex:1">${esc(p.name)}${p.id === S.me ? " <span class='muted'>(you)</span>" : ""}${p.id === L.hostId ? " <span class='badge'>HOST</span>" : ""}</span>

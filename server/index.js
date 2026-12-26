@@ -12,6 +12,7 @@ import { WebSocketServer } from "ws";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { createTable } from "./table.js";
 import { openResults } from "./results.js";
+import { openFriends } from "./friends.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +process.env.PORT || 8787;
@@ -66,7 +67,8 @@ function cleanCfg(c, E) {
 
 // ------------------------------------------------------------------ tables
 const results = openResults(DATA, log);
-const tables = new Map();
+const tables = new Map(), people = new Set();      // people: every open connection
+const friends = openFriends(DATA, { tables, conns: () => people, met: results.metWith, log });
 let dirty = false;
 const codeOk = c => typeof c === "string" && /^[A-Za-z0-9]{4,8}$/.test(c);
 async function getTable(code, game, cfg, create) {
@@ -104,7 +106,8 @@ const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 64 * 1024 });
 wss.on("connection", (ws, req) => {
   const origin = req.headers.origin || "";
   if (!ALLOW_TEST && !ORIGINS.includes(origin)) { ws.close(1008, "origin"); return; }
-  const c = { ws, uid: null, pid: null, table: null, left: false, budget: 40, alive: true };
+  const c = { ws, uid: null, pid: null, table: null, left: false, budget: 40, alive: true, home: false, soc: "" };
+  people.add(c);
   ws.on("pong", () => { c.alive = true; });
   ws.on("message", async raw => {
     if (--c.budget < 0) return;                       // flood guard: refilled every second
@@ -120,13 +123,19 @@ wss.on("connection", (ws, req) => {
         if (!t) return ws.send(JSON.stringify({ t: "notable" }));
         if (c.table !== t) { c.table?.detach(c); c.table = t; t.attach(c); }
         c.left = !!m.left; c.lite = !!m.lite; c.ink = null;      // a fresh hello gets the whole drawing once
-        return t.hello(c, m.name);
+        friends.seen(c.uid, m.name); c.soc = "";
+        t.hello(c, m.name); return friends.push();
       }
       if (m.t === "home") {                             // the home page: my scores and the tables I'm sitting at
         const { uid } = await verify(m.jwt), now = Date.now();
         const mine = [...tables.values()].map(t => t.seatFor(uid)).filter(t => t && now - t.seen < 12 * 36e5).sort((a, b) => b.seen - a.seen).slice(0, 3);
         return ws.send(JSON.stringify({ t: "home", tables: mine.map(({ seen, ...t }) => ({ ...t, ago: now - seen })), stats: results.statsFor(uid, now) }));
       }
+      if (m.t === "social") {                           // the home page stays connected for friends and invites
+        const { uid } = await verify(m.jwt); if (c.uid && c.uid !== uid) return;
+        c.uid = uid; c.home = true; c.soc = ""; friends.seen(uid, m.name); return friends.push();
+      }
+      if (m.t === "soc") { if (c.uid) friends.op(c, m); return; }
       const t = c.table; if (!t || !c.uid) return;
       switch (m.t) {
         case "act": return t.act(c, m.a);
@@ -141,32 +150,33 @@ wss.on("connection", (ws, req) => {
         case "rematch": return t.rematch(c);
         case "watch": return t.watch(c, m.pid ? String(m.pid) : null);
         case "endNight": return t.endNight(c);
-        case "move": return t.move(c, m);
+        case "move": if (c.pid && c.pid === t.T.hostPid && codeOk(m.code)) friends.moved(t.T.code, String(m.path || ""), String(m.code).toUpperCase()); return t.move(c, m);
         case "leave": return t.leave(c);
         case "rejoin": return t.rejoin(c, m.name);
         case "ping": return ws.send('{"t":"pong"}');
       }
     } catch (e) {
-      if (m?.t === "hello" || m?.t === "home") { ws.send(JSON.stringify({ t: "autherr", msg: "Please sign in again." })); }
+      if (["hello", "home", "social"].includes(m?.t)) { ws.send(JSON.stringify({ t: "autherr", msg: "Please sign in again." })); }
       else log("error", m?.t, e.stack || e);
     }
   });
-  ws.on("close", () => { c.table?.detach(c); });
+  ws.on("close", () => { people.delete(c); c.table?.detach(c); });
 });
 
 let k = 0;
 setInterval(() => {
   k++; const now = Date.now();
-  for (const ws of wss.clients) { /* budget refill */ }
   for (const t of tables.values()) {
     try { t.tick(now, k); } catch (e) { log("tick", t.T.code, e.message); }
     if (!t.T.conns.size && now - t.T.seen > 2 * 864e5) { t.stop(); tables.delete(t.T.code); dirty = true; }   // quiet for 2 days
   }
+  if (k % 2 === 0) try { friends.push(); } catch (e) { log("friends", e.stack || e); }
+  if (k % 60 === 0) friends.tidy();
   if (k % 5 === 0) save();
 }, 1000);
 // connection upkeep: refill each device's message budget, drop dead sockets
 setInterval(() => {
-  for (const t of tables.values()) for (const c of t.T.conns) c.budget = 40;
+  for (const c of people) c.budget = 40;
 }, 1000);
 setInterval(() => {
   for (const ws of wss.clients) { if (ws._dead) { ws.terminate(); continue; } ws._dead = true; ws.ping(); }

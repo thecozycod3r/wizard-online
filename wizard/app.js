@@ -258,6 +258,7 @@ function viewLobby() {
       <div class="eyebrow">Invite players</div>
       <div class="share"><code id="link">${esc(link)}</code>
         <button class="btn small" data-act="share">Share link</button><button class="btn ghost small" data-act="copy">Copy</button></div>
+      <button class="btn invitefr" data-invite>Invite friends</button>
       <p class="muted" style="margin:0;font-size:15px">Anyone with the link enters their name and joins. 3–8 players (7–8 is our house rule: fewer, bigger rounds). If someone drops out, the game keeps going and they can rejoin from any device.</p>
     </section>
     <section class="panel">

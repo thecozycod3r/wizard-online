@@ -100,5 +100,11 @@ export function openResults(dir, log = () => {}) {
       recent: list.slice(-10).reverse().map(r => ({ game: r.game, at: r.at, won: !!r.players.find(p => p.uid === uid).won, winners: r.players.filter(p => p.won).map(p => p.name), players: r.players.length })),
     };
   }
-  return { write, finish, night, endNight, statsFor };
+  // everyone this account finished a game with → the name they used, oldest first (for "people you've played with")
+  function metWith(uid) {
+    const m = new Map();
+    for (const r of ends) if (r.players.some(p => p.uid === uid)) for (const p of r.players) if (p.uid !== uid) { m.delete(p.uid); m.set(p.uid, p.name); }
+    return m;
+  }
+  return { write, finish, night, endNight, statsFor, metWith };
 }
